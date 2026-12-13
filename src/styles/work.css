@@ -1,0 +1,55 @@
+.work-page {
+  height: 100svh;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background: var(--background);
+}
+.work-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .3; pointer-events: none }
+.work-stage {
+  position: absolute; inset: 0; overflow: hidden; perspective: 1200px; touch-action: none; user-select: none;
+  cursor: grab;
+}
+.work-stage[data-dragging='true'] { cursor: grabbing }
+.work-tile { position: absolute; inset: 0 auto auto 0; width: 0; height: 0; display: block; outline-offset: 5px; cursor: inherit; }
+.work-tile[data-visible='false'] { pointer-events: none }
+.work-tile-art {
+  position: relative;
+  width: 100%; height: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  transform: scale(calc(1.03 - var(--depth, .5) * .10));
+  box-shadow: var(--chroma,3px) 2px 4px rgb(0 92 255 / calc(var(--depth,.5) * .36));
+  transition: transform .65s var(--ease), filter .55s, box-shadow .5s;
+  filter: brightness(calc(1.10 - var(--depth,.5) * .64));
+  background: #141814;
+}
+.work-tile:hover .work-tile-art,.work-tile:focus-visible .work-tile-art {
+  transform: scale(1.045); filter: brightness(1.04);
+}
+.work-tile-art img,.work-tile-art video { width: 100%; height: 100%; object-fit: cover; pointer-events: none }
+.work-cursor {
+  pointer-events: none; position: absolute; z-index: 4; top: 0; left: 0;
+  opacity: 0; transition: opacity .2s; will-change: transform;
+}
+.work-cursor span {
+  position: absolute; left: 0; top: 0; translate: -50% -50%; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--red); color: transparent; display: grid; place-items: center;
+  font: 12px/1 var(--mono); text-transform: uppercase;
+  transition: width .4s var(--ease), height .4s var(--ease), color .19s;
+}
+.work-cursor[data-active='true'] { opacity: 1 }
+.work-stage:not([data-dragging='true']) .work-cursor[data-over-tile='true'] span {
+  width: 88px; height: 88px; color: var(--black);
+}
+.work-hint {
+  position: absolute; bottom: 28px; width: 100%; text-align: center; pointer-events: none;
+  color: #888; text-transform: uppercase; font-size: 12px; letter-spacing: .08em;
+}
+@media (hover:hover) {
+  .work-stage { cursor: none }
+  .work-stage[data-dragging='true'] { cursor: none }
+}
+@media (hover:none), (pointer:coarse) {
+  .work-cursor { display: none }
+}

@@ -1,0 +1,26 @@
+@keyframes content-reveal-fade {
+  from { opacity: 0 }
+  to { opacity: 1 }
+}
+
+@keyframes content-reveal-rise {
+  from { opacity: 0; translate: 0 var(--content-reveal-distance) }
+  to { opacity: 1; translate: 0 0 }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-content-reveal='pending'] { opacity: 0 }
+
+  [data-content-reveal='playing'] {
+    animation: content-reveal-fade var(--content-reveal-duration) var(--ease, ease-out) var(--content-reveal-delay) both;
+  }
+
+  [data-content-reveal='playing'][data-content-reveal-variant='rise'] { animation-name: content-reveal-rise }
+
+  [data-content-reveal]:focus-within,
+  [data-page-motion='busy'] [data-content-reveal='playing'],
+  [data-page-motion='busy'] [data-content-reveal='pending']:not([data-content-reveal-trigger='page-ready']) {
+    opacity: 1;
+    animation: none;
+  }
+}

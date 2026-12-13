@@ -1,0 +1,111 @@
+.site-top {
+  position: fixed;
+  z-index: 24;
+  inset-inline-end: max(24px, env(safe-area-inset-right));
+  inset-block-end: max(24px, env(safe-area-inset-bottom));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease), visibility 0s linear 200ms;
+}
+
+.site-top[data-visible='true'] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.site-top__button {
+  --top-fill: var(--panel);
+  --top-border: #262626;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--top-border);
+  border-radius: 50%;
+  background: var(--top-fill);
+  color: var(--white);
+  transition:
+    background-color var(--ui-color-duration) var(--ui-swap-ease),
+    border-color var(--ui-color-duration) var(--ui-swap-ease);
+}
+
+.site-top__button:focus-visible {
+  --top-fill: var(--brand-blue);
+  --top-border: var(--brand-blue);
+}
+
+.site-top[data-footer-dock] { pointer-events: none }
+.site-top[data-footer-dock][data-visible='true'] .site-top__button { pointer-events: auto }
+.site-top[data-footer-dock][data-docking] { transition: none }
+
+.site-top[data-footer-dock] .site-top__button {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background: transparent;
+  transform: translate3d(var(--top-x, 0px), var(--top-y, 0px), 0);
+}
+
+.site-top[data-footer-dock] .site-top__button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid var(--top-border);
+  background: var(--top-fill);
+  opacity: var(--top-plate-opacity, 1);
+  transition:
+    background-color var(--ui-color-duration) var(--ui-swap-ease),
+    border-color var(--ui-color-duration) var(--ui-swap-ease);
+}
+
+.site-top[data-footer-dock] .site-top__button::before,
+.site-top[data-footer-dock] .site-top__button > .ui-arrow {
+  transform: scale(var(--top-scale, 1));
+}
+
+.home-footer__top[data-dock-hidden] { visibility: hidden }
+
+/* The lift moves the arrow inside its frame while the circle stays in place. */
+.ui-button-trigger:is(:hover, :focus-visible) .ui-arrow--up.ui-arrow--lift .ui-arrow__item--primary {
+  transform: translate3d(0, 0, 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-top__button:hover {
+    --top-fill: var(--brand-blue);
+    --top-border: var(--brand-blue);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-button-trigger:focus-visible .ui-arrow--up.ui-arrow--lift .ui-arrow__item--primary {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ui-button-trigger:hover .ui-arrow--up.ui-arrow--lift .ui-arrow__item--primary {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+@media (max-width: 809px) {
+  .site-top {
+    inset-inline-end: max(12px, env(safe-area-inset-right));
+    inset-block-end: max(16px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-top,
+  .site-top__button,
+  .site-top[data-footer-dock] .site-top__button::before {
+    transition: none;
+  }
+}

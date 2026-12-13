@@ -1,0 +1,32 @@
+.brand-crosshair {
+  display: block;
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.brand-crosshair__arm {
+  position: absolute;
+  border-radius: 2px;
+  background: var(--brand-blue);
+}
+
+.brand-crosshair__arm--top,
+.brand-crosshair__arm--bottom {
+  width: 1px;
+  height: 11px;
+  left: 11.5px;
+}
+
+.brand-crosshair__arm--left,
+.brand-crosshair__arm--right {
+  width: 11px;
+  height: 1px;
+  top: 11.5px;
+}
+
+.brand-crosshair__arm--top { top: 0 }
+.brand-crosshair__arm--bottom { top: 13px }
+.brand-crosshair__arm--left { left: 0 }
+.brand-crosshair__arm--right { left: 13px }

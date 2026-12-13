@@ -1,0 +1,38 @@
+.tech-text-wordmark {
+  position: relative;
+}
+
+.tech-text-wordmark > img {
+  width: 100%;
+  height: auto;
+}
+
+.tech-text-wordmark__effect {
+  display: none;
+  position: absolute;
+  inset: calc(-1 * var(--tech-text-wordmark-outset));
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tech-text-wordmark__effect {
+    display: block;
+  }
+
+  .tech-text-wordmark__effect .tech-text::after {
+    content: '';
+    position: absolute;
+    inset: var(--tech-text-wordmark-outset);
+    pointer-events: auto;
+  }
+
+  .tech-text-wordmark__effect .tech-text-canvas,
+  .tech-text-wordmark:has([data-wordmark-active]) > img {
+    opacity: 0;
+  }
+
+  .tech-text-wordmark__effect [data-wordmark-active] .tech-text-canvas {
+    opacity: 1;
+  }
+}

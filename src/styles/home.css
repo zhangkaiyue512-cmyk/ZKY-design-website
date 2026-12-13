@@ -1,0 +1,236 @@
+.experience-tag {
+  width: fit-content;
+  display: flex;
+  align-items: stretch;
+  border: 1px solid rgb(255 255 255 / 17%);
+  border-radius: 6px;
+  overflow: hidden;
+  text-transform: uppercase;
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.home-work { padding: 420px 0 296px; position: relative }
+.work-title { position: relative; z-index: 2; display: grid; text-align: center; gap: 21px; padding: 0 20px; pointer-events: none }
+.work-title h2 { font-size: clamp(110px, 11.12vw, 208px); line-height: .8; display: grid; gap: 7px }
+.work-title-line { display: flex; align-items: center; justify-content: center; gap: .15em; white-space: nowrap }
+.work-title-line img { width: 1.04em; aspect-ratio: 1.45; object-fit: cover; border-radius: 50%; clip-path: ellipse(50% 49%); }
+.collage-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  width: 126%;
+  height: 142.1vw;
+  margin-left: -13%;
+  margin-top: 0;
+}
+.project-column { display: flex; flex-direction: column; gap: 12px; min-width: 0 }
+.project-column--2,.project-column--4 { margin-top: 21.3vw }
+.project-column--3 { margin-top: 8.95vw }
+.collage-tile { aspect-ratio: var(--tile-ratio,var(--tile-aspect)); overflow: hidden; background: #191919; position: relative }
+.collage-tile a { display: block; height: 100% }
+.collage-tile a:focus-visible { outline-offset: -4px }
+.collage-art { height: 100% }
+.collage-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.9s cubic-bezier(.16,1,.3,1) }
+.collage-tile:hover img { transform: scale(1.3) }
+
+.home-about { padding: 240px var(--section-gutter) 180px; min-height: 1166px }
+.home-about .eyebrow { margin-bottom: 68px }
+.statement { max-width: 900px; font-size: 40px; line-height: 1.1; letter-spacing: -.02em }
+.section-rule {
+  display: grid; grid-template-columns: 1.78fr 18px 1fr; align-items: center; gap: 16px;
+  color: rgb(255 255 255 / 32%); margin: 86px 0 108px;
+}
+.section-rule span { display: block; height: 1px; background: var(--line) }
+.section-rule svg { width: 12px }
+.home-about-columns { display: grid; grid-template-columns: 1.78fr 1fr; gap: 32px; align-items: start }
+.experience-tag span:first-child { background: var(--red); width: 114px; min-height: 90px; color: var(--black); display: grid; place-content: center; gap: 8px; justify-items: center }
+.experience-tag span:last-child { display: grid; place-content: center; padding-inline: 28px; font-size: 13px }
+.experience-tag small { font: 12px/1 var(--mono) }
+.home-about-story { display: grid; align-items: start; gap: 27px; color: var(--muted); font-size: 19px; line-height: 1.3; font-weight: 300 }
+.text-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 204px;
+  color: var(--red);
+  border-bottom: 1px solid var(--red);
+  padding: 7px 2px 9px 0;
+  margin-top: 28px;
+  font: 14px/1 var(--mono);
+  text-transform: uppercase;
+  transition: color .25s, border-color .25s;
+}
+.text-cta:hover { color: var(--white); border-color: var(--white) }
+
+.block-heading { padding-left: var(--section-gutter); max-width: 400px }
+.block-heading .display { font-size: 96px; margin-top: 27px }
+.block-note { max-width: 280px; margin-top: 28px; color: var(--subtle); font: 14px/1.3 var(--sans); text-transform: uppercase }
+
+.services { padding: 180px var(--section-gutter) 198px 0; display: grid; grid-template-columns: calc(100vw * .33) 1fr; min-height: 918px }
+.service-list { display: grid; align-content: start }
+.service-row {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  height: 90px;
+  padding: 0;
+  color: #3c3c3c;
+  border: 0;
+  text-align: left;
+  background: transparent;
+  font-size: clamp(52px,5vw,72px);
+  line-height: 1.06;
+  letter-spacing: -.06em;
+  transition: color .42s var(--ease);
+}
+.service-name { position: relative; display: inline-block; padding: 3px 18px 9px }
+.service-name i { position: absolute; width: 12px; height: 12px; border: 1px solid var(--red); opacity: 0; transition: opacity .35s, transform .45s }
+.service-name i:nth-child(1) { top: 0; left: 0; border-width: 1px 0 0 1px }
+.service-name i:nth-child(2) { top: 0; right: 0; border-width: 1px 1px 0 0 }
+.service-name i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 1px 1px }
+.service-name i:nth-child(4) { bottom: 0; right: 0; border-width: 0 1px 1px 0 }
+.service-row img {
+  position: absolute; z-index: 2; right: 4px; top: 50%; width: 195px; height: 235px;
+  object-fit: cover; opacity: 0; pointer-events: none; border-radius: 5px;
+  transform: translateY(-42%) scale(.94) rotate(7deg);
+  transition: transform .6s var(--ease), opacity .36s;
+}
+.service-row:is(:hover,:focus-visible,[aria-pressed='true']) { color: var(--white) }
+.service-row:is(:hover,:focus-visible,[aria-pressed='true']) img { opacity: 1; transform: translateY(-50%) scale(1) rotate(0) }
+.service-row:is(:hover,:focus-visible,[aria-pressed='true']) i { opacity: 1 }
+
+.clients { padding: 140px 0 180px }
+.clients .block-heading { margin-bottom: 80px }
+.client-grid {
+  --client-row: clamp(180px,16vw,280px);
+  display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); grid-template-rows: repeat(4,var(--client-row));
+  grid-template-areas: "spotify spotify framer" "spotify spotify linear" "nike airbnb porsche" "brand brand porsche";
+  gap: 12px; padding: 0 12px;
+}
+.client-card {
+  position: relative; display: grid; place-items: center; border-radius: 6px;
+  background: #141414; border: 1px solid rgb(255 255 255 / 3%);
+  transition: background .42s;
+}
+.client-card:hover { background: #1d1d1d }
+.client-card--spotify { grid-area: spotify }
+.client-card--framer { grid-area: framer }
+.client-card--linear { grid-area: linear }
+.client-card--nike { grid-area: nike }
+.client-card--airbnb { grid-area: airbnb }
+.client-card--porsche { grid-area: porsche }
+.client-card-top { position: absolute; inset: 20px 23px auto; display: flex; justify-content: space-between; color: #7f7f7f; font-size: 12px; text-transform: uppercase }
+.client-card-top span:last-child { color: var(--red) }
+.client-card img {
+  position: absolute; top: 50%; left: 50%; height: 30%; max-width: 64%; width: auto;
+  object-fit: contain; filter: brightness(0) invert(1); transform: translate(-50%,-50%);
+  transition: transform .62s var(--ease);
+}
+.client-card:hover img { transform: translate(-50%,-50%) scale(1.10) }
+.brand-cta { grid-area: brand; border-radius: 6px; background: var(--red); color: var(--black); overflow: hidden }
+.brand-cta a { display: flex; justify-content: space-between; align-items: end; gap: 12px; height: 100%; padding: 28px }
+.brand-cta .mono { display: block; font-size: 12px; text-transform: uppercase; margin-bottom: 15px }
+.brand-cta strong { display: block; font-size: clamp(37px, 5vw, 84px); font-weight: 400 }
+.brand-arrow { width: 72px; height: 72px; display: grid; place-items: center; border-radius: 50%; background: var(--black); color: var(--red); flex: 0 0 auto; transition: transform .45s var(--ease) }
+.brand-arrow svg { width: 24px; height: 24px }
+.brand-cta a:hover .brand-arrow { transform: rotate(45deg) }
+
+.values {
+  padding: 140px var(--section-gutter) 248px;
+  display: grid; grid-template-columns: 34.15% minmax(0,1fr); gap: 32px;
+}
+.values-heading .display { font-size: 160px; line-height: .8; margin-top: 82px }
+.values-intro { max-width: 400px; color: var(--muted); margin-bottom: 52px; font-size: 16px; line-height: 1.32 }
+.value-cards { display: grid; gap: 3px }
+.value-card {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center; gap: 40px;
+  background: var(--panel); border: 1px solid rgb(255 255 255 / 4%); border-radius: 5px; padding: 39px 36px; min-height: 124px;
+}
+.value-card h3 { font-size: 28px; line-height: 1.1; letter-spacing: -.01em }
+.value-card p { color: #838383; font-size: 16px; line-height: 1.32; letter-spacing: -.012em }
+.values-caption { margin: 50px 0 0 20px; color: var(--subtle); display: flex; align-items: center; gap: 14px; text-transform: uppercase; font-size: 14px }
+
+@media (min-width:1800px) {
+  .home-work { padding-block: 476px 472px }
+  .work-title h2 { font-size: 11.12vw; }
+  .home-about { min-height: 1439px; padding: 320px 85px 215px }
+  .services { padding-block: 240px 257px; min-height: 1213px }
+  .service-row { height: 119px; font-size: 92px }
+  .clients { padding-block: 186px 240px; min-height: 2008px }
+  .client-grid { --client-row: 16vw; gap: 16px; padding-inline: 16px }
+  .values { min-height: 1452px }
+}
+@media (max-width:1199px) {
+  .home-work { padding: 320px 0 215px }
+  .work-title { gap: 19px }
+  .work-title h2 { font-size: 9.4vw }
+  .collage-grid { width: 155%; height: 174.02vw; margin-left: -27.5% }
+  .project-column--2,.project-column--4 { margin-top: 26.1vw }
+  .project-column--3 { margin-top: 11vw }
+  .home-about { padding-block: 180px 140px; min-height: 1015px }
+  .statement { font-size: 36px; max-width: 820px }
+  .home-about-columns { grid-template-columns: 1.15fr 1fr }
+  .section-rule { margin-block: 74px 95px }
+  .services { padding-block: 140px 160px; min-height: 700px; grid-template-columns: 32% 1fr }
+  .service-row { height: 66.66px; font-size: 48px }
+  .service-row img { width: 150px; height: 188px }
+  .block-heading { padding-left: 24px }
+  .block-heading .display { font-size: 56px; margin-top: 27px }
+  .block-note { max-width: 230px; font-size: 13px }
+  .clients { padding-block: 120px 150px }
+  .clients .block-heading { margin-bottom: 68px }
+  .client-grid { --client-row: 180px; gap: 10px; padding-inline: 10px }
+  .brand-arrow { width: 56px; height: 56px }
+  .values { min-height: 1487px; padding-block: 120px 180px; grid-template-columns: 1fr; gap: 34px }
+  .values-heading .display { font-size: 96px; margin-top: 62px }
+  .values-intro { margin-bottom: 39px }
+}
+@media (max-width:809px) {
+  .home-work { padding: 220px 0 160px }
+  .work-title { gap: 10px; min-height: 197px }
+  .work-title .eyebrow { font-size: 13px }
+  .work-title h2 { font-size: clamp(42px,16.41vw,64px); line-height: .9; gap: 0; align-content: start }
+  .work-title h2 img { width: .98em; aspect-ratio: 1.43 }
+  .work-title-line { flex-wrap: wrap; gap: .12em }
+  .collage-grid { grid-template-columns: repeat(3, minmax(0,1fr)); width: 174%; height: 324.87vw; margin-left: -37%; overflow: clip }
+  .project-column { margin-top: 0 }
+  .project-column--1,.project-column--3 { margin-top: 27vw }
+  .home-about { padding-block: 140px 85px; min-height: 1051px }
+  .home-about .eyebrow { margin-bottom: 46px }
+  .statement { font-size: clamp(28px,7.8vw,40px); line-height: 1.1 }
+  .section-rule { margin-block: 46px 45px }
+  .home-about-columns { grid-template-columns: 1fr; gap: 39px }
+  .home-about-story { font-size: 18px; gap: 19px }
+  .text-cta { margin-top: 12px }
+  .services { min-height: 846px; display: block; padding: 110px 0 120px }
+  .block-heading { max-width: 100%; padding-left: var(--section-gutter) }
+  .block-heading .display { font-size: 72px; margin-top: 26px }
+  .block-note { max-width: 264px; margin-top: 26px }
+  .service-list { margin: 62px 20px 0; row-gap: 8px }
+  .service-row { height: 60px; color: #d5d5d5; font-size: clamp(32px,8.72vw,54px) }
+  .service-name { padding-inline: 0 }
+  .service-row img,.service-row:is(:hover,:focus-visible,[aria-pressed='true']) img { width: 48px; height: 60px; right: 0; opacity: 1; transform: translateY(-50%) }
+  .clients { padding-block: 110px 111px }
+  .clients .block-heading { margin-bottom: 67px }
+  .client-grid {
+    --client-row: 150px;
+    grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(6,var(--client-row));
+    grid-template-areas: "spotify spotify" "spotify spotify" "framer linear" "nike airbnb" "porsche porsche" "brand brand";
+    gap: 10px; padding-inline: 12px;
+  }
+  .client-card-top { inset: 14px 13px auto; font-size: 10px }
+  .client-card img { height: 34% }
+  .brand-cta a { padding: 19px }
+  .brand-cta strong { font-size: clamp(32px, 9vw, 63px) }
+  .brand-cta .mono { margin-bottom: 13px }
+  .brand-arrow { width: 43px; height: 43px }
+  .values { padding-block: 100px 140px; min-height: 1438px; gap: 27px }
+  .values-heading .display { margin-top: 24px; font-size: 64px }
+  .values-intro { margin-bottom: 39px; font-size: 14px; line-height: 1.4 }
+  .value-card { grid-template-columns: 1fr; padding: 25px 23px; gap: 11px; min-height: 150px }
+  .value-card h3 { font-size: 22px }
+  .value-card p { font-size: 14px; line-height: 1.4 }
+  .values-caption { margin: 34px 0 0; font-size: 12px }
+}

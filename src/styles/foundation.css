@@ -1,0 +1,129 @@
+@font-face{font-family:League Gothic;src:url('/fonts/league-gothic.woff2') format('woff2');font-display:swap}
+@font-face{font-family:Geist;src:url('/fonts/geist-light.woff2') format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Geist;src:url('/fonts/geist-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Geist;src:url('/fonts/geist-medium.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Geist;src:url('/fonts/geist-semibold.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Geist Mono;src:url('/fonts/geist-mono.woff2') format('woff2');font-display:swap}
+@font-face{font-family:Fragment Mono;src:url('/fonts/fragment-mono.woff2') format('woff2');font-display:swap}
+@font-face{font-family:Instrument Serif;src:url('/fonts/instrument-serif-italic.woff2') format('woff2');font-style:italic;font-display:swap}
+
+:root {
+  color-scheme: dark;
+  --black: #0b0b0b;
+  --background: #0b0b0b;
+  --panel: #151515;
+  --white: #fff;
+  --muted: #9a9a9a;
+  --subtle: #777;
+  --red: #ff1212;
+  --brand-blue: #165dff;
+  --line: rgb(255 255 255 / 14%);
+  --display: 'League Gothic', 'Arial Narrow', sans-serif;
+  --sans: Geist, Arial, sans-serif;
+  --mono: 'Geist Mono', monospace;
+  --label: 'Fragment Mono', monospace;
+  --site-shell-max: 1699px;
+  --site-shell-gutter: clamp(32px, 3.767vw, 64px);
+  --site-content-width: calc(min(100%, var(--site-shell-max)) - 2 * var(--site-shell-gutter));
+  --site-content-inset: calc(var(--site-shell-gutter) + max(0px, (100% - var(--site-shell-max)) / 2));
+  --gutter: 40px;
+  --section-gutter: 64px;
+  --bar-height: 105px;
+  --radius-project-cover: 24px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.76, 0, .24, 1);
+  font-family: var(--sans);
+  background: var(--background);
+  color: var(--white);
+  font-weight: 400;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media (max-width:1199px) {
+  :root { --gutter: 32px; --section-gutter: 40px; --bar-height: 98px }
+}
+@media (width < 1200px) {
+  :root { --site-shell-gutter: 32px }
+}
+@media (max-width:809px) {
+  :root { --gutter: 20px; --section-gutter: 20px; --bar-height: 88px }
+}
+@media (max-width:767px) {
+  :root { --radius-project-cover: 16px }
+}
+@media (width < 768px) {
+  :root { --site-shell-gutter: 20px }
+}
+
+*, *::before, *::after { box-sizing: border-box }
+body { margin: 0; min-width: 280px }
+#root { overflow: clip; min-height: 100svh }
+h1,h2,h3,h4,p,dl,dd,figure,blockquote { margin: 0 }
+h1,h2,h3,h4 { font-weight: inherit }
+button,input,textarea { font: inherit }
+button { cursor: pointer }
+button:disabled { cursor: default }
+a { color: inherit; text-decoration: none }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid currentColor; outline-offset: 5px }
+img,video { display: block; max-width: 100% }
+ul,ol { margin: 0; padding: 0; list-style: none }
+::selection { background: var(--brand-blue); color: var(--white) }
+
+.mono { font-family: var(--mono) }
+.eyebrow {
+  color: var(--red);
+  font: 14px/1.18 var(--mono);
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+.display {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: .86;
+  text-transform: uppercase;
+}
+.moving-image { position: relative; overflow: hidden; background: #151515 }
+.moving-image > img {
+  position: absolute;
+  inset: -5% 0;
+  width: 100%;
+  height: 110%;
+  object-fit: cover;
+}
+.pill {
+  align-items: center;
+  border: 0;
+  border-radius: 100px;
+  display: inline-flex;
+  justify-content: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 0 35px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  text-transform: uppercase;
+  transition: background-color .25s, color .25s, transform .45s var(--ease);
+}
+.pill:hover { transform: translateY(-3px) }
+.pill--red { color: var(--black); background: var(--red) }
+.pill--red:hover { color: var(--black); background: var(--white) }
+.pill--light { color: var(--black); background: var(--white) }
+.pill--light:hover { background: var(--red) }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.not-found { min-height: 72svh; display: grid; place-content: center; justify-items: center; gap: 28px }
+.not-found h1 { font: clamp(54px,10vw,140px)/.9 var(--display); text-transform: uppercase }
+
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .001ms !important; transition-duration: .001ms !important }
+}

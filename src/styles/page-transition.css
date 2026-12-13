@@ -1,0 +1,90 @@
+.site-route-frame { display: contents }
+
+:root[data-project-transition]::view-transition-group(root) {
+  animation-duration: 250ms;
+  animation-timing-function: var(--ease);
+}
+
+:root[data-project-transition]::view-transition-group(project-cover) {
+  animation-duration: 360ms;
+  animation-timing-function: var(--ease);
+  z-index: 1;
+}
+
+.site-route-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  touch-action: none;
+}
+
+.site-route-mask:not([data-phase='idle']) {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.site-route-mask[data-startup] {
+  visibility: visible;
+  background: var(--background);
+}
+
+.site-route-mask[data-startup='initial-enter'] {
+  animation: site-route-initial-enter var(--page-initial-enter) var(--ease) both;
+}
+
+@keyframes site-route-initial-enter {
+  from { opacity: 1 }
+  to { opacity: 0 }
+}
+
+.site-route-mask__panels {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--mask-columns), minmax(0, 1fr));
+}
+
+.site-route-mask__panels span {
+  margin-inline: -1px;
+  background: #000;
+  transform: translateY(101%);
+  transform-origin: center top;
+}
+
+.site-route-mask:not([data-phase='idle']) .site-route-mask__panels span {
+  transition: transform var(--mask-duration) var(--ease-in-out);
+  transition-delay: calc(var(--mask-index) * var(--mask-stagger));
+}
+
+.site-route-mask:is([data-phase='cover'], [data-phase='covered']) .site-route-mask__panels span {
+  transform: translateY(0) scaleY(1);
+}
+
+.site-route-mask[data-phase='open'] .site-route-mask__panels span {
+  transform: translateY(-4%) scaleY(0);
+}
+
+.site-route-mask__mark {
+  position: relative;
+  width: clamp(150px, 16vw, 220px);
+  height: auto;
+  opacity: 0;
+}
+
+.site-route-mask[data-phase='covered'] .site-route-mask__mark {
+  opacity: 1;
+  transition: opacity var(--mask-mark-in) ease;
+}
+
+.site-route-mask[data-phase='open'] .site-route-mask__mark {
+  transition: opacity var(--mask-mark-out) ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-route-mask { display: none }
+}

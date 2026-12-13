@@ -1,0 +1,27 @@
+.portfolio-link {
+  --portfolio-link-color-transition: background-color 240ms var(--ease), color 240ms var(--ease);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px 0 26px;
+  border-radius: 100px;
+  background: var(--white);
+  border: 1px solid var(--white);
+  color: #0004ff;
+  font: 500 16px/24px var(--practice-sc, 'Practice SC', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', sans-serif);
+  white-space: nowrap;
+  transition: var(--portfolio-link-color-transition);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-link:hover {
+    background: var(--brand-blue);
+    border-color: var(--brand-blue);
+    color: var(--white);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-link { transition: none }
+}

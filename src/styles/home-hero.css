@@ -1,0 +1,178 @@
+@font-face {
+  font-family: 'Noto Sans SC';
+  src: url('/fonts/noto-sans-sc-hero.woff2') format('woff2');
+  font-weight: 300 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Anton;
+  src: url('/fonts/anton.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+.home-hero {
+  --hero-blue: #1900ff;
+  --badge-width: min(36.57svh, 24vw);
+  --badge-center: 47.8%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  isolation: isolate;
+  overflow: hidden;
+  height: 100svh;
+  min-height: max(580px, 43vw);
+  padding-inline: var(--site-content-inset);
+  color: #fff;
+  background: #000;
+  font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
+}
+.hero-portrait-picture {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+.hero-portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.hero-card-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+.hero-card-shadow:has(+ .lanyard-scene:not([data-loaded])) { visibility: hidden }
+.hero-profile {
+  position: relative;
+  z-index: 0;
+  order: -1;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: clamp(26px, 2.678vw, 64px);
+}
+.hero-profile p {
+  font-weight: 300;
+  font-size: clamp(15px, 1.18vw, 18px);
+  line-height: 1.778;
+  text-align: right;
+  width: min(534px, calc(50% - var(--badge-width) / 2 - 26px));
+}
+.hero-location {
+  display: flex;
+  align-items: center;
+  width: 258.58px;
+  height: 52px;
+  border: 1px solid white;
+  border-radius: 6px;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 16.9px;
+  text-align: center;
+}
+.hero-location__mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 50px;
+  background: var(--hero-blue);
+}
+.hero-location__mark img { grid-area: 1/1; transform: translateY(2px) }
+.hero-location__mark img:nth-child(4) { transform: translateY(-1.75px) }
+.hero-location__mark img:nth-child(5) { transform: translateY(5.75px) }
+.hero-location > span:last-child { margin-inline: auto }
+.hero-location__separator { display: block; font-size: 0; height: 0 }
+.hero-heading { position: relative; z-index: 0; mix-blend-mode: difference }
+.hero-title {
+  display: grid;
+  grid-template-columns: 765.835fr 799.175fr;
+  gap: .3813%;
+  font: 400 1em/1 Anton, sans-serif;
+  user-select: none;
+}
+.hero-word { display: block; width: 100%; overflow: visible; color: #fff }
+.hero-word--designer { color: var(--hero-blue) }
+.hero-letter use {
+  pointer-events: none;
+  transition: opacity 550ms linear(0, .426 9%, .671 18%, .811 27%, .892 36%, .938 45%, .964 54%, .98 63%, .993 81%, 1);
+}
+.hero-letter__line {
+  opacity: 0;
+  stroke-width: calc(2px * var(--unit, 1));
+  stroke-dasharray: calc(2px * var(--unit, 1)) calc(4px * var(--unit, 1));
+  stroke-linejoin: round;
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-hero:not(:has(.lanyard-grip[data-dragging='true'])) .hero-letter:hover .hero-letter__ink { opacity: 0 }
+  .home-hero:not(:has(.lanyard-grip[data-dragging='true'])) .hero-letter:hover .hero-letter__line { opacity: 1 }
+}
+.lanyard-scene { position: absolute; z-index: 2; inset: 0; pointer-events: none }
+.lanyard-scene canvas { width: 100%; height: 100%; display: block; opacity: 0 }
+.lanyard-scene[data-loaded='true'] canvas { opacity: 1 }
+.lanyard-layout {
+  position: absolute;
+  top: var(--badge-center);
+  width: var(--badge-width);
+  aspect-ratio: .72;
+  transform: translateY(-50%);
+  visibility: hidden;
+}
+.lanyard-grip {
+  position: absolute;
+  inset: 0 auto auto 0;
+  border: none;
+  background: transparent;
+  border-radius: 7%;
+  padding: 0;
+  touch-action: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+.lanyard-grip[data-ready='true'] { pointer-events: auto }
+.lanyard-grip[data-dragging='true'] { cursor: grabbing }
+.lanyard-grip:focus-visible { outline-color: #246bfe }
+.lanyard-error { position: absolute; top: 20%; width: 100%; text-align: center; font-size: 14px }
+@media (min-width: 810px) and (max-width: 1199px) {
+  .home-hero { --badge-width: min(39.6svh, 29vw); --badge-center: 44% }
+  .hero-location { width: clamp(182px, 23vw, 240px); font-size: 12px; height: 46px }
+  .hero-location__mark { width: 54px }
+}
+@media (max-width: 809px) {
+  .home-hero {
+    --badge-width: clamp(218px, calc(164.35px + 13.7566vw), 270px);
+    --badge-center: calc(var(--badge-width) * 1.335 - 5px);
+    height: auto;
+    min-height: 0;
+    justify-content: start;
+    padding-top: calc(var(--badge-width) * 2.03 + 15px);
+    padding-bottom: 40px;
+  }
+  .hero-portrait-picture { left: 50%; transform: translateX(-50%); width: 1417.45px; height: 730px; max-width: none }
+  .hero-portrait { height: 730px; width: 1417.45px; max-width: none }
+  .hero-heading { mix-blend-mode: normal; width: min(100%, 540px); align-self: center }
+  .hero-title { grid-template-columns: 1fr; row-gap: min(1.43vw, 7.714px) }
+  .hero-profile { order: 0; display: grid; margin: 24px 0 0; gap: 8px }
+  .hero-profile p { font-size: 16px; font-weight: 400; text-align: left; width: 100%; line-height: 1.45 }
+  .hero-location { width: auto; height: auto; border: 0; border-radius: 0; color: #246bfe; font: 500 11px/1.2 'Noto Sans SC', sans-serif }
+  .hero-location > span:last-child { margin: 0; white-space: pre }
+  .hero-location__mark { display: none }
+  .hero-location__separator { display: inline; font-size: inherit }
+}
+@media (max-width: 599px) {
+  .home-hero {
+    --badge-width: min(58vw, calc(164.35px + 13.7566vw));
+    padding-top: calc(var(--badge-width) * 2.03 + 5.5px);
+    padding-bottom: 27px;
+  }
+  .hero-title { row-gap: calc((100vw - 40px) / 70) }
+  .hero-profile p { font-size: 14px }
+}
