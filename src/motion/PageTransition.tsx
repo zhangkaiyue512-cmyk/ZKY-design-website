@@ -20,6 +20,13 @@ const maskStyle = {
   '--page-initial-enter': initialEnter + 'ms',
 } as CSSProperties
 
+const basePath = import.meta.env.BASE_URL.slice(0, -1)
+
+function appPathname(pathname: string) {
+  if (pathname === basePath) return '/'
+  return pathname.startsWith(`${basePath}/`) ? pathname.slice(basePath.length) : pathname
+}
+
 export interface RouteFrame {
   location: Location
   navigationType: NavigationType
@@ -184,13 +191,14 @@ export function PageTransition({ children }: { children: (route: RouteFrame) => 
       <div className="site-route-frame" data-page-motion={pageReady ? 'ready' : 'busy'} data-page-transition={phase}
         inert={masked} onClickCapture={event => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
-        if (current.location.pathname === window.location.pathname) {
+        if (current.location.pathname === appPathname(window.location.pathname)) {
           const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null
+          const linkPathname = link && appPathname(link.pathname)
           const cover = link?.querySelector<HTMLElement>('[data-project-cover]')
             ?? link?.closest('.more-work-card')?.querySelector<HTMLElement>('[data-project-cover]') ?? null
-          clickedCover.current = link && cover ? { pathname: link.pathname, element: cover } : null
-          if (link && link.origin === window.location.origin && link.pathname !== current.location.pathname) {
-            focusPath.current = event.detail === 0 && document.activeElement === link && !link.target ? link.pathname : null
+          clickedCover.current = linkPathname && cover ? { pathname: linkPathname, element: cover } : null
+          if (link && link.origin === window.location.origin && linkPathname !== current.location.pathname) {
+            focusPath.current = event.detail === 0 && document.activeElement === link && !link.target ? linkPathname : null
           }
           return
         }
