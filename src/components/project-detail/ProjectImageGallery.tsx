@@ -17,6 +17,8 @@ export interface GalleryImage {
   width: number
   height: number
   previewSrc?: string
+  srcSet?: string
+  sizes?: string
 }
 
 interface GallerySession {
@@ -96,6 +98,8 @@ export function ProjectGalleryFigure({
             disabled={!!coverSlug}
             distance={0}
             src={image.src}
+            srcSet={image.srcSet}
+            sizes={image.sizes}
             alt={image.alt}
             width={image.width}
             height={image.height}

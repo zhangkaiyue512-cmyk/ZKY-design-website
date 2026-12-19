@@ -1,3 +1,4 @@
+import { alibabaGiftboxDetail } from '../data/project-details/alibaba-giftbox'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ChapterNavigation } from '../components/project-detail/ChapterNavigation'
@@ -13,7 +14,7 @@ import { ContentReveal } from '../motion/ContentReveal'
 import { useProjectChapters } from '../motion/useProjectChapters'
 import '../styles/project-detail.css'
 
-const projects = new Map([[flexGalaxy.slug, flexGalaxy]])
+const projects = new Map([[flexGalaxy.slug, flexGalaxy], [alibabaGiftboxDetail.slug, alibabaGiftboxDetail]])
 
 export function findProjectDetail(slug: string) {
   return projects.get(slug)

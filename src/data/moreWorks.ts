@@ -123,9 +123,9 @@ export const moreWorkItems: readonly MoreWorkItem[] = [
     title: '阿里云新金融礼盒',
     subtitle: 'Brand Packaging',
     caption: '阿里云 — 新金融品牌礼盒',
-    href: '/portfolio',
+    href: '/work/alibaba-giftbox',
     logo: '/more-works/logo-alibaba-cloud.svg',
-    image: '/more-works/card-09.webp',
+    image: '/more-works/alibaba-giftbox-drawer-portrait.webp',
     tags: ['品牌设计', '包装设计', '视觉创意'],
   },
   {

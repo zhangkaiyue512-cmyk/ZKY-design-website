@@ -1,3 +1,4 @@
+import { projectDetailUrl } from './project-details/routes'
 import { practiceBySlug } from './practice'
 
 export const portfolioFilters = [
@@ -74,8 +75,7 @@ const projects: readonly PortfolioProject[] = [
   {
     id: '09', slug: 'alibaba-giftbox', category: 'visual',
     brand: '阿里云', title: '新金融品牌礼盒', type: '品牌设计', tags: '品牌设计 / 包装设计',
-    cover: '/more-works/card-09.png', shape: 'square',
-    crop: { top: '-1.49%' },
+    cover: '/more-works/alibaba-giftbox-drawer-square.webp', shape: 'square',
   },
   {
     id: '10', slug: 'icbc-scroll', category: 'visual',
@@ -171,5 +171,5 @@ export type PlacedProject = ReturnType<typeof portfolioLayout>[number]
 export const portfolioBySlug = new Map(projects.map(project => [project.slug, project]))
 
 export function projectDetailPath(project: PortfolioProject) {
-  return practiceBySlug.has(project.slug) ? '/work/' + project.slug : undefined
+  return projectDetailUrl(project.slug) ?? (practiceBySlug.has(project.slug) ? '/work/' + project.slug : undefined)
 }

@@ -1,3 +1,4 @@
+import { resumeDownload } from '../data/resume'
 import { lazy, Suspense, useEffect, useRef, useState, type Ref } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatedArrow } from './ui/AnimatedArrow'
@@ -130,8 +131,8 @@ export function HomeFooter({ portfolio = false, backToTopRef, onBackToTop }: {
                 <p className="home-footer__card-desc">职业经历与专业能力</p>
                 <DownloadButton
                   className="home-footer__resume-btn"
-                  href="/hero/resume.pdf"
-                  downloadName="张凯越-个人简历.pdf"
+                  href={resumeDownload.url}
+                  downloadName={resumeDownload.filename}
                   label="下载 PDF"
                   ariaLabel="下载 PDF"
                   iconVariant="footer"

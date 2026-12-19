@@ -8,6 +8,10 @@ export interface ProjectImage extends MediaSize {
   src: string
   alt: string
   sourceNode?: string
+  srcSet?: string
+  sizes?: string
+  previewSrc?: string
+  assetId?: string
 }
 
 export type ContentBlock = ProjectImage

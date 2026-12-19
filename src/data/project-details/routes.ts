@@ -1,4 +1,4 @@
-const publishedProjects = new Set(['flexgalaxy-ai'])
+const publishedProjects = new Set(['flexgalaxy-ai', 'alibaba-giftbox'])
 
 export function projectDetailUrl(slug: string) {
   return publishedProjects.has(slug) ? `/work/${slug}` : undefined

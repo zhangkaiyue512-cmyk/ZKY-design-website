@@ -37,7 +37,7 @@ function useRoutePosition({ location, navigationType }: RouteFrame) {
       '/about': 'About — Miko Miller',
       '/contact': 'Contact — Miko Miller',
     }
-    document.title = practice ? `${practice.title} — 张凯越` : project ? `${project.title} — Miko Miller` : titles[location.pathname] ?? 'Page not found — Miko Miller'
+    document.title = slug === 'alibaba-giftbox' ? '阿里云新金融品牌礼盒 — 张凯越' : practice ? `${practice.title} — 张凯越` : project ? `${project.title} — Miko Miller` : titles[location.pathname] ?? 'Page not found — Miko Miller'
 
     const queryOnly = navigationType === 'REPLACE' && location.pathname === previous.current.pathname
       && location.hash === previous.current.hash

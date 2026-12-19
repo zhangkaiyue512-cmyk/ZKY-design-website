@@ -1,3 +1,4 @@
+import { resumeDownload } from '../data/resume'
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { scrollToSection } from '../motion/scrollToSection'
@@ -88,8 +89,8 @@ function ResumeLink({ onDownload }: { onDownload?: () => void }) {
     <DownloadButton
       className="home-resume notranslate"
       translate="no"
-      href="/hero/resume.pdf"
-      downloadName="张凯越-个人简历.pdf"
+      href={resumeDownload.url}
+      downloadName={resumeDownload.filename}
       label="个人简历"
       ariaLabel="个人简历"
       iconVariant="nav"
