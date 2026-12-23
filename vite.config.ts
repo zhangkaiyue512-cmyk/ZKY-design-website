@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, readFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -25,11 +25,94 @@ function publicAssetBase(): Plugin {
   }
 }
 
+/** Preserve the exact hashed JS/CSS dependency tree of the currently deployed page.
+ * This keeps stale HTML working while CDNs and open tabs switch to this build.
+ */
+function keepPreviousPagesAssets(): Plugin {
+  let output = ''
+  let base = ''
+  const origin = 'https://zhangkaiyue512-cmyk.github.io'
+  const pattern = /(?:\.\/|assets\/|["'\x60])([A-Za-z0-9][A-Za-z0-9_-]*-[A-Za-z0-9_-]{6,}\.(?:js|css))(?=["'\x60?#]|$)/g
+  function names(source: string) {
+    return [...source.matchAll(pattern)].map(match => match[1])
+  }
+  async function get(url: string) {
+    for (let count = 0; count < 3; count++) {
+      try {
+        const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(18000) })
+        if (response.ok) return response
+        throw new Error(`${response.status} for ${url}`)
+      } catch (error) {
+        if (count === 2) throw error
+      }
+    }
+    throw new Error('Previous release asset unavailable')
+  }
+  return {
+    name: 'keep-previous-pages-assets',
+    apply: 'build',
+    configResolved(config) {
+      output = resolve(config.root, config.build.outDir)
+      base = config.base
+    },
+    async closeBundle() {
+      if (base !== '/ZKY-design-website/' || (process.env.GITHUB_ACTIONS !== 'true' && process.env.VERIFY_PAGES_RETENTION !== '1')) return
+      const assetBase = origin + base + 'assets/'
+      const html = await (await get(origin + base + '?preserve_previous=' + Date.now())).text()
+      const entries = names(html)
+      if (!entries.some(name => name.startsWith('index-') && name.endsWith('.js'))) throw new Error('Previous release entry script not found')
+      const pending = new Set(entries)
+      const seen = new Set<string>()
+      const dir = resolve(output, 'assets')
+      mkdirSync(dir, { recursive: true })
+      let copied = 0
+      while (pending.size) {
+        const batch = Array.from(pending).filter(name => !seen.has(name))
+        pending.clear()
+        if (seen.size + batch.length > 100) throw new Error('Previous release asset traversal exceeded its limit')
+        batch.forEach(name => seen.add(name))
+        await Promise.all(batch.map(async name => {
+          const destination = resolve(dir, name)
+          let source: string
+          if (existsSync(destination)) {
+            source = readFileSync(destination, 'utf8')
+          } else {
+            const response = await get(assetBase + name)
+            const mime = response.headers.get('content-type') || ''
+            const expected = name.endsWith('.css') ? /text\/css/i : /javascript/i
+            if (!expected.test(mime)) throw new Error(`Unexpected response for preserved asset: ${name}`)
+            const bytes = Buffer.from(await response.arrayBuffer())
+            writeFileSync(destination, bytes)
+            copied++
+            source = bytes.toString('utf8')
+          }
+          names(source).filter(child => !seen.has(child)).forEach(child => pending.add(child))
+        }))
+      }
+      // One-time compatibility for the exact older HTML observed cached on iPad.
+      // Its larger project payload is fetched only when opened, through the current entry.
+      const newHtml = readFileSync(resolve(output, 'index.html'), 'utf8')
+      for (const [oldName, extension] of [['index-Bj_B7Euo.js', '.js'], ['index-ClcNgYul.css', '.css']] as const) {
+        const fresh = names(newHtml).find(name => name.startsWith('index-') && name.endsWith(extension))
+        if (!fresh) throw new Error('New entry for old iPad cache could not be located')
+        const oldPath = resolve(dir, oldName)
+        if (!existsSync(oldPath)) {
+          // Preserve a single module identity; a byte-for-byte JS copy would mount React twice.
+          if (extension === '.js') writeFileSync(oldPath, `import './${fresh}'\n`)
+          else copyFileSync(resolve(dir, fresh), oldPath)
+        }
+      }
+      console.log(`Preserved ${copied} previous Pages assets (${seen.size} verified)`)
+    },
+  }
+}
+
 let outputDir = ''
 let sourceRoot = ''
 export default defineConfig({
   plugins: [
     publicAssetBase(),
+    keepPreviousPagesAssets(),
     react(),
     {
       name: 'pages-direct-links',

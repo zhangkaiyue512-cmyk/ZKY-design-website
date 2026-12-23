@@ -23,6 +23,49 @@
     />
     <link rel="preload" href="/fonts/league-gothic.woff2" as="font" type="font/woff2" crossorigin />
     <title>张凯越 · Product Designer</title>
+    <script>
+      (function () {
+        var retry = '__zky_reload';
+        var navigating = false;
+        function recover() {
+          if (navigating) return;
+          var next = new URL(location.href);
+          if (!next.searchParams.has(retry)) {
+            next.searchParams.set(retry, Date.now().toString(36));
+            navigating = true;
+            location.replace(next.href);
+            return;
+          }
+          function showNotice() {
+            if (document.getElementById('zky-load-recovery')) return;
+            var notice = document.createElement('div');
+            notice.id = 'zky-load-recovery';
+            notice.setAttribute('role', 'alert');
+            notice.style.cssText = 'position:fixed;inset:0;z-index:3000;display:grid;place-content:center;gap:16px;padding:24px;text-align:center;background:#0c0c0c;color:#fff;font:16px system-ui,sans-serif';
+            var message = document.createElement('p');
+            message.textContent = '作品集暂时未能加载，请再试一次。';
+            var link = document.createElement('a');
+            next.searchParams.set(retry, Date.now().toString(36));
+            link.href = next.href;
+            link.textContent = '重新加载';
+            link.style.color = '#a9c3ff';
+            notice.append(message, link);
+            document.body.appendChild(notice);
+          }
+          if (document.body) showNotice();
+          else document.addEventListener('DOMContentLoaded', showNotice, { once: true });
+        }
+        window.addEventListener('error', function (event) {
+          var target = event.target;
+          if (target && target.tagName === 'SCRIPT' && target.type === 'module' && target.src) recover();
+        }, true);
+        window.addEventListener('zky:route-load-error', recover);
+        window.addEventListener('vite:preloadError', function (event) {
+          event.preventDefault();
+          recover();
+        });
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

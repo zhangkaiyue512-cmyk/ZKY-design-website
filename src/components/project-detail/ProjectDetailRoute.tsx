@@ -6,8 +6,12 @@ type DetailModule = typeof import('../../pages/ProjectDetail')
 let loading: Promise<DetailModule> | undefined
 
 export function preloadProjectDetail() {
-  loading ??= import('../../pages/ProjectDetail').catch(error => {
+  loading ??= import('../../pages/ProjectDetail').then(module => {
+    if (!module?.default) throw new Error('Project detail module failed to load')
+    return module
+  }).catch(error => {
     loading = undefined
+    window.dispatchEvent(new Event('zky:route-load-error'))
     throw error
   })
   return loading
