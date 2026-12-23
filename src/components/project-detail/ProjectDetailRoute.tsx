@@ -1,4 +1,5 @@
 import { Suspense, use } from 'react'
+import { ZkyLoadingMark } from '../../motion/ZkyLoadingMark'
 
 type DetailModule = typeof import('../../pages/ProjectDetail')
 
@@ -20,7 +21,12 @@ function LoadedProject({ slug }: { slug: string }) {
 
 export function ProjectDetailRoute({ slug }: { slug: string }) {
   return (
-    <Suspense fallback={<div className="project-route-loading" role="status" style={{ minHeight: '100vh' }}>正在加载项目</div>}>
+    <Suspense fallback={
+      <div className="project-route-loading" role="status" style={{ minHeight: '100vh' }}>
+        <ZkyLoadingMark className="site-route-loading__mark project-route-loading__mark" />
+        <span className="project-route-loading__label">正在加载项目</span>
+      </div>
+    }>
       <LoadedProject key={slug} slug={slug} />
     </Suspense>
   )
