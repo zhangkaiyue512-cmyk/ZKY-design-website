@@ -1,0 +1,40 @@
+.syrius-input-narratives { position:relative; width:100%; }
+.syrius-input-narratives__original { display:block; width:100%; height:auto; }
+.syrius-input-narrative { position:absolute; left:64.583333%; width:32.8125%; }
+.syrius-input-narrative__media {
+  position:relative; width:100%; height:100%;
+  mask-image:linear-gradient(to right, transparent, #000 1%, #000 99%, transparent),
+    linear-gradient(to bottom, transparent, #000 2%, #000 98%, transparent);
+  mask-composite:intersect;
+}
+.syrius-input-narrative__media video,
+.syrius-input-narrative__media canvas { display:block; width:100%; height:100%; }
+.syrius-input-narrative__media canvas { position:absolute; inset:0; opacity:0; pointer-events:none; }
+.syrius-input-narrative__media canvas[data-ready] { opacity:1; }
+
+.syrius-input-narrative[data-narrative-kind="prompt"] .syrius-input-narrative__media {
+  mask-image:linear-gradient(to right, transparent, #000 1%, #000 99%, transparent),
+    linear-gradient(to bottom, transparent, #000 .65%, #000 98%, transparent);
+}
+
+.syrius-input-narrative__glow {
+  position:absolute; inset:0; width:100%; height:100%; fill:none;
+  pointer-events:none; opacity:0; transition:opacity 280ms ease;
+}
+.syrius-input-narrative[data-visible="true"] .syrius-input-narrative__glow { opacity:1; }
+.syrius-input-narrative__glow-cutout { opacity:var(--p8-glow-menu-coverage, 0); }
+.syrius-input-narrative__glow-halo { stroke-width:4.5; opacity:.19; filter:blur(1.2px); }
+.syrius-input-narrative__glow-ribbon { stroke-width:1.8; opacity:.72; filter:blur(.26px); }
+.syrius-input-narrative__glow-halo rect,
+.syrius-input-narrative__glow-ribbon rect {
+  stroke-dasharray:.86 99.14;
+  animation:syrius-input-glow-lap 4.6s linear infinite paused;
+}
+.syrius-input-narrative[data-visible="true"] .syrius-input-narrative__glow rect { animation-play-state:running; }
+@keyframes syrius-input-glow-lap {
+  from { stroke-dashoffset:calc(var(--p8-trail-offset,0) * 1px); }
+  to { stroke-dashoffset:calc((var(--p8-trail-offset,0) - 100) * 1px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .syrius-input-narrative__glow { display:none; }
+}

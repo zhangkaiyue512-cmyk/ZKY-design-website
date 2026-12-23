@@ -1,0 +1,31 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+<style>
+circle{animation-duration:1.8s;animation-timing-function:cubic-bezier(0,0,.58,1);animation-iteration-count:infinite}
+circle:nth-child(1){animation-name:wave0}
+@keyframes wave0{0%{r:3.5px;opacity:0.5;stroke:#F53F3F}33.30%{r:9.5px;opacity:1;stroke:#F53F3F}33.333%{r:9.5px;opacity:1;stroke:#F53F3F}66.63%{r:14.5px;opacity:0.16;stroke:#F53F3F}66.666%{r:14.5px;opacity:0.16;stroke:#F53F3F}100%{r:16.5px;opacity:0;stroke:#F53F3F}}
+circle:nth-child(2){animation-name:wave1}
+@keyframes wave1{0%{r:9.5px;opacity:1;stroke:#F53F3F}33.30%{r:14.5px;opacity:0.16;stroke:#F53F3F}33.333%{r:14.5px;opacity:0.16;stroke:#F53F3F}66.63%{r:16.5px;opacity:0;stroke:#F53F3F}66.666%{r:3.5px;opacity:0.8;stroke:#F53F3F}100%{r:9.5px;opacity:1;stroke:#F53F3F}}
+circle:nth-child(3){animation-name:wave2}
+@keyframes wave2{0%{r:14.5px;opacity:0.16;stroke:#F53F3F}33.30%{r:16.5px;opacity:0;stroke:#F53F3F}33.333%{r:3.5px;opacity:0.5;stroke:#F53F3F}66.63%{r:9.5px;opacity:1;stroke:#F53F3F}66.666%{r:9.5px;opacity:1;stroke:#F53F3F}100%{r:14.5px;opacity:0.16;stroke:#F53F3F}}
+@media (prefers-reduced-motion:reduce){circle{animation:none}}
+</style>
+<g id="&#229;&#186;&#149;&#231;&#186;&#185;">
+<circle id="&#230;&#179;&#162;&#231;&#186;&#185; 1" opacity="0.5" cx="17" cy="17" r="3.5" fill="url(#paint0_radial_0_88)" fill-opacity="0.4" stroke="#F53F3F"/>
+<circle id="&#230;&#179;&#162;&#231;&#186;&#185; 2" cx="17" cy="17" r="9.5" fill="url(#paint1_radial_0_88)" fill-opacity="0.4" stroke="#F53F3F"/>
+<circle id="&#230;&#179;&#162;&#231;&#186;&#185; 3" opacity="0.16" cx="17" cy="17" r="14.5" fill="url(#paint2_radial_0_88)" fill-opacity="0.4" stroke="#F53F3F"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_88" cx="50%" cy="50%" r="50%">
+<stop stop-color="#F53F3F" stop-opacity="0"/>
+<stop offset="1" stop-color="#F53F3F" stop-opacity="0.5"/>
+</radialGradient>
+<radialGradient id="paint1_radial_0_88" cx="50%" cy="50%" r="50%">
+<stop stop-color="#F53F3F" stop-opacity="0"/>
+<stop offset="1" stop-color="#F53F3F" stop-opacity="0.5"/>
+</radialGradient>
+<radialGradient id="paint2_radial_0_88" cx="50%" cy="50%" r="50%">
+<stop stop-color="#F53F3F" stop-opacity="0"/>
+<stop offset="1" stop-color="#F53F3F" stop-opacity="0.5"/>
+</radialGradient>
+</defs>
+</svg>

@@ -17,7 +17,7 @@
   line-height: 1.55;
 }
 
-.detail-inset { width: var(--site-content-width); margin-inline: auto }
+.detail-inset { width: var(--site-content-width); margin-left: auto; margin-right: auto }
 .detail-intro { display: grid; gap: 24px; padding-block: 0 24px }
 .detail-intro__back {
   display: inline-flex;
@@ -51,10 +51,20 @@
 }
 .detail-intro h1 {
   --detail-title-base: clamp(72px, 8.4vw, 128px);
+  --detail-title-min: 34px;
   min-width: 0;
-  font: 500 max(36px, var(--detail-fitted-size, var(--detail-title-base)))/1.15 var(--sans);
+  margin: 0;
+  font: 500 var(--detail-title-base)/1.15 var(--sans);
   letter-spacing: -.02em;
   overflow-wrap: anywhere;
+  text-wrap: balance;
+  align-self: start;
+}
+.detail-intro h1[data-title-fit='compact'] { --detail-title-min: 30px }
+.detail-intro__title-part {
+  display: inline-block;
+  max-inline-size: 100%;
+  vertical-align: baseline;
 }
 .detail-intro__copy { display: grid; gap: 24px; min-width: 0 }
 .detail-intro__subtitle {
@@ -80,19 +90,32 @@
 .detail-cover { overflow: clip; border-radius: var(--radius-project-cover); background: var(--panel) }
 .detail-story__artwork :is(video, iframe) { display: block; width: 100%; height: auto }
 
-.detail-body { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: var(--detail-column-gap); margin-top: 100px }
+.detail-body { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 100px }
 .detail-rail {
+  display: none;
   position: sticky;
   top: var(--detail-anchor);
   align-self: start;
+  max-height: calc(100vh - var(--detail-anchor) - 24px);
   max-height: calc(100dvh - var(--detail-anchor) - 24px);
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--detail-line) transparent;
 }
-.detail-story { min-width: 0 }
+.detail-story { min-width: 0; grid-column: 1 / -1 }
+@media (min-width: 900px) and (max-width: 1199.98px) and (min-height: 600px) and (orientation: landscape) {
+  .detail-body { grid-template-columns: 176px minmax(0, 1fr); gap: 24px }
+  .detail-rail { display: block }
+  .detail-story { grid-column: 2 / -1 }
+}
+@media (min-width: 1200px) {
+  .detail-body { grid-template-columns: 248px minmax(0, 1fr); gap: var(--detail-column-gap) }
+  .detail-rail { display: block }
+  .detail-story { grid-column: 2 / -1 }
+}
 .detail-story [data-chapter-anchor] { scroll-margin-top: var(--detail-anchor) }
 .detail-story__chapter { border-top: 1px solid var(--detail-line) }
+.project-detail[data-project='alibaba-consulting'] .detail-story > .detail-story__chapter:first-child { border-top: 0 }
 .detail-story__chapter-heading { display: flex; align-items: center; gap: 20px; min-height: 88px }
 .detail-story__chapter-heading span { font: 12px/1.45 var(--label); white-space: nowrap; color: var(--muted) }
 .detail-story__chapter-heading h2 { font-size: 32px; font-weight: 700; line-height: 1.3 }
@@ -111,16 +134,16 @@
 .detail-story__entry-heading h4 { font-weight: 500; font-size: 20px; line-height: 1.3 }
 .detail-story__entry-heading p { color: var(--muted); font-size: 15px; margin-top: 4px }
 .detail-story__blocks { display: grid; gap: 12px }
+.detail-story__guided-artwork { display: grid; gap: 10px; min-width: 0 }
 .detail-story__text { max-width: 85ch; color: var(--muted); font-size: 16px }
 .detail-story__text h5 { margin: 0 0 4px; font-weight: 500; font-size: 16px; line-height: 1.3; color: var(--white) }
 .detail-story__text p { white-space: pre-line; line-height: 1.55; overflow-wrap: anywhere }
 .detail-story__artwork { overflow: clip; border-radius: 16px; background: var(--panel) }
 .detail-story__blocks > .detail-story__artwork { margin-top: 4px }
 .detail-story__artwork iframe { border: 0 }
+.detail-interactive { display: block; width: 100%; cursor: default }
 
-@media (width < 1200px) {
-  .detail-body { grid-template-columns: minmax(0, 1fr); gap: 0 }
-  .detail-rail { display: none }
+@media (max-width: 1199.98px) {
   .detail-intro h1 { --detail-title-base: clamp(66px, 8.9vw, 108px) }
   .detail-intro__subtitle { --detail-title-base: 27px }
 }

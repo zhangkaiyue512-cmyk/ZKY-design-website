@@ -1,0 +1,59 @@
+.project-detail.ncir{padding-bottom:100px}
+.ncir .ncir-hero,.ncir .ncir-cover{scroll-margin-top:var(--detail-anchor)}
+.ncir .detail-body .detail-story__chapter:first-child{border-top:0}
+.ncir .ncir-board figcaption{margin:0 0 8px;color:var(--brand-blue,#165dff);font:12px/1.45 var(--label,monospace);letter-spacing:.08em}
+.ncir .ncir-cover{margin:0}
+.ncir-art{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;background:#151515;overflow:clip;cursor:zoom-in}
+.ncir-art>img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+.ncir-screen{position:absolute;overflow:hidden;overflow:clip;pointer-events:none;mask-size:100% 100%;-webkit-mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat}
+.ncir-screen video{position:absolute;max-width:none;max-height:none;object-fit:cover;display:block}
+.ncir-art.ncir-art--preview{cursor:default}
+.ncir-art.project-gallery__frame,.ncir-art.ncir-art--preview{border-radius:12px;overflow:hidden;overflow:clip}
+@media(max-width:809px){.project-detail.ncir{padding-bottom:60px}}
+
+
+/* Keep a chapter entry point when the shared desktop rail is hidden. */
+.ncir .nci-directory__toggle { display: none }
+@media (max-width: 1199.98px) {
+  .project-detail.ncir .detail-rail {
+    display: block;
+    position: static;
+    max-height: none;
+    overflow: visible;
+    margin-bottom: 24px;
+  }
+
+  .ncir .nci-directory__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid rgb(255 255 255 / 20%);
+    border-radius: 12px;
+    background: var(--panel);
+    color: var(--white);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .ncir .nci-directory__toggle span + span { color: var(--muted); font-size: 13px }
+  .ncir .nci-directory__panel { margin-top: 12px }
+  .ncir .nci-directory__panel[data-open='false'] { display: none }
+}
+
+@media (min-width: 900px) and (max-width: 1199.98px) and (min-height: 600px) and (orientation: landscape) {
+  .project-detail.ncir .detail-rail {
+    position: sticky;
+    max-height: calc(100vh - var(--detail-anchor) - 24px);
+    max-height: calc(100dvh - var(--detail-anchor) - 24px);
+    overflow-y: auto;
+    margin-bottom: 0;
+  }
+  .ncir .nci-directory__toggle { display: none }
+  .ncir .nci-directory__panel { margin-top: 0 }
+  .ncir .nci-directory__panel[data-open='false'] { display: block }
+}

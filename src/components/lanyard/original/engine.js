@@ -723,10 +723,12 @@ function createLanyard(canvas, options) {
     return gl.uniform3fv(e[`uBoxC[0]`], u), gl.uniform3fv(e[`uBoxU[0]`], d), gl.uniform3fv(e[`uBoxV[0]`], f), gl.uniform3fv(e[`uBoxN[0]`], p), gl.uniform2fv(e[`uBoxS[0]`], m), gl.uniform1fv(e[`uBoxI[0]`], h), n;
   }
   function updateStrap(e, t, n) {
+    const buckleWidthAxis = e, buckleAxis = n;
     let i = [];
     for (let e = 0; e < segments; e++) i.push(simulation.get(e));
     i.push(t);
-    let a = spline(i, 6);
+    let a = spline(i, 6),
+      buckleEntry = a.length - 1;
     a.push(add(t, scale(n, .012)), add(t, scale(n, .03)));
     let s = Math.min(a.length, 400),
       c = [];
@@ -748,11 +750,17 @@ function createLanyard(canvas, options) {
       y = 0;
     for (let e = 0; e < s; e++) {
       let t = g[e] / _,
-        n = rotateAboutAxis(l[e], c[e], p * t * t),
-        r = cross(c[e], n),
+        widthAxis = rotateAboutAxis(l[e], c[e], p * t * t),
         i = (g[e] - _) / repeatLength;
+      // Match the buckle frame at its mouth; otherwise a twisting cloth corner protrudes.
+      const entryBlend = Math.max(0, Math.min(1, 1 - (g[buckleEntry] - g[e]) / .045));
+      const blend = entryBlend * entryBlend * (3 - 2 * entryBlend);
+      widthAxis = normalize(add(scale(widthAxis, 1 - blend), scale(buckleWidthAxis, blend)));
+      const tangent = normalize(add(scale(c[e], 1 - blend), scale(buckleAxis, blend)));
+      const r = cross(tangent, widthAxis);
+      const halfWidth = v * (e > buckleEntry ? .98 : 1);
       for (let t of [-1, 1]) {
-        let o = add(a[e], scale(n, v * t));
+        let o = add(a[e], scale(widthAxis, halfWidth * t));
         ribbon[y++] = o[0];
         ribbon[y++] = o[1];
         ribbon[y++] = o[2];
@@ -761,9 +769,9 @@ function createLanyard(canvas, options) {
         ribbon[y++] = r[2];
         ribbon[y++] = t < 0 ? 0 : 1;
         ribbon[y++] = i;
-        ribbon[y++] = n[0];
-        ribbon[y++] = n[1];
-        ribbon[y++] = n[2];
+        ribbon[y++] = widthAxis[0];
+        ribbon[y++] = widthAxis[1];
+        ribbon[y++] = widthAxis[2];
       }
     }
     return gl.bindBuffer(gl.ARRAY_BUFFER, strapBuffer), gl.bufferSubData(gl.ARRAY_BUFFER, 0, ribbon, 0, y), s * 2;

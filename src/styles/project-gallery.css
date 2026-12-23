@@ -1,6 +1,21 @@
+/* Recreated product artwork owns its typography: Safari must not enlarge the
+   text without also scaling its controls. Regular project prose is untouched. */
+:where(.detail-interactive, .fg26-motion, .fg12, .fg28, .fg-console-motion,
+  .authing-theme-demo__stage, .authing-website-motion, .syrius-cover-motion,
+  .syrius-home-motion, .syrius-sidebar, .syrius-input-narratives,
+  .syrius-professional-qa, .syrius-general-qa, .syrius-workflow,
+  .icbc-motion, .icbc-aid) {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 .project-gallery__figure,
 .project-gallery__dialog {
-  --project-zoom-size: 44px;
+  --project-gallery-number-size: 12px;
+  --project-gallery-number-line: 1.45;
+  --project-gallery-number-gap: 8px;
+  --project-zoom-hit-size: 44px;
+  --project-zoom-visual-size: 38px;
   --project-zoom-inset: 16px;
 }
 
@@ -9,9 +24,19 @@
 .project-gallery__number {
   display: block;
   width: fit-content;
-  margin: 0 0 8px;
-  color: var(--brand-blue);
-  font: 12px/1.45 var(--label);
+  margin: 0 0 var(--project-gallery-number-gap, 8px);
+  /* Small page numerals need more contrast than the action-blue token. */
+  color: #4781ff;
+  font: var(--project-gallery-number-size, 12px)/var(--project-gallery-number-line, 1.45) var(--label);
+  white-space: nowrap;
+}
+
+.project-gallery__caption-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
@@ -27,6 +52,16 @@
   height: auto;
 }
 
+.project-gallery__image-anchor {
+  position: absolute;
+  inset-inline-start: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.project-gallery__image-anchor:focus { outline: none }
+
 .project-gallery__zoom {
   position: absolute;
   z-index: 1;
@@ -34,18 +69,27 @@
   inset-inline-end: var(--project-zoom-inset);
   display: grid;
   place-items: center;
-  width: var(--project-zoom-size);
-  height: var(--project-zoom-size);
+  width: var(--project-zoom-hit-size);
+  height: var(--project-zoom-hit-size);
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #fafafa;
+  background: transparent;
   color: var(--brand-blue);
-  box-shadow: 0 2px 9px rgb(8 14 24 / 19%), 0 1px 2px rgb(8 14 24 / 10%);
   cursor: inherit;
-  transition:
-    background-color var(--ui-color-duration) var(--ui-swap-ease),
-    color var(--ui-color-duration) var(--ui-swap-ease);
+  transition: color var(--ui-color-duration) var(--ui-swap-ease);
+}
+
+/* The visual circle is smaller without changing the hit area or its placement. */
+.project-gallery__zoom::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--project-zoom-hit-size) - var(--project-zoom-visual-size)) / 2);
+  border-radius: inherit;
+  background: #fafafa;
+  box-shadow: 0 2px 9px rgb(8 14 24 / 19%), 0 1px 2px rgb(8 14 24 / 10%);
+  pointer-events: none;
+  transition: background-color var(--ui-color-duration) var(--ui-swap-ease);
 }
 
 .project-gallery__zoom:focus-visible {
@@ -66,13 +110,14 @@
   }
 }
 
-.project-zoom-icon { display: block; overflow: visible }
+.project-zoom-icon { position: relative; display: block; overflow: visible; pointer-events: none }
 
 @media (hover: hover) and (pointer: fine) {
   .project-gallery__zoom:hover {
-    background: var(--brand-blue);
     color: var(--white);
   }
+
+  .project-gallery__zoom:hover::before { background: var(--brand-blue) }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -95,7 +140,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .project-gallery__zoom { transition: none }
+  .project-gallery__zoom,
+  .project-gallery__zoom::before { transition: none }
 }
 
 .project-gallery__dialog {
@@ -107,7 +153,7 @@
   position: fixed;
   inset: 0;
   width: 100%;
-  height: 100dvh;
+  height: var(--zky-gallery-height, 100dvh);
   max-width: none;
   max-height: none;
   margin: 0;
@@ -139,7 +185,7 @@
   width: min(
     var(--project-gallery-image-width),
     calc(100% - 2 * var(--project-gallery-edge)),
-    calc((100dvh - 2 * var(--project-gallery-height-inset)) * var(--project-gallery-image-ratio))
+    calc((var(--zky-gallery-height, 100dvh) - 2 * var(--project-gallery-height-inset)) * var(--project-gallery-image-ratio))
   );
   aspect-ratio: var(--project-gallery-image-ratio);
   cursor: default;
@@ -154,6 +200,84 @@
   box-shadow: 0 24px 72px rgb(0 0 0 / 55%);
 }
 
+.project-gallery__opening-image {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: hidden;
+  color: var(--white, #fff);
+  background: #171b24;
+  font: 500 13px/1.35 var(--sans, sans-serif);
+  pointer-events: none;
+}
+.project-gallery__opening-image--failed::before { display: none; }
+.project-gallery__opening-image::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 24%, rgb(22 93 255 / 13%) 45%, rgb(158 186 255 / 25%) 51%, rgb(22 93 255 / 10%) 59%, transparent 74%);
+  transform: translateX(-102%);
+  animation: project-gallery-load-sweep 1.7s .16s ease-in-out infinite;
+}
+.project-gallery__first-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  visibility: hidden;
+}
+.project-gallery__opening-image[data-first-frame=true] {
+  place-items: end center;
+}
+.project-gallery__opening-image[data-first-frame=true] .project-gallery__first-frame {
+  visibility: visible;
+}
+.project-gallery__opening-image-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 6px 11px;
+  border: 1px solid rgb(185 200 229 / 21%);
+  border-radius: 999px;
+  background: #141a27;
+}
+.project-gallery__opening-image-lattice {
+  display: inline-grid;
+  flex: none;
+  grid-template-columns: repeat(2, 5px);
+  grid-template-rows: repeat(2, 5px);
+  gap: 2px;
+}
+.project-gallery__opening-image-lattice > i {
+  display: block;
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--brand-blue, #165dff);
+  opacity: .72;
+  animation: project-gallery-load-pulse 1.45s .16s ease-in-out infinite;
+}
+.project-gallery__opening-image-lattice > i:nth-child(2) { animation-delay: .26s }
+.project-gallery__opening-image-lattice > i:nth-child(3) { animation-delay: .46s }
+.project-gallery__opening-image-lattice > i:nth-child(4) { animation-delay: .36s }
+@keyframes project-gallery-load-pulse {
+  0%, 100% { opacity: .72; filter: brightness(1); }
+  44% { opacity: 1; filter: brightness(1.3); }
+}
+@keyframes project-gallery-load-sweep {
+  0% { transform: translateX(-102%); }
+  72%, 100% { transform: translateX(102%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-gallery__opening-image::before { animation: none; display: none; }
+  .project-gallery__opening-image-lattice > i { animation: none; }
+}
 .project-gallery__preview-image {
   display: block;
   width: 100%;
@@ -176,6 +300,31 @@
   color: var(--muted);
 }
 
+.project-gallery__dialog {
+  --gallery-control-stroke: rgb(255 255 255 / 38%);
+  --gallery-control-fill: rgb(19 19 19 / 90%);
+  --gallery-dock-gap: 12px;
+  --gallery-dock-height: 46px;
+  --gallery-single-action-max: 220px;
+  --gallery-replay-width: 114px;
+  --gallery-text-button-inline-padding: 8px;
+  --gallery-replay-height: 44px;
+  --gallery-board-heading-gap: 16px;
+  --gallery-board-padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) and (min-height: 700px) {
+  .project-gallery__dialog { --gallery-dock-gap: 16px }
+}
+
+@media (max-width: 680px) {
+  .project-gallery__dialog[data-preview-layout='board'] { --gallery-dock-height: 99px }
+}
+
+.project-gallery__pager,
+.project-gallery__preview-stack { display: contents }
+.project-gallery__pager-count { display: none }
+
 .project-gallery__page-button {
   position: fixed;
   z-index: 2;
@@ -185,9 +334,9 @@
   width: var(--project-gallery-page-size);
   height: var(--project-gallery-page-size);
   padding: 0;
-  border: 1px solid rgb(255 255 255 / 38%);
+  border: 1px solid var(--gallery-control-stroke);
   border-radius: 50%;
-  background: rgb(19 19 19 / 90%);
+  background: var(--gallery-control-fill);
   color: var(--white);
   translate: 0 -50%;
 }
@@ -206,3 +355,904 @@
     --project-gallery-safe-right: max(8px, env(safe-area-inset-right));
   }
 }
+
+/* Long boards read at display width, with only the bitmap scrolling. */
+.project-gallery__dialog[data-long-image] {
+  --project-gallery-long-top: max(64px, calc(env(safe-area-inset-top) + 60px));
+  --project-gallery-long-bottom: calc(var(--gallery-board-padding-bottom) + var(--gallery-dock-height) + var(--gallery-dock-gap));
+  touch-action: pan-y;
+}
+
+.project-gallery__dialog[data-long-image] {
+  --project-gallery-long-width: min(
+    var(--project-gallery-image-width),
+    calc(100vw - 2 * var(--project-gallery-edge))
+  );
+}
+
+.project-gallery__dialog[data-long-image] .project-gallery__preview {
+  width: var(--project-gallery-long-width);
+  height: min(
+    calc(var(--zky-gallery-height, 100dvh) - var(--project-gallery-long-top) - var(--project-gallery-long-bottom)),
+    calc(var(--project-gallery-long-width) / var(--project-gallery-image-ratio))
+  );
+  align-self: end;
+  margin-block-end: var(--project-gallery-long-bottom);
+  aspect-ratio: auto;
+}
+
+.project-gallery__dialog[data-long-image] .project-gallery__bitmap {
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+}
+
+.project-gallery__dialog[data-long-image] .project-gallery__bitmap:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: -2px;
+}
+
+.project-gallery__dialog[data-long-image] .project-gallery__preview-image {
+  max-width: none;
+  height: auto;
+  margin-inline: auto;
+}
+
+.project-gallery__scale-controls {
+  position: relative;
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+  align-items: center;
+  border: 1px solid var(--gallery-control-stroke);
+  border-radius: 999px;
+  background: var(--gallery-control-fill);
+  color: var(--white);
+  white-space: nowrap;
+}
+
+.project-gallery__scale-controls button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: 22px/1 var(--label);
+  cursor: pointer;
+}
+
+.project-gallery__scale-controls button:disabled { opacity: .4; cursor: default }
+.project-gallery__scale-controls button:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: -3px }
+.project-gallery__scale-controls button:not(:disabled):hover { background: rgb(255 255 255 / 12%) }
+.project-gallery__scale-controls output { min-width: 50px; text-align: center; font: 12px/1.4 var(--label) }
+.project-gallery__scale-controls .project-gallery__scale-reset { font-size: 13px }
+.project-gallery__dialog[data-long-image] .project-gallery__preview-number {
+  inset-block-end: calc(100% + var(--gallery-board-heading-gap));
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+}
+.project-gallery__dialog[data-long-image] .project-gallery__zoom {
+  inset-block-start: var(--project-zoom-inset);
+  inset-block-end: auto;
+  inset-inline-end: var(--project-zoom-inset);
+}
+
+.project-gallery__preview-hint { color: #bdbdbd }
+.project-gallery__dialog[data-live-preview] .project-gallery__bitmap { background: transparent }
+
+/* A dedicated, viewport-fixed pager row stays put across board/long-image changes. */
+@media (max-width: 767px) {
+  .project-gallery__dialog {
+    --gallery-text-button-inline-padding: 16px;
+    --gallery-control-fill: #151515;
+  }
+
+  .project-gallery__scale-controls .project-gallery__scale-reset { padding-inline: var(--gallery-text-button-inline-padding) }
+
+  .project-gallery__dialog[data-paged='true'] {
+    --project-gallery-mobile-pager-inset: max(12px, env(safe-area-inset-bottom));
+    --gallery-board-padding-bottom: calc(var(--project-gallery-mobile-pager-inset) + var(--project-gallery-page-size) + 16px);
+    --project-gallery-edge: max(var(--project-gallery-safe-left), var(--project-gallery-safe-right));
+  }
+
+  .project-gallery__dialog[data-paged='true'] .project-gallery__preview-page-index { display: none }
+
+  .project-gallery__dialog[data-paged='true'][data-preview-layout='board'] {
+    --gallery-board-heading-height: 0px;
+    --gallery-board-heading-gap: 0px;
+  }
+
+  .project-gallery__dialog[data-paged='true'] .project-gallery__pager {
+    position: fixed;
+    z-index: 2;
+    bottom: var(--project-gallery-mobile-pager-inset);
+    inset-inline: var(--project-gallery-safe-left) var(--project-gallery-safe-right);
+    margin-inline: auto;
+    width: max-content;
+    display: grid;
+    grid-template-columns: var(--project-gallery-page-size) 76px var(--project-gallery-page-size);
+    align-items: center;
+    border-radius: 999px;
+    background: var(--gallery-control-fill);
+    box-shadow: inset 0 0 0 1px var(--gallery-control-stroke);
+  }
+
+  .project-gallery__dialog[data-paged='true'] .project-gallery__page-button {
+    position: relative;
+    inset: auto;
+    translate: none;
+    border: 0;
+    background: transparent;
+  }
+
+  .project-gallery__pager-count {
+    display: block;
+    text-align: center;
+    font: 13px/1 var(--label);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+}
+
+/* Mobile preview controls belong to the artwork. Pagination stays separate. */
+@media (max-width: 767px) {
+  /* Keep zoom/replay next to the reading window, not inside its scroll area. */
+  .project-gallery__dialog[data-preview-layout='reading']:has(.project-gallery__preview-dock:not(:empty)) {
+    --gallery-dock-gap: 12px;
+    --gallery-dock-height: var(--gallery-dock-content-height, 46px);
+  }
+}
+
+/* Use one frame for the page label, artwork and full-size controls. Only the
+   artwork is fit to the remaining space, keeping its original aspect ratio. */
+.project-gallery__dialog[data-preview-layout='board'] {
+  /* Reserve the same controls row for every board, even when it is empty. */
+  --gallery-board-heading-height: calc(var(--project-gallery-number-size) * var(--project-gallery-number-line));
+  --gallery-board-padding-top: max(12px, env(safe-area-inset-top));
+  --gallery-dock-reserved: max(var(--gallery-dock-height), var(--gallery-dock-content-height, 0px));
+  --gallery-board-reserved: calc(var(--gallery-board-heading-height) + var(--gallery-board-heading-gap) + var(--gallery-dock-gap) + var(--gallery-dock-reserved) + var(--gallery-board-padding-top) + var(--gallery-board-padding-bottom));
+  --gallery-board-width: min(
+    var(--project-gallery-image-width),
+    calc(100% - 2 * var(--project-gallery-edge)),
+    calc((var(--zky-gallery-height, 100dvh) - var(--gallery-board-reserved)) * var(--project-gallery-image-ratio))
+  );
+  box-sizing: border-box;
+  grid-template-rows: minmax(0, 1fr) var(--gallery-dock-reserved);
+  padding-block: var(--gallery-board-padding-top) var(--gallery-board-padding-bottom);
+  row-gap: var(--gallery-dock-gap);
+}
+
+.project-gallery__dialog[data-preview-layout='board'] .project-gallery__preview {
+  grid-row: 1;
+  display: grid;
+  grid-template: "number" var(--gallery-board-heading-height)
+    "artwork" auto / minmax(0, 1fr);
+  align-items: center;
+  row-gap: var(--gallery-board-heading-gap);
+  aspect-ratio: auto;
+  width: var(--gallery-board-width);
+}
+
+.project-gallery__dialog[data-preview-layout='board'] .project-gallery__preview-dock {
+  position: relative;
+  grid-row: 2;
+  width: var(--gallery-board-width);
+}
+
+.project-gallery__preview-dock:empty {
+  display: none;
+}
+
+.project-gallery__dialog[data-preview-layout='board'] .project-gallery__preview > .project-gallery__preview-number {
+  position: static;
+  grid-area: number;
+  margin: 0;
+}
+
+.project-gallery__dialog[data-preview-layout='board'] .project-gallery__preview > .project-gallery__zoom {
+  position: absolute;
+  inset-block-start: calc(var(--gallery-board-heading-height) + var(--gallery-board-heading-gap) + var(--project-zoom-inset));
+  inset-block-end: auto;
+  inset-inline-end: var(--project-zoom-inset);
+}
+
+.project-gallery__dialog[data-preview-layout='board'] .project-gallery__preview > .project-gallery__bitmap {
+  grid-area: artwork;
+  height: auto;
+}
+
+.project-gallery__dialog[data-preview-layout='board'] .project-gallery__preview-image {
+  aspect-ratio: var(--project-gallery-image-ratio);
+  height: auto;
+}
+
+/* Center the board and the controls below it as one unit on wider screens. */
+@media (min-width: 768px) {
+  .project-gallery__dialog[data-preview-layout='board'] {
+    --gallery-dock-height: 44px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .project-gallery__dialog[data-preview-layout='board'] .project-gallery__preview-stack {
+    grid-row: 1;
+    display: grid;
+    justify-items: center;
+    row-gap: var(--gallery-dock-gap);
+    width: 100%;
+    pointer-events: none;
+  }
+
+  .project-gallery__dialog[data-preview-layout='board'] .project-gallery__preview-stack > :is(.project-gallery__preview, .project-gallery__preview-dock) {
+    grid-row: auto;
+    pointer-events: auto;
+  }
+
+  /* Keep the artwork stable when flipping to a board without visible controls. */
+  .project-gallery__dialog[data-preview-layout='board'] .project-gallery__preview-dock:empty {
+    display: block;
+    height: var(--gallery-dock-height);
+    visibility: hidden;
+  }
+}
+
+.project-gallery__dialog[data-long-image] .project-gallery__preview-stack > .project-gallery__preview-dock:not(:empty) {
+  position: absolute;
+  inset-block-end: var(--gallery-board-padding-bottom);
+  inset-inline: 0;
+  margin-inline: auto;
+  width: var(--project-gallery-long-width);
+}
+
+/* Shared preview treatment for steps supplied by the live artwork. */
+.project-gallery__preview-dock .fg-interaction-guide {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.project-gallery__preview-dock :is(.fg-interaction-guide__label, .fg-interaction-guide__thumbnail:not(.fg-interaction-guide__replay-square), .fg-interaction-guide__description) {
+  display: none;
+}
+
+.project-gallery__preview-dock .fg-interaction-guide__steps {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 68px), 1fr));
+}
+
+.project-gallery__preview-dock .fg-interaction-guide__steps[data-total-count="1"] {
+  width: min(100%, var(--gallery-single-action-max));
+  margin-inline: auto;
+}
+
+.project-gallery__preview-dock [data-testid='fg-interaction-guide-dispatch'] .fg-interaction-guide__steps {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.project-gallery__preview-dock .fg-interaction-guide__step--interactive:not([data-replay-card]) {
+  border-color: var(--gallery-control-stroke);
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--white);
+}
+
+.project-gallery__dialog .project-gallery__preview-dock .fg-interaction-guide__step--interactive[data-active='true'] {
+  border-color: #fff;
+  background: rgb(25 0 255 / 30%);
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .project-gallery__preview-dock .fg-interaction-guide__step--interactive:not([data-active='true']):hover {
+    border-color: var(--white);
+    transform: none;
+  }
+}
+
+.project-gallery__preview-dock .fg-interaction-guide__hotspot-flash {
+  border-radius: inherit;
+}
+
+.project-gallery__preview-dock .fg-interaction-guide__step-button:not(.fg-interaction-guide__replay-button) {
+  border-radius: inherit;
+  justify-content: center;
+  min-height: 44px;
+  padding: 4px var(--gallery-text-button-inline-padding);
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 680px) {
+  .project-gallery__preview-dock .fg-interaction-guide__steps:not([data-total-count="1"]):not([data-total-count="2"]):not([data-total-count="3"]),
+  .project-gallery__preview-dock [data-testid='fg-interaction-guide-dispatch'] .fg-interaction-guide__steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* The enlarged preview uses an outline pill rather than the inline replay card. */
+.project-gallery__preview-dock .fg-interaction-guide__steps[data-has-replay="true"] {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.project-gallery__preview-dock [data-replay-card] {
+  flex: 0 0 auto;
+  inline-size: var(--gallery-replay-width);
+  min-inline-size: var(--gallery-replay-width);
+  max-inline-size: var(--gallery-replay-width);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.project-gallery__preview-dock .fg-interaction-guide__replay-button {
+  box-sizing: border-box;
+  inline-size: var(--gallery-replay-width);
+  block-size: var(--gallery-replay-height);
+  min-block-size: var(--gallery-replay-height);
+  max-block-size: var(--gallery-replay-height);
+  justify-content: center;
+  padding: 0 var(--gallery-text-button-inline-padding);
+  border: 1px solid var(--gallery-control-stroke);
+  border-radius: 999px;
+  background: transparent;
+}
+
+.project-gallery__preview-dock .fg-interaction-guide__replay-square.fg-interaction-guide__thumbnail {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .project-gallery__preview-dock .fg-interaction-guide__replay-button:hover {
+    border-color: var(--white);
+  }
+}
+
+.project-gallery__preview-dock .fg-interaction-guide__steps[data-has-replay="true"] > :not([data-replay-card]) {
+  flex: 0 1 auto;
+  min-width: 68px;
+}
+
+/* Shared responsive sizing for all live-preview steps, separate from replay. */
+.project-gallery__preview-dock {
+  --dock-step-min: 106px; /* Button + two 1px strokes on the list item. */
+  --dock-step-max: 170px;
+  --dock-step-gap: 12px;
+}
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .project-gallery__preview-dock {
+    --dock-step-min: 98px;
+    --dock-step-max: 146px;
+    --dock-step-gap: 10px;
+  }
+}
+@media (max-width: 767.98px) {
+  .project-gallery__preview-dock {
+    --dock-step-min: 90px;
+    --dock-step-max: 146px;
+    --dock-step-gap: 8px;
+  }
+}
+
+.project-gallery__dialog[data-preview-layout='board'] .project-gallery__preview-dock:is([data-reserve-dispatch-dock], :has(.fg-interaction-guide--interactive:not([data-testid="project-interaction-guide-syrius-input-narratives"]) .fg-interaction-guide__step-button:not(.fg-interaction-guide__replay-button))) {
+  width: var(--gallery-interactive-dock-width, calc(100% - 2 * max(24px, var(--project-gallery-edge))));
+}
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .project-gallery__dialog[data-preview-layout='board'] .project-gallery__preview-dock:is([data-reserve-dispatch-dock], :has(.fg-interaction-guide--interactive:not([data-testid="project-interaction-guide-syrius-input-narratives"]) .fg-interaction-guide__step-button:not(.fg-interaction-guide__replay-button))) {
+    width: var(--gallery-interactive-dock-width, calc(100% - 2 * max(20px, var(--project-gallery-edge))));
+  }
+}
+@media (max-width: 767.98px) {
+  .project-gallery__dialog[data-preview-layout='board'] .project-gallery__preview-dock:is([data-reserve-dispatch-dock], :has(.fg-interaction-guide--interactive:not([data-testid="project-interaction-guide-syrius-input-narratives"]) .fg-interaction-guide__step-button:not(.fg-interaction-guide__replay-button))) {
+    width: var(--gallery-interactive-dock-width, calc(100% - 2 * max(16px, var(--project-gallery-safe-left), var(--project-gallery-safe-right))));
+  }
+}
+
+.project-gallery__preview-dock .fg-interaction-guide--interactive:not([data-testid="project-interaction-guide-syrius-input-narratives"]) .fg-interaction-guide__steps {
+  --dock-replay-space: 0px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dock-step-gap);
+}
+.project-gallery__preview-dock .fg-interaction-guide--interactive .fg-interaction-guide__steps[data-has-replay="true"] {
+  --dock-replay-space: calc(var(--gallery-replay-width) + var(--dock-step-gap));
+}
+.project-gallery__preview-dock .fg-interaction-guide__steps[data-step-count="2"] { --dock-step-count: 2; }
+.project-gallery__preview-dock .fg-interaction-guide__steps[data-step-count="3"] { --dock-step-count: 3; }
+.project-gallery__preview-dock .fg-interaction-guide__steps[data-step-count="4"] { --dock-step-count: 4; }
+.project-gallery__preview-dock .fg-interaction-guide__steps[data-step-count="5"] { --dock-step-count: 5; }
+
+.project-gallery__preview-dock .fg-interaction-guide--interactive:not([data-testid="project-interaction-guide-syrius-input-narratives"]) .fg-interaction-guide__step:not([data-replay-card]) {
+  --dock-step-width: clamp(var(--dock-step-min), calc((100% - var(--dock-replay-space) - (var(--dock-step-count, 1) - 1) * var(--dock-step-gap)) / var(--dock-step-count, 1)), var(--dock-step-max));
+  box-sizing: border-box;
+  flex: 0 0 var(--dock-step-width);
+  min-inline-size: var(--dock-step-min);
+  max-inline-size: var(--dock-step-max);
+  block-size: calc(var(--gallery-replay-height) + 2px);
+}
+.project-gallery__preview-dock .fg-interaction-guide--interactive:not([data-testid="project-interaction-guide-syrius-input-narratives"]) .fg-interaction-guide__step-button:not(.fg-interaction-guide__replay-button) {
+  box-sizing: border-box;
+  block-size: var(--gallery-replay-height);
+  min-block-size: var(--gallery-replay-height);
+}
+@media (max-width: 767.98px) {
+  .project-gallery__preview-dock .fg-interaction-guide--interactive .fg-interaction-guide__steps[data-has-replay="true"]:is([data-step-count="3"],[data-step-count="4"]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(var(--dock-step-min), var(--dock-step-max))) var(--gallery-replay-width);
+  }
+  .project-gallery__preview-dock .fg-interaction-guide__steps:is([data-step-count="3"],[data-step-count="4"]) > [data-replay-card] {
+    grid-area: 1 / 3 / span 2;
+  }
+}
+@media (max-width: 359.98px) {
+  .project-gallery__preview-dock .fg-interaction-guide--interactive .fg-interaction-guide__steps[data-has-replay="true"]:is([data-step-count="3"],[data-step-count="4"]) {
+    grid-template-columns: repeat(2, minmax(var(--dock-step-min), var(--dock-step-max)));
+  }
+  .project-gallery__preview-dock .fg-interaction-guide__steps:is([data-step-count="3"],[data-step-count="4"]) > [data-replay-card] {
+    grid-area: 3 / 1 / auto / span 2;
+    justify-self: center;
+  }
+}
+
+/* Shared mobile step chooser, with genuine replay kept separate. */
+.fg-interaction-guide.fg-interaction-guide--compact-entry {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.fg-interaction-guide__sheet-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 16px;
+  border: 1px solid rgb(255 255 255 / 38%);
+  border-radius: 999px;
+  background: #151515;
+  color: var(--white);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.fg-interaction-guide__mobile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.fg-interaction-guide__mobile-replay { list-style: none; padding: 0; margin: 0 }
+.fg-interaction-guide__mobile-replay > [data-replay-card] { padding: 0; border: 0; background: transparent }
+
+.fg-interaction-guide__sheet-trigger img { width: 16px; height: 16px }
+.fg-interaction-guide__sheet-chevron {
+  width: 7px;
+  height: 7px;
+  border-block-start: 1px solid currentColor;
+  border-inline-end: 1px solid currentColor;
+  rotate: 135deg;
+  translate: 0 -2px;
+}
+
+.fg-interaction-guide__sheet-trigger[aria-expanded='true'] .fg-interaction-guide__sheet-chevron {
+  rotate: -45deg;
+  translate: 0 2px;
+}
+
+@supports not (rotate: 135deg) {
+  .fg-interaction-guide__sheet-chevron { transform: translateY(-2px) rotate(135deg); }
+  .fg-interaction-guide__sheet-trigger[aria-expanded='true'] .fg-interaction-guide__sheet-chevron {
+    transform: translateY(2px) rotate(-45deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fg-interaction-guide__sheet-chevron { transition: transform 150ms ease }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fg-interaction-guide__sheet-chevron { transition: rotate 150ms ease, translate 150ms ease }
+}
+
+.project-gallery__preview-dock .fg-interaction-guide--compact-entry { align-items: center }
+.fg-interaction-guide__sheet {
+  box-sizing: border-box;
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: min(72dvh, 420px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 8px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  border: 1px solid #323232;
+  border-radius: 20px 20px 0 0;
+  background: #171717;
+  color: var(--white);
+}
+
+.fg-interaction-guide__sheet::backdrop { background: rgb(0 0 0 / 46%) }
+.fg-interaction-guide__sheet-heading { display: flex; align-items: center; justify-content: space-between; min-height: 48px }
+.fg-interaction-guide__sheet-heading h3 { margin: 0; font-size: 16px }
+.fg-interaction-guide__sheet-heading button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.fg-interaction-guide.fg-interaction-guide--compact-entry .fg-interaction-guide__sheet .fg-interaction-guide__steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: auto;
+  gap: 8px;
+  width: 100%;
+}
+
+.fg-interaction-guide.fg-interaction-guide--compact-entry .fg-interaction-guide__sheet .fg-interaction-guide__step--interactive {
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  border: 1px solid #373737;
+  border-radius: 12px;
+  background: #202020;
+}
+
+.fg-interaction-guide.fg-interaction-guide--compact-entry .fg-interaction-guide__sheet .fg-interaction-guide__step-button {
+  width: 100%;
+  height: auto;
+  min-height: 54px;
+  padding: 6px 16px;
+  justify-content: flex-start;
+  text-align: start;
+}
+.fg-interaction-guide.fg-interaction-guide--compact-entry .fg-interaction-guide__sheet .fg-interaction-guide__thumbnail { display: block }
+.fg-interaction-guide.fg-interaction-guide--compact-entry .fg-interaction-guide__sheet .fg-interaction-guide__description { display: block }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fg-interaction-guide__sheet[open] { animation: gallery-guide-sheet-in 180ms ease-out both }
+  @keyframes gallery-guide-sheet-in { from { translate: 0 18px; opacity: 0 } to { translate: 0; opacity: 1 } }
+}
+
+.project-gallery__dialog[data-mobile-image-reader] {
+  --gallery-dock-height: 0px;
+  --gallery-dock-gap: 0px;
+}
+
+.project-gallery__open-image {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+  touch-action: pan-y;
+}
+
+.project-gallery__image-viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: var(--zky-gallery-height, 100dvh);
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #08080a;
+  color: var(--white);
+}
+
+.project-gallery__viewer-viewport {
+  --viewer-zoom: 1;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  touch-action: none;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.project-gallery__viewer-viewport img {
+  display: block;
+  width: calc(100% * var(--viewer-zoom));
+  height: auto;
+  max-width: none;
+  aspect-ratio: var(--viewer-image-ratio);
+  pointer-events: none;
+}
+
+.project-gallery__viewer-close {
+  position: absolute;
+  z-index: 1;
+  inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) auto auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--gallery-control-stroke);
+  border-radius: 50%;
+  background: var(--gallery-control-fill);
+  color: inherit;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+/* Use rendered control counts so Safari 15.3 and modern browsers use the same geometry. */
+.project-gallery__preview-dock .fg-interaction-guide--interactive:not(.fg-interaction-guide--compact-entry):not([data-testid="project-interaction-guide-syrius-input-narratives"]) .fg-interaction-guide__steps[data-has-replay="true"]:not([data-step-count="0"]) {
+  --dock-action-count: calc(var(--dock-step-count, 1) + 1);
+  --dock-action-width: clamp(var(--gallery-replay-width), calc((100% - (var(--dock-action-count) - 1) * var(--dock-step-gap)) / var(--dock-action-count)), calc(var(--dock-step-max) - 2px));
+  display: flex;
+}
+
+.project-gallery__preview-dock .fg-interaction-guide--interactive:not(.fg-interaction-guide--compact-entry):not([data-testid="project-interaction-guide-syrius-input-narratives"]) .fg-interaction-guide__steps[data-has-replay="true"]:not([data-step-count="0"]) > .fg-interaction-guide__step {
+  box-sizing: border-box;
+  flex: 0 0 var(--dock-action-width);
+  inline-size: var(--dock-action-width);
+  min-inline-size: var(--dock-action-width);
+  max-inline-size: var(--dock-action-width);
+  block-size: var(--gallery-replay-height);
+  border-width: 0;
+}
+
+.project-gallery__preview-dock .fg-interaction-guide--interactive:not(.fg-interaction-guide--compact-entry):not([data-testid="project-interaction-guide-syrius-input-narratives"]) .fg-interaction-guide__steps[data-has-replay="true"]:not([data-step-count="0"]) .fg-interaction-guide__step-button {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.project-gallery__preview-dock .fg-interaction-guide--interactive:not(.fg-interaction-guide--compact-entry):not([data-testid="project-interaction-guide-syrius-input-narratives"]) .fg-interaction-guide__steps[data-has-replay="true"] > :not([data-replay-card]) > .fg-interaction-guide__step-button {
+  border: 1px solid;
+  border-color: inherit;
+}
+
+/* On phones, retain both actions on one row without crowding the label. */
+.project-gallery__preview-dock .fg-interaction-guide__mobile-actions[data-has-replay="true"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 156px));
+}
+
+.project-gallery__preview-dock .fg-interaction-guide__mobile-actions[data-has-replay="true"] > .fg-interaction-guide__sheet-trigger {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--gallery-replay-height);
+  padding-inline: 12px;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.project-gallery__preview-dock .fg-interaction-guide__mobile-actions > .fg-interaction-guide__mobile-replay {
+  --gallery-replay-width: 100%;
+}
+
+.project-gallery__preview-dock .fg-interaction-guide__sheet-trigger > :is(img, span) {
+  flex-shrink: 0;
+}
+
+@media (max-width: 359.98px) {
+  .project-gallery__preview-dock .fg-interaction-guide__mobile-actions[data-has-replay="true"] .fg-interaction-guide__sheet-chevron {
+    display: none;
+  }
+}
+
+/* The open chooser uses list rows, not the compact dock pills behind it. */
+.project-gallery__preview-dock .fg-interaction-guide.fg-interaction-guide--compact-entry .fg-interaction-guide__sheet .fg-interaction-guide__steps {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-flow: row;
+}
+.project-gallery__preview-dock .fg-interaction-guide.fg-interaction-guide--compact-entry .fg-interaction-guide__sheet .fg-interaction-guide__copy {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+.project-gallery__preview-dock .fg-interaction-guide.fg-interaction-guide--compact-entry .fg-interaction-guide__sheet .fg-interaction-guide__step:not([data-replay-card]) {
+  min-inline-size: 0;
+  max-inline-size: none;
+  block-size: auto;
+}
+.project-gallery__preview-dock .fg-interaction-guide.fg-interaction-guide--compact-entry .fg-interaction-guide__sheet .fg-interaction-guide__step-button {
+  block-size: auto;
+  justify-content: flex-start;
+  text-align: start;
+}
+
+/* Touch users can open any artwork without guessing which part of a live demo is clickable. */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  .project-gallery__frame .project-gallery__zoom {
+    z-index: 5;
+  }
+}
+
+.project-gallery__viewer-close {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  isolation: isolate;
+}
+
+.project-gallery__viewer-close::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 24%);
+  background: rgb(16 16 19 / 82%);
+  pointer-events: none;
+}
+
+/* Center the artwork and its own replay together, with a reserved row on every board. */
+.project-gallery__dialog[data-phone-preview][data-preview-layout='board'] {
+  --gallery-dock-height: 46px;
+  --gallery-dock-gap: 12px;
+  --gallery-dock-reserved: var(--gallery-dock-height);
+  --gallery-board-width: min(
+    var(--project-gallery-image-width),
+    calc(100% - 2 * var(--project-gallery-edge)),
+    calc((var(--gallery-visual-height, var(--zky-gallery-height, 100dvh)) - var(--gallery-board-reserved)) * var(--project-gallery-image-ratio))
+  );
+  height: var(--gallery-visual-height, var(--zky-gallery-height, 100dvh));
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.project-gallery__dialog[data-phone-preview][data-preview-layout='board'] .project-gallery__preview-stack {
+  grid-row: 1;
+  display: grid;
+  justify-items: center;
+  grid-template-rows: auto var(--gallery-dock-height);
+  row-gap: var(--gallery-dock-gap);
+  width: 100%;
+  pointer-events: none;
+}
+
+.project-gallery__dialog[data-phone-preview][data-preview-layout='board'] .project-gallery__preview-stack > :is(.project-gallery__preview, .project-gallery__preview-dock) {
+  pointer-events: auto;
+}
+
+.project-gallery__dialog[data-phone-preview][data-preview-layout='board'] .project-gallery__preview-stack > .project-gallery__preview-dock {
+  grid-row: 2;
+  align-self: start;
+}
+
+.project-gallery__dialog[data-phone-preview][data-preview-layout='board'] .project-gallery__preview-dock:empty {
+  display: block;
+  height: var(--gallery-dock-height);
+  visibility: hidden;
+}
+
+/* Reserve the final compact dispatch controls while the live demo is mounting. */
+.project-gallery__dialog[data-phone-preview][data-preview-layout='board'] .project-gallery__preview-dock[data-reserve-dispatch-dock]:empty {
+  height: 44px;
+}
+
+@media (orientation: landscape) {
+  .project-gallery__dialog[data-phone-preview][data-preview-layout='board'] {
+    --gallery-board-heading-height: 0px;
+    --gallery-board-heading-gap: 0px;
+    --gallery-board-padding-top: 4px;
+    --gallery-board-padding-bottom: max(4px, env(safe-area-inset-bottom));
+    --gallery-dock-gap: 6px;
+  }
+  .project-gallery__dialog[data-phone-preview][data-preview-layout='board'] .project-gallery__preview > .project-gallery__preview-number {
+    position: fixed;
+    inset: 12px auto auto max(12px, env(safe-area-inset-left));
+  }
+  .project-gallery__dialog[data-phone-preview][data-preview-layout='board'] .project-gallery__preview-page-index { display: inline }
+}
+
+.project-gallery__swipe-neighbor {
+  position: absolute;
+  grid-area: artwork;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: var(--project-gallery-image-ratio);
+  object-fit: contain;
+  border-radius: 12px;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: .89;
+}
+
+.project-gallery__rotate-hint {
+  display: none;
+}
+
+@media (orientation: portrait) {
+  .project-gallery__rotate-hint {
+    display: block;
+    position: absolute;
+    inset-block-start: max(12px, env(safe-area-inset-top));
+    inset-inline: 60px;
+    margin: 0;
+    height: 44px;
+    align-content: center;
+    text-align: center;
+    color: #c8c8cf;
+    font: 12px/1.4 var(--label);
+    pointer-events: none;
+  }
+}
+
+/* Touch-opened dialogs focus the closer for accessibility without drawing the
+   browser's default oversized ring. A real keyboard Tab gets a small halo. */
+.project-gallery__dialog :is(.project-gallery__viewer-close, .project-gallery__preview > .project-gallery__zoom):focus {
+  outline: none;
+}
+
+.project-gallery__dialog[data-gallery-keyboard] :is(.project-gallery__viewer-close, .project-gallery__preview > .project-gallery__zoom):focus-visible {
+  outline: 2px solid #aac5ff;
+  outline-offset: -2px;
+}
+
+/* Interactive NCI boards stay entirely visible. Put the single replay
+   control beside them when horizontal space permits, never over a hotspot. */
+@media (orientation: landscape) and (min-width: 720px) and (max-height: 450px) {
+  .project-gallery__dialog[data-phone-preview][data-landscape-replay-gutter][data-preview-layout='board'] {
+    --gallery-replay-width: 82px;
+    --gallery-side-gutter: calc(max(var(--project-gallery-safe-left), var(--project-gallery-safe-right)) + var(--gallery-replay-width) + 8px);
+    --gallery-board-width: min(var(--project-gallery-image-width),
+      calc(100% - 2 * var(--gallery-side-gutter)),
+      calc((var(--gallery-visual-height, var(--zky-gallery-height, 100dvh)) - var(--gallery-board-padding-top) - var(--gallery-board-padding-bottom)) * var(--project-gallery-image-ratio)));
+  }
+  .project-gallery__dialog[data-phone-preview][data-landscape-replay-gutter][data-preview-layout='board'] .project-gallery__preview-stack {
+    position: relative;
+    grid-template-rows: auto;
+    row-gap: 0;
+  }
+  .project-gallery__dialog[data-phone-preview][data-landscape-replay-gutter][data-preview-layout='board'] .project-gallery__preview-stack > .project-gallery__preview-dock {
+    position: absolute;
+    grid-row: auto;
+    inset: auto var(--project-gallery-safe-right) 0 auto;
+    width: var(--gallery-replay-width);
+    z-index: 1;
+  }
+  .project-gallery__dialog[data-phone-preview][data-landscape-replay-gutter] .project-gallery__preview-dock .fg-interaction-guide__replay-button {
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}
+
+.project-gallery__dialog[data-legacy-modal][open] { z-index: 10000; }
+.project-gallery__image-viewer[data-legacy-modal][open] { z-index: 10001; }

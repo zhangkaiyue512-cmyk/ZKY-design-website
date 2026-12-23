@@ -1,0 +1,13 @@
+.syrius-flow-layers,.syrius-flow-overview,.syrius-flow-live { position:absolute; inset:0; pointer-events:none; }
+.syrius-flow-overview { opacity:1; visibility:visible; }
+.syrius-flow-overview * { animation:none !important; }
+.syrius-flow-layers[data-active="true"] .syrius-flow-overview {
+  opacity:0; visibility:hidden;
+  transition:opacity 150ms ease-out,visibility 0ms linear 150ms;
+}
+.syrius-flow-live { animation:syrius-flow-restart 180ms ease-out 150ms both; }
+@keyframes syrius-flow-restart { from { opacity:0 } to { opacity:1 } }
+@media (prefers-reduced-motion:reduce) {
+  .syrius-flow-layers[data-active="true"] .syrius-flow-overview { transition:none; }
+  .syrius-flow-live { animation:none; }
+}

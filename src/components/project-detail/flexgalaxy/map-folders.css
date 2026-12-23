@@ -1,0 +1,867 @@
+.fg-mf-stage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  background: #eaf1fe;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fg-mf-stage *,
+.fg-mf-stage *::before,
+.fg-mf-stage *::after {
+  box-sizing: border-box;
+}
+
+.fg-mf-artboard {
+  width: 1920px;
+  height: 1080px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: top left;
+  overflow: hidden;
+  overflow: clip;
+  font-family: "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #1d2129;
+  background: #eaf1fe;
+}
+
+.fg-mf-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  display: block;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Left Map Folders Floating Interactive Panel (Figma 10957:463008)
+   x: 219, y: 623, width: 240, visible height: 457 (to artboard bottom 1080)
+   ========================================================================== */
+.fg-mf-folder-panel {
+  position: absolute;
+  left: 219px;
+  top: 623px;
+  width: 240px;
+  height: 457px;
+  background: #ffffff;
+  border-radius: 7.384616px;
+  box-shadow: 0 37.87px 49.39px -6.59px rgba(4, 24, 115, 0.3);
+  padding: 14.77px;
+  z-index: 6;
+}
+
+.fg-mf-folder-head {
+  height: 23px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fg-mf-folder-heading {
+  margin: 0;
+  font-size: 14.2px;
+  font-weight: 500;
+  line-height: 22px;
+  color: #1d2129;
+}
+
+.fg-mf-btn-new {
+  width: 45.15px;
+  height: 22.69px;
+  border-radius: 1.85px;
+  border: 0.92px solid #165dff;
+  background: transparent;
+  color: #165dff;
+  font-size: 11.1px;
+  font-weight: 400;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.fg-mf-folder-list {
+  margin-top: 14.77px;
+  display: flex;
+  flex-direction: column;
+  gap: 11.08px;
+  position: relative;
+}
+
+.fg-mf-folder-card {
+  position: relative;
+  width: 210.46px;
+  height: 64.15px;
+  border-radius: 7.4px;
+  border: 0.92px solid #e5e6eb;
+  background: #ffffff;
+  padding: 11.08px;
+  display: flex;
+  align-items: center;
+  gap: 11.08px;
+  text-align: left;
+  will-change: transform;
+  transition: background 120ms ease-out, border-color 120ms ease-out, box-shadow 120ms ease-out;
+}
+
+.fg-mf-folder-card.is-interactive {
+  cursor: pointer;
+}
+
+.fg-mf-folder-card:not(.is-selected):hover,
+.fg-mf-folder-card:not(.is-selected).is-hovered {
+  background: #f7f8fa;
+}
+
+.fg-mf-folder-card.is-selected {
+  background: linear-gradient(135deg, rgba(232, 243, 255, 0.8) 0%, rgba(247, 248, 250, 0.8) 100%);
+  border-color: #0f62fe;
+  box-shadow: 0 0 0 1.85px rgba(15, 98, 254, 0.15);
+}
+
+.fg-mf-folder-card.has-menu-open {
+  z-index: 20;
+}
+
+.fg-mf-folder-card-hit {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  border-radius: 7.4px;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.fg-mf-folder-card-hit:focus-visible {
+  outline: 2px solid #165dff;
+  outline-offset: 1px;
+}
+
+.fg-mf-folder-icon {
+  width: 36.92px;
+  height: 36.92px;
+  flex-shrink: 0;
+  display: block;
+  position: relative;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.fg-mf-folder-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.fg-mf-folder-name {
+  font-size: 12.9px;
+  font-weight: 400;
+  line-height: 21px;
+  color: #1d2129;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 120ms ease-out;
+}
+
+.fg-mf-folder-card.is-selected .fg-mf-folder-name {
+  color: #165dff;
+}
+
+.fg-mf-folder-count {
+  font-size: 12.9px;
+  font-weight: 400;
+  line-height: 21px;
+  color: #86909c;
+  white-space: nowrap;
+}
+
+/* More Button (Revealed on any card hover / F2 menu-open / touch / hotspot guide) */
+.fg-mf-more-btn {
+  position: absolute;
+  right: 11.1px;
+  top: 21px;
+  width: 22.15px;
+  height: 22.15px;
+  border-radius: 3px;
+  border: 0;
+  background: #e5e6eb;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease-out, background-color 120ms ease-out;
+}
+
+.fg-mf-more-btn.is-non-action {
+  cursor: default;
+}
+
+.fg-mf-more-btn img {
+  width: 11.1px;
+  height: 11.1px;
+  display: block;
+  pointer-events: none;
+}
+
+.fg-mf-folder-card:hover .fg-mf-more-btn,
+.fg-mf-folder-card.has-menu-open .fg-mf-more-btn,
+.fg-mf-folder-card.is-hotspot-reveal .fg-mf-more-btn,
+.fg-mf-folder-card:focus-within .fg-mf-more-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .fg-mf-folder-card[data-folder-id="f2"] .fg-mf-more-btn {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.fg-mf-more-btn:hover {
+  background: #d8dce3;
+}
+
+.fg-mf-more-btn:focus-visible {
+  outline: 2px solid #165dff;
+  outline-offset: 1px;
+}
+
+/* Arco Design Action Menu (Figma 10969:76464): right-aligned with More button, 4px gap */
+.fg-mf-menu {
+  position: absolute;
+  right: 11.1px;
+  top: calc(21px + 22.15px + 4px);
+  width: 90.67px;
+  border-radius: 2.92px;
+  border: 0.92px solid #e5e6eb;
+  background: #ffffff;
+  box-shadow: 0 2.92px 7.31px rgba(0, 0, 0, 0.1);
+  padding: 2.9px 0;
+  z-index: 30;
+  animation: fg-mf-menu-in 160ms cubic-bezier(0, 0, 0.2, 1) forwards;
+}
+
+@keyframes fg-mf-menu-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.fg-mf-menu-item {
+  position: relative;
+  width: 100%;
+  height: 26.32px;
+  padding: 0 8.8px;
+  border: 0;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 5.8px;
+  font-size: 10.2px;
+  line-height: 16px;
+  color: #1d2129;
+  text-align: left;
+  cursor: default;
+  transition: background-color 120ms ease-out;
+}
+
+.fg-mf-menu-item.is-action {
+  cursor: pointer;
+}
+
+.fg-mf-menu-item.is-action:hover:not(:disabled) {
+  background: #f2f3f5;
+}
+
+.fg-mf-menu-item.is-danger {
+  color: #f53f3f;
+}
+
+.fg-mf-menu-item:disabled {
+  color: #c9cdd4;
+  cursor: not-allowed;
+}
+
+.fg-mf-menu-item:disabled .fg-mf-menu-icon {
+  opacity: 0.34;
+}
+
+.fg-mf-menu-icon {
+  width: 11.7px;
+  height: 11.7px;
+  flex-shrink: 0;
+  display: block;
+}
+
+/* Figma Prototype-style Blue Hotspot Hint Flash */
+.fg-mf-hotspot-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  border: 2px solid #165dff;
+  background: rgba(22, 93, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+  z-index: 8;
+  animation: fg-mf-hotspot-pulse 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.fg-mf-hotspot-flash.is-card {
+  inset: -1px;
+  border-radius: 7.4px;
+}
+
+@keyframes fg-mf-hotspot-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  44% {
+    opacity: 0.28;
+  }
+  66% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/* ==========================================================================
+   Right Map Content Area (Figma 10957:462979)
+   x: 450.42, y: 620.86, width: 708.08, height: 459.14
+   ========================================================================== */
+.fg-mf-right-pane {
+  position: absolute;
+  left: 450.42px;
+  top: 620.86px;
+  width: 708.08px;
+  height: 459.14px;
+  background: #ffffff;
+  overflow: clip;
+  z-index: 4;
+}
+
+/* Real Content Layer */
+.fg-mf-content-layer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.fg-mf-content-layer.is-entering .fg-mf-right-head,
+.fg-mf-content-layer.is-entering .fg-mf-right-toolbar {
+  animation: fg-mf-fade-in 180ms cubic-bezier(0, 0, 0.2, 1) both;
+}
+
+.fg-mf-right-head {
+  position: absolute;
+  left: 16.04px;
+  top: 12.99px;
+  right: 15.62px;
+  height: 19.06px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fg-mf-right-title-group {
+  display: flex;
+  align-items: center;
+  gap: 6.11px;
+}
+
+.fg-mf-right-title-bar {
+  width: 3.06px;
+  height: 12.22px;
+  background: #165dff;
+  flex-shrink: 0;
+}
+
+.fg-mf-right-title {
+  font-size: 12.2px;
+  font-weight: 500;
+  line-height: 19px;
+  color: #1d2129;
+  white-space: nowrap;
+}
+
+.fg-mf-right-count {
+  font-size: 10.7px;
+  font-weight: 400;
+  line-height: 17px;
+  color: #86909c;
+  white-space: nowrap;
+}
+
+.fg-mf-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 6.12px;
+}
+
+.fg-mf-head-btn {
+  height: 19.06px;
+  padding: 0 9.17px;
+  border-radius: 1.53px;
+  font-size: 9.2px;
+  font-weight: 400;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.fg-mf-head-btn.is-rename {
+  background: #f2f3f5;
+  color: #4e5969;
+}
+
+.fg-mf-head-btn.is-delete {
+  border: 0.76px solid #f53f3f;
+  color: #f53f3f;
+  background: transparent;
+}
+
+/* Toolbar */
+.fg-mf-right-toolbar {
+  position: absolute;
+  left: 16.04px;
+  top: 47.32px;
+  right: 15.62px;
+  height: 24.64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fg-mf-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 6.11px;
+}
+
+.fg-mf-search-box {
+  width: 168.06px;
+  height: 24.44px;
+  border-radius: 1.53px;
+  background: #f2f3f5;
+  padding: 0 9.17px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.fg-mf-search-placeholder {
+  font-size: 10.7px;
+  font-weight: 400;
+  color: #86909c;
+  white-space: nowrap;
+}
+
+.fg-mf-search-icon {
+  width: 10.7px;
+  height: 10.7px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.fg-mf-filter-btn {
+  width: 78.14px;
+  height: 24.44px;
+  border-radius: 1.53px;
+  background: #f2f3f5;
+  padding: 0 9.17px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.7px;
+  color: #4e5969;
+  white-space: nowrap;
+}
+
+.fg-mf-filter-icon {
+  width: 10.7px;
+  height: 10.7px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.fg-mf-view-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4.59px;
+}
+
+.fg-mf-view-btn {
+  width: 18.33px;
+  height: 18.33px;
+  border-radius: 1.53px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+.fg-mf-view-btn.is-active {
+  background: #e8f3ff;
+}
+
+.fg-mf-view-btn img {
+  width: 12.22px;
+  height: 12.22px;
+  display: block;
+}
+
+/* Map Card Grid (Figma 3x2: starts at left: 14.51px, top: 87.24px; 218.2x285.13, gaps 12.23 / 12.22) */
+.fg-mf-card-grid {
+  position: absolute;
+  left: 14.51px;
+  top: 87.24px;
+  width: 679.08px;
+  display: grid;
+  grid-template-columns: repeat(3, 218.2px);
+  column-gap: 12.23px;
+  row-gap: 12.22px;
+}
+
+.fg-mf-map-card {
+  position: relative;
+  width: 218.2px;
+  height: 285.13px;
+  border-radius: 3.1px;
+  border: 0.76px solid #e5e6eb;
+  background: #ffffff;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+}
+
+.fg-mf-content-layer.is-entering .fg-mf-map-card {
+  opacity: 0;
+  animation: fg-mf-fade-in 240ms cubic-bezier(0, 0, 0.2, 1) forwards;
+  animation-delay: calc(var(--card-index, 0) * 60ms);
+}
+
+@keyframes fg-mf-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fg-mf-map-thumb-wrap {
+  position: relative;
+  width: 100%;
+  height: 163.66px;
+  background: #f2f3f5;
+  overflow: clip;
+  flex-shrink: 0;
+}
+
+.fg-mf-map-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fg-mf-map-check-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 25.97px;
+  height: 25.97px;
+  pointer-events: none;
+  display: block;
+}
+
+.fg-mf-map-body {
+  padding: 12.22px 12.22px 12.22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.fg-mf-map-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 19px;
+}
+
+.fg-mf-map-title {
+  margin: 0;
+  font-size: 12.2px;
+  font-weight: 500;
+  line-height: 19px;
+  color: #1d2129;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fg-mf-map-tag {
+  height: 17.53px;
+  padding: 0 6.11px;
+  border-radius: 1.53px;
+  background: #e8ffea;
+  color: #00b42a;
+  font-size: 9.2px;
+  font-weight: 600;
+  line-height: 17.53px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.fg-mf-map-meta {
+  margin-top: 6.11px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.fg-mf-map-meta-row {
+  height: 17.53px;
+  display: flex;
+  align-items: center;
+  gap: 6.11px;
+  font-size: 9.2px;
+  line-height: 16px;
+}
+
+.fg-mf-map-meta-label {
+  min-width: 38px;
+  color: #86909c;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.fg-mf-map-meta-val {
+  color: #4e5969;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fg-mf-map-footer {
+  margin-top: 12.22px;
+  display: flex;
+  align-items: center;
+  gap: 6.11px;
+}
+
+.fg-mf-card-btn-edit {
+  width: 67.44px;
+  height: 24.64px;
+  border-radius: 1.53px;
+  border: 0.76px solid #165dff;
+  color: #165dff;
+  background: transparent;
+  font-size: 10.7px;
+  font-weight: 400;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.fg-mf-card-btn-edit.is-disabled-style {
+  border-color: #94bfff;
+  color: #94bfff;
+}
+
+.fg-mf-card-btn-copy {
+  width: 67.44px;
+  height: 24.64px;
+  border-radius: 1.53px;
+  background: #f2f3f5;
+  color: #4e5969;
+  font-size: 10.7px;
+  font-weight: 400;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.fg-mf-card-btn-more {
+  width: 24.44px;
+  height: 24.44px;
+  border-radius: 1.53px;
+  background: #f2f3f5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.fg-mf-card-btn-more img {
+  width: 10.69px;
+  height: 10.69px;
+  display: block;
+}
+
+/* ==========================================================================
+   Skeleton Overlay Layer (Figma 10974:50860 & 10974:50866)
+   Matches exact coordinates of real header, toolbar, and 6 map cards
+   ========================================================================== */
+.fg-mf-skeleton-layer {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  z-index: 12;
+  opacity: 1;
+  animation: fg-mf-skel-in 120ms cubic-bezier(0, 0, 0.2, 1) forwards;
+}
+
+.fg-mf-skeleton-layer.is-fading {
+  pointer-events: none;
+  animation: fg-mf-skel-out 180ms cubic-bezier(0, 0, 0.2, 1) forwards;
+}
+
+@keyframes fg-mf-skel-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fg-mf-skel-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.fg-mf-skel-bar {
+  position: absolute;
+  border-radius: 3px;
+  background: #f2f3f5;
+  animation: fg-mf-pulse 1.1s ease-in-out infinite;
+}
+
+.fg-mf-skel-bar.is-strong {
+  background: #e5e6eb;
+}
+
+.fg-mf-stage.is-offscreen .fg-mf-skel-bar {
+  animation-play-state: paused;
+}
+
+@keyframes fg-mf-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+.fg-mf-skel-grid {
+  position: absolute;
+  left: 14.51px;
+  top: 87.24px;
+  width: 679.08px;
+  display: grid;
+  grid-template-columns: repeat(3, 218.2px);
+  column-gap: 12.23px;
+  row-gap: 12.22px;
+}
+
+.fg-mf-skel-card {
+  position: relative;
+  width: 218.2px;
+  height: 285.13px;
+  border-radius: 4px;
+  background: #ffffff;
+  overflow: clip;
+}
+
+.fg-mf-skel-rect {
+  position: absolute;
+  border-radius: 3px;
+  background: #f2f3f5;
+  animation: fg-mf-pulse 1.1s ease-in-out infinite;
+}
+
+.fg-mf-skel-rect.is-strong {
+  background: #e5e6eb;
+}
+
+.fg-mf-stage.is-offscreen .fg-mf-skel-rect {
+  animation-play-state: paused;
+}
+
+/* ==========================================================================
+   Floating Number Pins 02, 03, 04 (Above Interactive Layers, Non-Blocking)
+   ========================================================================== */
+.fg-mf-pin {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  z-index: 40;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fg-mf-folder-card,
+  .fg-mf-more-btn,
+  .fg-mf-menu,
+  .fg-mf-hotspot-flash,
+  .fg-mf-skeleton-layer,
+  .fg-mf-content-layer.is-entering .fg-mf-map-card,
+  .fg-mf-content-layer.is-entering .fg-mf-right-head,
+  .fg-mf-content-layer.is-entering .fg-mf-right-toolbar {
+    animation-duration: 10ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 10ms !important;
+  }
+}
+
+/* The current Figma backdrop already includes this badge. */
+.fg-mf-pin[src$="pin-02.svg"] { display: none; }
+
+/* Keep the complete panel inside the 1920×1080 artboard at every scale. */
+.fg-mf-folder-panel { top: 605px }

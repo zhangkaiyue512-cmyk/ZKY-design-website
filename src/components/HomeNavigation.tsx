@@ -10,7 +10,7 @@ const sections = [
   { id: 'hero', label: '首页', target: '#hero' },
   { id: 'work', label: '项目', target: '#work .work-title' },
   { id: 'services', label: '能力', target: '#services .block-heading' },
-  { id: 'about', label: '关于', target: '#about > .eyebrow' },
+  { id: 'about', label: '实践', target: '#about > .eyebrow' },
   { id: 'contact', label: '联系', target: '#contact' },
 ] as const
 
@@ -43,17 +43,31 @@ export function scrollToHomeSection(hash: string, behavior: ScrollBehavior = 'sm
 
 function usePagePosition() {
   const [compact, setCompact] = useState(() => window.scrollY > 24)
+  const [condensed, setCondensed] = useState(false)
   const [active, setActive] = useState<SectionId>('hero')
   useLayoutEffect(() => {
     let frame = 0
+    let lastY = Math.max(0, window.scrollY)
+    let turnY = lastY
+    let direction = 0
+    let endScrollY = Infinity
     let positions: { id: SectionId, top: number }[] = []
     function update() {
       frame = 0
       const y = Math.max(0, window.scrollY)
+      const sign = Math.sign(y - lastY)
+      if (sign && sign !== direction) {
+        turnY = lastY
+        direction = sign
+      }
+      if (y <= 24) setCondensed(false)
+      else if (direction > 0 && y >= 72 && y - turnY >= 24) setCondensed(true)
+      else if (direction < 0 && turnY - y >= 18) setCondensed(false)
+      lastY = y
       if (y > 24) setCompact(true)
       else if (y <= 12) setCompact(false)
       // The current page puts About before Services, unlike the navigation.
-      const atEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 2
+      const atEnd = y >= endScrollY - 2
       const current = positions.find(section => section.top <= y + 2)
       setActive(atEnd ? 'contact' : current?.id ?? 'hero')
     }
@@ -61,6 +75,8 @@ function usePagePosition() {
       if (!frame) frame = requestAnimationFrame(update)
     }
     function measure() {
+      // Read document geometry on resize, not after scroll animation style writes.
+      endScrollY = document.documentElement.scrollHeight - window.innerHeight
       positions = sections.flatMap(section => {
         const top = sectionPosition(section)
         return top === null ? [] : [{ id: section.id, top }]
@@ -81,7 +97,7 @@ function usePagePosition() {
       window.removeEventListener('pageshow', measure)
     }
   }, [])
-  return { compact, active }
+  return { compact, condensed, active }
 }
 
 function ResumeLink({ onDownload }: { onDownload?: () => void }) {
@@ -101,7 +117,7 @@ function ResumeLink({ onDownload }: { onDownload?: () => void }) {
 }
 
 export function HomeNavigation({ portfolio = false, linkToHome = false }: { portfolio?: boolean; linkToHome?: boolean }) {
-  const { compact, active } = usePagePosition()
+  const { compact, condensed, active } = usePagePosition()
   const { hash, key, search } = useLocation()
   const [open, setOpen] = useState(false)
   const header = useRef<HTMLElement>(null)
@@ -154,11 +170,13 @@ export function HomeNavigation({ portfolio = false, linkToHome = false }: { port
 
   return (
     <header ref={header} className="home-navigation notranslate" translate="no" data-compact={portfolio || compact}
+      data-scroll-condensed={!open && condensed || undefined}
       data-portfolio={portfolio || undefined} lang="zh-CN">
       <div className="home-navigation__bar">
         <Link className="home-navigation__logo notranslate" translate="no" to={localSections ? { search, hash: '#hero' } : '/'} aria-label="首页"
           aria-current={localSections && active === 'hero' ? 'location' : undefined} onClick={event => navigate(event, '#hero')}>
           <img src="/brand/logo-white.svg" width="996" height="492" alt="" />
+          <span className="home-navigation__logo-metallic" aria-hidden="true" />
         </Link>
         <nav className="home-navigation__desktop notranslate" translate="no" aria-label="主导航">
           {sections.slice(1).map(link)}

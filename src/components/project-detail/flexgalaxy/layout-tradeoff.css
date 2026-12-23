@@ -1,0 +1,44 @@
+.fg14-layout {
+  --fg14-open-hold: 1.30s;
+  --fg14-move-duration: .95s;
+  --fg14-final-start: calc(var(--fg14-open-hold) + var(--fg14-move-duration) + .10s);
+  --fg14-final-duration: .6s;
+  --fg14-roles-start: calc(var(--fg14-final-start) + var(--fg14-final-duration) + .22s);
+  --fg14-conclusion-start: calc(var(--fg14-roles-start) + .53s);
+  --fg14-move-ease: cubic-bezier(.42, 0, .25, 1);
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+.fg14-layout__sequence,
+.fg14-layout__result,
+.fg14-layout__relationship,
+.fg14-layout__conclusion { position: absolute; inset: 0; pointer-events: none; }
+.fg14-layout__layer { display: block; position: absolute; max-width: none; pointer-events: none; }
+.fg14-layout__card {
+  transform-origin: 0 0;
+  transform: translate(var(--fg14-card-x), var(--fg14-card-y)) scale(1.73);
+}
+.fg14-layout__card--a { --fg14-card-x: 0%; --fg14-card-y: 15.706806%; }
+.fg14-layout__card--b { --fg14-card-x: 179%; --fg14-card-y: -90.575916%; z-index: 1; }
+.fg14-layout__result,
+.fg14-layout__relationship,
+.fg14-layout__conclusion { opacity: 0; }
+.fg14-layout[data-running='true'] .fg14-layout__card {
+  animation: fg14-settle var(--fg14-move-duration) var(--fg14-move-ease) var(--fg14-open-hold) both;
+}
+.fg14-layout[data-running='true'] .fg14-layout__result {
+  animation: fg14-open-final var(--fg14-final-duration) var(--fg14-move-ease) var(--fg14-final-start) both;
+}
+.fg14-layout[data-running='true'] .fg14-layout__relationship { animation: fg14-light .48s ease-out var(--fg14-roles-start) both; }
+.fg14-layout[data-running='true'] .fg14-layout__conclusion { animation: fg14-light .52s ease-out var(--fg14-conclusion-start) both; }
+@keyframes fg14-settle {
+  from { transform: translate(var(--fg14-card-x), var(--fg14-card-y)) scale(1.73); }
+  to { transform: none; }
+}
+@keyframes fg14-open-final { 0% { opacity: 0; transform: translateY(1%) scale(.988); } 24% { opacity: .38; } 100% { opacity: 1; transform: none; } }
+@keyframes fg14-light { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .fg14-layout .fg14-layout__sequence > * { animation: none; transform: none; opacity: 1; }
+}

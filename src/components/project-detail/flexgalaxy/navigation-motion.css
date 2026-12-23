@@ -1,0 +1,26 @@
+.fg-nav-stage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  background: #eaf1fe var(--fg-navigation-initial-art, none) center / cover no-repeat;
+}
+
+.fg-nav-stage__media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* The source includes a thin light strip below the device. Crop the
+     poster and all playback frames identically without masking the UI. */
+  transform: scale(1.016);
+  transform-origin: 72% top;
+}
+
+.fg-nav-stage__poster {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}

@@ -2,14 +2,10 @@ import { Suspense, use } from 'react'
 
 type DetailModule = typeof import('../../pages/ProjectDetail')
 
-let ready: DetailModule | undefined
 let loading: Promise<DetailModule> | undefined
 
 export function preloadProjectDetail() {
-  loading ??= import('../../pages/ProjectDetail').then(module => {
-    ready = module
-    return ready
-  }, error => {
+  loading ??= import('../../pages/ProjectDetail').catch(error => {
     loading = undefined
     throw error
   })
@@ -17,7 +13,8 @@ export function preloadProjectDetail() {
 }
 
 function LoadedProject({ slug }: { slug: string }) {
-  const { default: Detail } = ready ?? use(preloadProjectDetail())
+  // Keep reading the same promise after React resumes the suspended render.
+  const { default: Detail } = use(preloadProjectDetail())
   return <Detail slug={slug} />
 }
 

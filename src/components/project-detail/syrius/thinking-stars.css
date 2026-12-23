@@ -1,0 +1,49 @@
+/* Scale the artwork, including SVG strokes, without changing its layout slot. */
+.syrius-thinking-glyph { scale: .8; transform-origin: center; }
+
+/* Compensate for the inset in the scaled star so both visible gaps match. */
+.syrius-thinking-complete { display:flex; align-items:center; }
+.syrius-thinking-complete > .syrius-thinking-complete__star {
+  width:var(--thinking-star-slot,18px);
+  flex:0 0 var(--thinking-star-slot,18px);
+  margin-inline-end:var(--thinking-star-gap,3.5px);
+}
+.syrius-thinking-complete__label {
+  display:inline-flex;
+  align-items:center;
+  gap:var(--thinking-disclosure-gap, 2px);
+  white-space:nowrap;
+}
+.syrius-thinking-complete__disclosure {
+  display:block;
+  flex:none;
+  width:var(--thinking-disclosure-size, 10px);
+  height:var(--thinking-disclosure-size, 10px);
+}
+/* The completion row uses the same typography and neutral colors across boards. */
+.syrius-thinking-complete__label {
+  color:#677587;
+  font-size:var(--thinking-label-size, 12px);
+  font-weight:400;
+  line-height:1.25;
+}
+.syrius-thinking-complete > .syrius-thinking-complete__time {
+  display:inline-flex;
+  align-items:center;
+  gap:var(--thinking-clock-gap, 4px);
+  margin-inline-start:var(--thinking-time-gap, 6px);
+  padding-inline:var(--thinking-time-padding, 4px);
+  border-radius:999px;
+  background:#e5e6eb;
+  color:#4e5969;
+  font-size:var(--thinking-label-size, 12px);
+  font-weight:400;
+  line-height:var(--thinking-time-height, 18px);
+  white-space:nowrap;
+}
+.syrius-thinking-complete__time img {
+  display:block;
+  flex:none;
+  width:var(--thinking-clock-size, 12px);
+  height:var(--thinking-clock-size, 12px);
+}

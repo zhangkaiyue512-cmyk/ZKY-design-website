@@ -22,9 +22,9 @@ export function ProjectZoomIcon({ mode }: { mode: 'expand' | 'shrink' }) {
       className="project-zoom-icon"
       data-mode={mode}
       aria-hidden="true"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      viewBox="3 3 18 18"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"

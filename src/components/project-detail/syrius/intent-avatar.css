@@ -1,0 +1,14 @@
+.p10-intent-robot { display:block; width:100%; height:100%; border-radius:50%; object-fit:contain; flex:none; }
+.p10-intent-avatar { position:relative; width:var(--intent-avatar-size,21px); height:var(--intent-avatar-size,21px); flex:none; }
+.p10-intent-avatar::after { content:""; position:absolute; width:14px; height:4px; left:calc((100% - 14px) / 2); bottom:-2px; border-radius:50%; background:#23498340; filter:blur(1.4px); animation:p10-robot-shadow 2s ease-in-out infinite; }
+.p10-intent-avatar .p10-intent-robot { position:relative; z-index:1; animation:p10-robot-breathe 2s ease-in-out infinite; }
+@keyframes p10-robot-breathe { 0%,100% { translate:0 0; } 50% { translate:0 -3px; } }
+@keyframes p10-robot-shadow { 0%,100% { scale:1; opacity:.8; } 50% { scale:.66 .75; opacity:.4; } }
+
+.p10-intent-avatar[data-size="18"] { --intent-avatar-size:18px; }
+.p10-intent-avatar[data-size="24"] { --intent-avatar-size:24px; }
+.p10-intent-avatar[data-once]::after,
+.p10-intent-avatar[data-once] .p10-intent-robot { animation-iteration-count:1; }
+@media (prefers-reduced-motion:reduce) {
+  .p10-intent-avatar::after,.p10-intent-avatar .p10-intent-robot { animation:none; }
+}

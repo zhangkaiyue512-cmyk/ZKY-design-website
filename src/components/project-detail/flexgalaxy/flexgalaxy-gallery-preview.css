@@ -1,0 +1,45 @@
+.project-gallery__bitmap:has(> .fg-gallery-demo) {
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+
+.fg-gallery-demo__artwork {
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 24px 72px rgb(0 0 0 / 55%);
+}
+
+/* Original P09 poster at 128px, embedded so a cold preview never waits on a separate request. */
+.fg-gallery-demo__artwork--navigation {
+  --fg-navigation-initial-art: url("data:image/jpeg;base64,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");
+  aspect-ratio: 16 / 9;
+  background: #eaf1fe var(--fg-navigation-initial-art) center / cover no-repeat;
+}
+
+/* The dispatch component contains its own guide. Mask only the board. */
+.fg-gallery-demo__artwork--dispatch {
+  overflow: visible;
+  box-shadow: none;
+}
+
+.fg-gallery-demo__artwork--dispatch .fg-dispatch-board {
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 24px 72px rgb(0 0 0 / 55%);
+}
+
+.fg-gallery-demo__artwork--dispatch .fg-dispatch-demo {
+  gap: 0;
+}
+
+/* Apply the same radius to plain boards and transformed live artwork.
+   The clip belongs to the picture only, never to page numbers or controls. */
+.project-detail[data-project="flexgalaxy-ai"] .project-gallery__frame > .project-gallery__image,
+.project-detail[data-project="flexgalaxy-ai"] .project-gallery__frame > .detail-interactive,
+.project-detail[data-project="flexgalaxy-ai"] .fg-gallery-demo__artwork:not(.fg-gallery-demo__artwork--dispatch),
+.project-detail[data-project="flexgalaxy-ai"] .fg-dispatch-board {
+  border-radius: 12px;
+  -webkit-clip-path: inset(0 round 12px);
+  clip-path: inset(0 round 12px);
+}

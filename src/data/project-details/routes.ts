@@ -1,4 +1,4 @@
-const publishedProjects = new Set(['flexgalaxy-ai', 'alibaba-giftbox'])
+const publishedProjects = new Set(['flexgalaxy-ai', 'syrius-ai', 'alibaba-consulting', 'nci-app', 'authing', 'authing-website', 'icbc-scroll', 'icbc-bigdata', 'authing-visual', 'alibaba-giftbox'])
 
 export function projectDetailUrl(slug: string) {
   return publishedProjects.has(slug) ? `/work/${slug}` : undefined

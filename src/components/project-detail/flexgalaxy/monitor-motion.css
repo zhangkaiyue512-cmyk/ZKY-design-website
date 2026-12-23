@@ -1,0 +1,53 @@
+.fg28{--fg28-unit:1vw}
+@supports (width:1cqw){.fg28{--fg28-unit:1cqw}}
+
+.fg28 {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  container-type: inline-size;
+  isolation: isolate;
+}
+.fg28__sequence, .fg28__callouts, .fg28__poster { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fg28__art, .fg28__lift { position: absolute; }
+.fg28 .fg28__art { display: block; max-width: none; object-fit: fill; pointer-events: none; }
+.fg28__callouts, .fg28__lift { pointer-events: none; }
+.fg28__lift { transform-origin: top left; animation: fg28-lift var(--dur) cubic-bezier(.45,0,.25,1) var(--at) both; }
+.fg28__timing--f1 { --dx:calc(5.33203125 * var(--fg28-unit)); --dy:calc(3.71745 * var(--fg28-unit)); --scale:.8125; --at:.12s; --dur:.52s; }
+.fg28__timing--card { --dx:calc(3.75651 * var(--fg28-unit)); --dy:calc(6.5820 * var(--fg28-unit)); --scale:.8125; --at:1.42s; --dur:.62s; }
+.fg28__native-shadow { animation: fg28-depth var(--dur) ease-in-out var(--at) both; }
+.fg28__face { animation: fg28-face var(--dur) linear var(--at) both; }
+.fg28__face--f1 { clip-path:inset(1.135% 7.317% 0 7.317% round calc(1.025 * var(--fg28-unit)) calc(1.025 * var(--fg28-unit)) 0 0); }
+.fg28__face--card { clip-path:inset(1.286% 14.87% 44.939% 7% round calc(.4167 * var(--fg28-unit))); }
+.fg28__draw { stroke-dasharray: 1.12 1.12; stroke-dashoffset: 1.2; animation: fg28-line var(--dur) cubic-bezier(.35,0,.2,1) var(--at) both; }
+.fg28__draw--1 { --at:.66s; --dur:.33s; }
+.fg28__draw--2 { --at:1.01s; --dur:.38s; }
+.fg28__draw--3 { --at:2.07s; --dur:.43s; }
+@keyframes fg28-lift {
+  0% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(var(--scale)); }
+  8% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes fg28-depth { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes fg28-face { 0%, 97% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fg28-line { from { stroke-dashoffset: 1.12; } to { stroke-dashoffset: 0; } }
+.fg28__callout-finish { opacity: 0; animation: fg28-callout-full var(--dur) steps(1,end) var(--at) both; }
+@keyframes fg28-callout-full { from { opacity: 0; } to { opacity: 1; } }
+/* Keep the glass live: the exported effects contain a flattened blue backing. */
+.fg28__glass {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: top left;
+  /* Figma tint: #165DFF at 20% fading to transparent, over live backdrop blur. */
+  background: linear-gradient(182deg, rgb(22 93 255 / 20%) 67%, rgb(22 93 255 / 0%) 107%);
+  -webkit-backdrop-filter: blur(calc(.24 * var(--fg28-unit)));
+  backdrop-filter: blur(calc(.24 * var(--fg28-unit)));
+  animation: fg28-glass var(--dur) cubic-bezier(.45,0,.25,1) var(--at) both;
+}
+.fg28__glass--f1 { clip-path: polygon(100% 100%, 35.17% 100%, 0 92.12%, 0 0, 78.18% 0, 100% 46.56%); }
+.fg28__glass--card { clip-path: polygon(100% 100%, 25% 100%, 0 80.47%, 87.7% 0, 100% 31.9%); }
+@keyframes fg28-glass {
+  0% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(var(--scale)); }
+  100% { opacity: 1; transform: none; }
+}

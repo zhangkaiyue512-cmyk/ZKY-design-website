@@ -1,0 +1,35 @@
+/* The New China case keeps the existing page grid and left rail at desktop sizes. */
+.project-detail[data-project='nci-app'] .detail-story > .detail-story__chapter:first-child { border-top: 0 }
+.project-detail[data-project='nci-app'] :is(.detail-cover, .detail-story__artwork) {
+  border-radius: 0;
+  background: transparent;
+}
+.project-detail[data-project='nci-app'] .detail-cover { aspect-ratio: 16 / 9 }
+.project-detail[data-project='nci-app'] .detail-cover .project-gallery__image { width: 100%; height: 100%; object-fit: contain }
+.nci-board {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  overflow: clip;
+}
+.nci-board__crop {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+.nci-board__crop[data-motion-state='playing'] { opacity: 1 }
+.nci-board__crop picture { display: block; width: 100%; height: 100% }
+.nci-board .nci-board__crop :is(video, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nci-directory__toggle { display: none }
+
+@media (min-width: 1200px) {
+  .project-detail[data-project='nci-app'] .detail-body { grid-template-areas: 'directory story' }
+  .project-detail[data-project='nci-app'] .detail-rail { grid-area: directory }
+  .project-detail[data-project='nci-app'] .detail-story { grid-area: story }
+}

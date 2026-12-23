@@ -1,16 +1,21 @@
 .detail-nav {
+  --detail-nav-title-line: 32px;
+  --detail-nav-label-line: 21px;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  max-height: calc(100vh - var(--detail-anchor) - 24px);
   max-height: calc(100dvh - var(--detail-anchor) - 24px);
   color: var(--muted);
   line-height: 1.45;
 }
 
-.detail-nav__summary { flex: none; display: grid; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--detail-line) }
-.detail-nav__heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px }
-.detail-nav__title-slot { position: relative; flex: 1; min-width: 0; overflow: hidden }
-.detail-nav__title { font-size: 22px; font-weight: 700; line-height: 1.3; color: var(--white); white-space: nowrap }
-.detail-nav__progress { white-space: nowrap; font-variant-numeric: tabular-nums; font-family: var(--label); font-size: 14px }
+.detail-nav__summary { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--detail-line) }
+.detail-nav__heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; min-height: var(--detail-nav-title-line); min-width: 0 }
+.detail-nav__title-slot { position: relative; min-width: 0; overflow: hidden }
+.detail-nav__title { overflow: hidden; text-overflow: ellipsis; font-size: 22px; font-weight: 700; line-height: var(--detail-nav-title-line); color: var(--white); white-space: nowrap }
+.detail-nav__progress { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; font-family: var(--label); font-size: 14px }
 .detail-nav__progress span { color: var(--brand-blue) }
 .detail-nav__description {
   min-height: 42px;
@@ -92,7 +97,7 @@
 
 .detail-nav :is(.detail-nav__chapter, .detail-nav__subsection):focus-visible { outline-offset: -2px }
 .detail-nav__chapter-number { font: 12px/1.45 var(--label); font-variant-numeric: tabular-nums }
-.detail-nav__chapter-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.detail-nav__chapter-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: var(--detail-nav-label-line) }
 .detail-nav__chapter[aria-current='location'] .detail-nav__chapter-number { color: var(--brand-blue) }
 .detail-nav__chapter[aria-current='location'] .detail-nav__chapter-name { color: var(--white); font-weight: 500 }
 
@@ -129,7 +134,7 @@
 }
 
 .detail-nav__subsection:is(:focus-visible, :hover) { color: var(--white) }
-.detail-nav__subsection-label { overflow: hidden; text-overflow: ellipsis; transition: transform 240ms var(--ease), color 180ms ease, font-weight 200ms var(--ease) }
+.detail-nav__subsection-label { overflow: hidden; text-overflow: ellipsis; line-height: var(--detail-nav-label-line); transition: transform 240ms var(--ease), color 180ms ease, font-weight 200ms var(--ease) }
 .detail-nav__subsection[aria-current='location'] .detail-nav__subsection-label { color: var(--white); font-weight: 500; transform: translateX(6px) }
 .detail-nav__tick-slot { display: flex; align-items: center; height: 24px }
 .detail-nav__tick-slot span { width: 40px; height: 1.4px; border-radius: 4px; background: #73737d; transform-origin: left; transition: background-color 180ms ease }
@@ -139,4 +144,23 @@
   .detail-nav :is(.detail-nav__chevron, .detail-nav__panel, .detail-nav__subsection-label, .detail-nav__tick-slot span) {
     transition: none;
   }
+}
+
+.detail-nav__text-tip {
+  position: fixed;
+  z-index: 1000;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 6px;
+  background: #242424;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 32%);
+  color: var(--white);
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
 }

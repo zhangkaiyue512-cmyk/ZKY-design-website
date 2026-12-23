@@ -1,0 +1,286 @@
+/* One artboard unit is 1% of the rendered board, including on legacy iPad Safari. */
+.fg26-motion{--fg26-unit:1vw;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@supports (width:1cqw){.fg26-motion{--fg26-unit:1cqw}}
+
+.fg26-motion{--fg26-binding-exit-at:3.68s;--fg26-binding-exit-duration:.23s;--fg26-ease:cubic-bezier(.42,0,.30,1);--fg26-form-start:calc(var(--fg26-binding-exit-at) + .14s);--fg26-preview-change:calc(var(--fg26-binding-exit-at) + .68s);--fg26-product-transition:.48s;--fg26-product-ease:cubic-bezier(.45,0,.55,1);position:relative;width:100%;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;isolation:isolate}
+.fg26-base,.fg26-original{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fg26-original{opacity:0;pointer-events:none}
+.fg26-layer{position:absolute;opacity:0;animation-delay:var(--fg26-enter-delay);animation-duration:.65s}
+.fg26-layer>img{display:block;width:100%;height:100%;transform:translateY(0) scale(.99);transform-origin:center}
+.fg26-motion[data-playing=true] .fg26-layer{animation-name:fg26-layer-appear;animation-fill-mode:both;animation-timing-function:cubic-bezier(.18,.78,.27,1)}
+.fg26-motion[data-playing=true] .fg26-layer>img{animation:fg26-lift .65s var(--fg26-ease) both;animation-delay:inherit}
+@keyframes fg26-layer-appear{from{opacity:0}to{opacity:1}}
+@keyframes fg26-lift{0%{transform:scale(.99)}68%{transform:translateY(calc(-.42 * var(--fg26-unit))) scale(1.003)}100%{transform:translateY(0) scale(1)}}
+.fg26-scan{position:absolute;overflow:hidden;opacity:0;background:#eaeaf0;transform:matrix(.9986295,-.052336,.1391731,.9902681,0,0);transform-origin:0 0}
+.fg26-scan img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fg26-motion[data-playing=true] .fg26-scan{animation:fg26-layer-appear .16s ease 1.99s both}
+.fg26-red-sweep{animation:fg26-scan-down 1.3s linear infinite paused}
+.fg26-motion[data-playing=true][data-visible=true] .fg26-red-sweep{animation-play-state:running}
+@keyframes fg26-scan-down{0%{transform:translateY(0);opacity:0}12%,60%{opacity:1}76%,100%{transform:translateY(41.66875%);opacity:0}}
+.fg26-nav-change,.fg26-form-window{position:absolute;transform:matrix(.9986295,-.052336,.1391731,.9902681,0,0);transform-origin:0 0;opacity:0;box-sizing:border-box;font-family:"PingFang SC",system-ui,sans-serif;pointer-events:none}
+.fg26-nav-change{--fg26-anchor-at:calc(var(--fg26-binding-exit-at) + .08s);--fg26-anchor-duration:.42s;left:13.93%;top:16.52%;width:59.56%;height:45.24%;opacity:1;background:#fff;display:grid;grid-template-rows:repeat(6,minmax(0,1fr));padding:0 calc(.19 * var(--fg26-unit));isolation:isolate;overflow:hidden}
+.fg26-nav-row{display:flex;align-items:center;position:relative;z-index:1;gap:calc(.35 * var(--fg26-unit));padding:0 calc(.32 * var(--fg26-unit));color:#4e5969;font-size:calc(.625 * var(--fg26-unit));font-weight:400;line-height:1.3;white-space:nowrap}
+.fg26-nav-row b{display:grid;place-items:center;flex:none;width:calc(1.04 * var(--fg26-unit));height:calc(1.04 * var(--fg26-unit));border-radius:50%;background:#f2f3f5;color:#4e5969;font-size:calc(.625 * var(--fg26-unit));font-weight:500;line-height:1}
+.fg26-nav-row--binding{color:#165dff}
+.fg26-nav-row--binding b{color:#fff;background:#165dff}
+.fg26-nav-badge{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;margin-left:auto;min-width:calc(2.48 * var(--fg26-unit));height:calc(.93 * var(--fg26-unit));padding:0 calc(.26 * var(--fg26-unit));border-radius:999px;background:#f2f3f5;color:#1d2129;font-size:calc(.52 * var(--fg26-unit));font-weight:500;line-height:1;white-space:nowrap}
+.fg26-nav-badge[data-status=changed]{background:#e8ffea;color:#008a30}
+.fg26-nav-active{position:absolute;inset:0 calc(.18 * var(--fg26-unit)) auto;height:calc(100% / 6);z-index:0;background:linear-gradient(90deg,#e8f2ff,#f3f7ff);border-radius:calc(.22 * var(--fg26-unit))}
+.fg26-form-window{--fg26-binding-block-size:calc(16.65 * var(--fg26-unit));--fg26-group-gap:calc(.625 * var(--fg26-unit));left:14.66%;top:47.65%;width:24.55%;height:49.7%;overflow:hidden;border:calc(.055 * var(--fg26-unit)) solid #e7e9ee;border-radius:calc(.3 * var(--fg26-unit));background:#fff;color:#1d2129;font-size:calc(.62 * var(--fg26-unit))}
+.fg26-settings{background:#fff}
+.fg26-settings--before{height:var(--fg26-binding-block-size)}
+.fg26-settings header{display:flex;gap:calc(.55 * var(--fg26-unit));align-items:center;padding:0 calc(.55 * var(--fg26-unit));background:#f4f5f7;height:calc(2.12 * var(--fg26-unit));font-weight:650}
+.fg26-settings header:before{content:"";width:calc(.15 * var(--fg26-unit));height:calc(.67 * var(--fg26-unit));background:#165dff}
+.fg26-settings small{color:#83888f;font-weight:400;font-size:calc(.51 * var(--fg26-unit))}
+.fg26-field{height:calc(2.38 * var(--fg26-unit));display:flex;justify-content:space-between;align-items:center;padding:0 calc(.7 * var(--fg26-unit));border-bottom:calc(.052 * var(--fg26-unit)) solid #eff0f2}
+.fg26-field span{display:grid;gap:calc(.12 * var(--fg26-unit))}
+.fg26-field :is(i,.fg26-product-toggle){position:relative;width:calc(1.65 * var(--fg26-unit));height:calc(.91 * var(--fg26-unit));border-radius:calc(1 * var(--fg26-unit));background:#e0e3e9}
+.fg26-field :is(i,.fg26-product-toggle)[data-on=true]{background:#165dff}
+.fg26-field :is(i,.fg26-product-toggle):after{content:"";position:absolute;top:calc(.12 * var(--fg26-unit));left:calc(.14 * var(--fg26-unit));width:calc(.67 * var(--fg26-unit));height:calc(.67 * var(--fg26-unit));background:white;border-radius:100%}
+.fg26-field :is(i,.fg26-product-toggle)[data-on=true]:after{left:calc(.84 * var(--fg26-unit))}
+.fg26-motion[data-playing=true] .fg26-nav-active{animation:fg26-anchor-down var(--fg26-anchor-duration) cubic-bezier(.2,.72,.25,1) var(--fg26-anchor-at) both}
+.fg26-motion[data-playing=true] .fg26-form-roll{animation:fg26-config-up .82s var(--fg26-ease) 4.17s both}
+@keyframes fg26-anchor-down{to{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){
+  .fg26-motion .fg26-original{opacity:1!important;animation:none!important}
+  .fg26-motion :is(.fg26-layer,.fg26-nav-change,.fg26-form-window,.fg26-scan){display:none}
+}
+.fg26-settings:not(.fg26-settings--before){height:auto}
+.fg26-phone-content{position:absolute;background:#f4f4f4;left:41.0312394%;top:50.7586174%;width:14.9682760%;height:40.7137108%;overflow:hidden;border-radius:0 0 calc(.478985 * var(--fg26-unit)) calc(.478985 * var(--fg26-unit));transform:matrix(.9986295,-.052336,.1391731,.9902681,0,0);transform-origin:0 0;opacity:0;pointer-events:none}
+.fg26-phone-in{position:relative;height:100%;width:100%;background:#f4f4f4}
+/* Rotate the original ring inside the existing screen plane, before the phone transform. */
+.fg26-default-orbit{position:absolute;left:36.666667%;top:29.302832%;width:26.666667%;height:17.429194%;display:grid;place-items:center}
+.fg26-default-ring,.fg26-default-arrow{grid-area:1/1}
+.fg26-default-ring{width:100%;height:100%;display:block;transform-origin:50% 50%;will-change:transform;animation:fg26-default-spin 2.4s linear var(--fg26-preview-change) infinite paused}
+.fg26-motion[data-playing=true][data-visible=true] .fg26-default-ring{animation-play-state:running}
+.fg26-default-arrow{display:block;width:50%;height:50%}
+@keyframes fg26-default-spin{from{transform:translateZ(0) rotate(0turn)}to{transform:translateZ(0) rotate(1turn)}}
+
+.fg26-motion[data-playing=true] .fg26-phone-content{animation:fg26-layer-appear .18s ease-out 4.53s both}
+.fg26-motion[data-playing=true] .fg26-phone-in{animation:fg26-layer-appear .18s ease-out calc(var(--fg26-preview-change) + .08s) both}
+.fg26-motion[data-playing=true] .fg26-scan{animation:fg26-layer-appear .16s ease 1.99s both,fg26-scan-exit .25s ease 4.53s forwards}
+
+@keyframes fg26-scan-exit{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  .fg26-motion[data-playing=true] .fg26-phone-content{display:none}
+}
+.fg26-callouts{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.fg26-motion[data-playing=true] .fg26-callouts{animation:fg26-draw .46s ease-out 1.76s both,fg26-binding-exit var(--fg26-binding-exit-duration) ease-out var(--fg26-binding-exit-at) forwards}
+.fg26-motion[data-playing=true] .fg26-scan{animation:fg26-layer-appear .16s ease 2.41s both,fg26-scan-exit .25s ease 4.53s forwards}
+@keyframes fg26-draw{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){.fg26-callouts{display:none}}
+/* Bottom edge follows the laptop screen; the form must not project over its bezel. */
+.fg26-form-window{height:45.5%}
+
+/* Each inset lifts out of the interface behind it, then lands at the artwork coordinates. */
+.fg26-layer>img{--fg26-start-scale:.85;--fg26-origin-x:0px;--fg26-raise:calc(.7 * var(--fg26-unit));transform-origin:48% 47%;transform:translateX(var(--fg26-origin-x)) scale(var(--fg26-start-scale))}
+.fg26-layer[data-layer=menu] .fg26-menu-art{--fg26-start-scale:.76;--fg26-origin-x:calc(1.15 * var(--fg26-unit));--fg26-raise:calc(1.05 * var(--fg26-unit));transform-origin:78% 26%}
+.fg26-layer[data-layer=phone] img{--fg26-start-scale:.79;--fg26-origin-x:calc(-1.05 * var(--fg26-unit));--fg26-raise:calc(1.05 * var(--fg26-unit));transform-origin:25% 30%}
+.fg26-layer:is([data-layer=row1],[data-layer=row2]) img{--fg26-start-scale:.83;--fg26-raise:calc(.62 * var(--fg26-unit));transform-origin:42% 45%}
+@keyframes fg26-lift{
+  from{transform:translate3d(var(--fg26-origin-x),calc(-1 * var(--fg26-raise)),0) scale(var(--fg26-start-scale))}
+  to{transform:translate3d(0,0,0) scale(1)}
+}
+
+/* Matched motion: the source point and the scale travel on one curve. */
+.fg26-layer[data-layer=menu] .fg26-menu-art{
+  --fg26-source-x:calc(2.65 * var(--fg26-unit));--fg26-source-y:calc(-1.05 * var(--fg26-unit));
+  --fg26-start-scale:.76;
+  transform-origin:17% 20%;
+}
+.fg26-motion[data-playing=true] .fg26-layer[data-layer=menu] .fg26-menu-art{
+  animation-name:fg26-matched-lift;
+}
+@keyframes fg26-matched-lift{
+  from{transform:translate3d(var(--fg26-source-x),var(--fg26-source-y),0) scale(var(--fg26-start-scale))}
+  to{transform:translate3d(0,0,0) scale(1)}
+}
+
+/* Finish each lift before bringing the next layer forward. */
+.fg26-layer{animation-duration:.45s}
+.fg26-motion[data-playing=true] .fg26-layer>img{animation-duration:inherit}
+.fg26-motion[data-playing=true] .fg26-callouts{animation-delay:2.40s,var(--fg26-binding-exit-at)}
+.fg26-motion[data-playing=true] .fg26-scan{animation-delay:3.02s,var(--fg26-preview-change)}
+/* The active-row foreground travels with the highlight; badges keep their own business status. */
+@keyframes fg26-anchor-text{from{color:#4e5969}to{color:#165dff}}
+@keyframes fg26-anchor-number{from{color:#4e5969;background-color:#f2f3f5}to{color:#fff;background-color:#165dff}}
+.fg26-motion[data-playing=true] :is(.fg26-nav-row--binding,.fg26-nav-row--travel){animation:fg26-anchor-text var(--fg26-anchor-duration) var(--fg26-ease) var(--fg26-anchor-at) both}
+.fg26-motion[data-playing=true] :is(.fg26-nav-row--binding,.fg26-nav-row--travel) b{animation:fg26-anchor-number var(--fg26-anchor-duration) var(--fg26-ease) var(--fg26-anchor-at) both}
+.fg26-motion[data-playing=true] .fg26-nav-row--binding,.fg26-motion[data-playing=true] .fg26-nav-row--binding b{animation-direction:reverse}
+/* Content stays on the laptop screen; there is no separate full-panel artwork. */
+/* The authored artwork stays visible until the later step actually scrolls. */
+.fg26-motion[data-playing=true] .fg26-form-window{
+  animation:fg26-layer-appear 0s step-end var(--fg26-form-start) both;
+}
+.fg26-motion[data-playing=true] .fg26-form-roll{animation-delay:var(--fg26-form-start)}
+.fg26-motion[data-playing=true] .fg26-phone-content{animation-delay:var(--fg26-preview-change)}
+.fg26-settings--before>.fg26-field{height:calc(2.86 * var(--fg26-unit))}
+.fg26-binding-select{display:flex;align-items:center;gap:calc(.42 * var(--fg26-unit));padding:calc(.26 * var(--fg26-unit)) calc(.36 * var(--fg26-unit));background:#f2f3f5;border-radius:calc(.12 * var(--fg26-unit));white-space:nowrap;font-size:calc(.49 * var(--fg26-unit))}
+.fg26-binding-select b{font-weight:400}
+.fg26-settings--before .fg26-picking-radios{flex:none}
+.fg26-modified{padding:calc(.06 * var(--fg26-unit)) calc(.22 * var(--fg26-unit));background:#fff5e7;color:#bc6100;font-style:normal;border-radius:calc(.13 * var(--fg26-unit));font-size:calc(.48 * var(--fg26-unit))}
+
+/* Move the actual card (including its asset shadow) throughout; no flattened freeze-frame. */
+.fg26-motion[data-playing=true] .fg26-layer:is([data-layer=row1],[data-layer=row2]) img{
+  animation-name:fg26-live-card-lift;
+}
+@keyframes fg26-live-card-lift{
+  0%{transform:translate3d(var(--fg26-card-source-x, 0px),var(--fg26-card-source-y, 0px),0) scale(.96);filter:drop-shadow(0 0 0 rgb(20 32 57 / 0%))}
+  100%{transform:translate3d(0,0,0) scale(1);filter:drop-shadow(0 calc(.13 * var(--fg26-unit)) calc(.18 * var(--fg26-unit)) rgb(20 32 57 / 10%))}
+}
+
+.fg26-layer-stack{position:absolute;inset:0;isolation:isolate;pointer-events:none}
+.fg26-form-window{z-index:1}
+.fg26-layer:is([data-layer=menu],[data-layer=phone]){z-index:2}
+.fg26-layer[data-layer=row2]{z-index:3}
+.fg26-layer[data-layer=row1]{z-index:4}
+/* Native 1920-pixel artboard: match each raised card's badge to its own badge on the backplate. */
+.fg26-layer[data-layer=row1] img{--fg26-card-source-x:calc(-1.1979167 * var(--fg26-unit));--fg26-card-source-y:calc(.2604167 * var(--fg26-unit));transform-origin:30.83% 36.69%}
+.fg26-layer[data-layer=row2] img{--fg26-card-source-x:calc(-.625 * var(--fg26-unit));--fg26-card-source-y:calc(.2604167 * var(--fg26-unit));transform-origin:27.03% 37.34%}
+
+/* Retire only the binding annotations when the workflow moves to the next step. */
+.fg26-motion[data-playing=true] .fg26-layer:is([data-layer=row1],[data-layer=row2]){
+  animation-name:fg26-layer-appear,fg26-binding-exit;
+  animation-duration:.45s,var(--fg26-binding-exit-duration);
+  animation-delay:var(--fg26-enter-delay),var(--fg26-binding-exit-at);
+  animation-timing-function:cubic-bezier(.18,.78,.27,1),ease-out;
+  animation-fill-mode:both,forwards;
+}
+@keyframes fg26-binding-exit{from{opacity:1}to{opacity:0}}
+
+/* Keep the scrolling viewport flat; each configuration group is its own card. */
+.fg26-form-window{border:0;border-radius:0;background:#fff}
+.fg26-settings{box-sizing:border-box;border:calc(.04 * var(--fg26-unit)) solid #dfe3eb;border-radius:calc(.33 * var(--fg26-unit));overflow:hidden}
+.fg26-settings+.fg26-settings,.fg26-native-before+.fg26-settings{margin-top:var(--fg26-group-gap)}
+.fg26-settings>.fg26-field:last-child,.fg26-picking-group:last-child>.fg26-field:last-child{border-bottom:0}
+@keyframes fg26-config-up{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,calc(-1 * (var(--fg26-binding-block-size) + var(--fg26-group-gap))),0)}}
+.fg26-picking-group h4{margin:0;padding:calc(.34 * var(--fg26-unit)) calc(.7 * var(--fg26-unit)) calc(.2 * var(--fg26-unit));color:#4e5969;font-size:calc(.55 * var(--fg26-unit));font-weight:600}
+.fg26-picking-group .fg26-field{gap:calc(.35 * var(--fg26-unit));min-height:calc(2.38 * var(--fg26-unit));height:auto;padding-block:calc(.27 * var(--fg26-unit))}
+.fg26-picking-group .fg26-field i{flex:none}
+.fg26-picking-radios{display:flex;gap:calc(.32 * var(--fg26-unit));flex-wrap:wrap;justify-content:flex-end}
+.fg26-picking-radios b{display:inline-flex;align-items:center;gap:calc(.15 * var(--fg26-unit));white-space:nowrap;font-size:calc(.47 * var(--fg26-unit));font-weight:400}
+.fg26-picking-radios b:before{content:"";width:calc(.42 * var(--fg26-unit));height:calc(.42 * var(--fg26-unit));border:calc(.06 * var(--fg26-unit)) solid #c9cdd4;border-radius:50%}
+.fg26-picking-radios b[data-selected=true]:before{border-color:#165dff;background:#165dff;box-shadow:inset 0 0 0 calc(.09 * var(--fg26-unit)) #fff}
+.fg26-picking-number{padding:calc(.13 * var(--fg26-unit)) calc(.38 * var(--fg26-unit));border-radius:calc(.12 * var(--fg26-unit));white-space:nowrap;background:#f2f3f5}
+.fg26-picking-number[data-disabled=true]{color:#86909c}
+
+/* Keep the clipped translation and the synchronized insets on composited layers. */
+.fg26-form-roll,.fg26-layer>img{will-change:transform}
+
+/* All three surfaces reflect the same user-driven draft switch. */
+.fg26-setting-label{display:flex;align-items:center;gap:calc(.22 * var(--fg26-unit));font-weight:inherit}
+.fg26-product-toggle{visibility:hidden;pointer-events:auto;flex:none;border:0;padding:0;cursor:pointer}
+.fg26-product-toggle:focus-visible{outline:calc(.1 * var(--fg26-unit)) solid #165dff;outline-offset:calc(.12 * var(--fg26-unit))}
+.fg26-motion[data-playing=true] .fg26-product-toggle{animation:fg26-toggle-ready 0s step-end calc(var(--fg26-form-start) + .82s) both}
+@keyframes fg26-toggle-ready{from{visibility:hidden}to{visibility:visible}}
+.fg26-picking-with-products,.fg26-picking-chrome{position:absolute;inset:0;display:block;width:100%;height:100%}
+/* Reveal only the list; the destination is a continuous layer, never part of a crossfade. */
+.fg26-picking-with-products{clip-path:inset(49.891068% 0 0 0);opacity:0;transition:opacity var(--fg26-product-transition) var(--fg26-product-ease)}
+.fg26-picking-chrome--header{clip-path:inset(0 0 92.375% 0)}
+.fg26-picking-chrome--footer{clip-path:inset(86.0566% 0 0 0)}
+/* Use the same projection and translation for the ring, label and location code. */
+.fg26-destination{position:absolute;inset:0;transition:transform var(--fg26-product-transition) var(--fg26-product-ease)}
+.fg26-destination-text{position:absolute;left:15%;top:48.692810%;display:block;width:70%;height:14.814815%}
+.fg26-motion[data-product-details=true] .fg26-picking-with-products{opacity:1}
+.fg26-motion[data-product-details=true] .fg26-destination{transform:translateY(-18.082789%)}
+
+/* Keep the scrolling form intact; the detached row has its own artboard coordinates. */
+.fg26-form-window{overflow:visible;clip-path:inset(0 calc(-1.25 * var(--fg26-unit)) 0 calc(-1.25 * var(--fg26-unit)))}
+.fg26-travel-float{position:absolute;z-index:3;opacity:0;pointer-events:none}
+.fg26-travel-float-face{
+  position:relative;width:100%;height:100%;border-radius:calc(.416667 * var(--fg26-unit));background:#fff;
+  transform:matrix(.9986295,-.052336,.1391731,.9902681,0,0);transform-origin:0 0;
+  box-sizing:border-box;color:#1d2129;font-family:"PingFang SC",system-ui,sans-serif;
+}
+.fg26-travel-float-copy{position:absolute;left:calc(.658964 * var(--fg26-unit));top:50%;transform:translateY(-50%);display:grid;grid-template-rows:calc(.9375 * var(--fg26-unit)) calc(.833333 * var(--fg26-unit));gap:calc(.16474 * var(--fg26-unit));font-size:calc(.57659 * var(--fg26-unit));line-height:1}
+.fg26-travel-float-copy b{font-weight:500;line-height:calc(.9375 * var(--fg26-unit))}
+.fg26-travel-float-copy small{font-size:calc(.49422 * var(--fg26-unit));line-height:calc(.833333 * var(--fg26-unit));color:#86909c}
+.fg26-travel-float .fg26-modified{color:#ff7d00;font-weight:500;font-size:calc(.49422 * var(--fg26-unit))}
+.fg26-travel-float-switch{
+  position:absolute;left:calc(22.07517 * var(--fg26-unit));top:50%;transform:translateY(-50%);width:calc(1.6474 * var(--fg26-unit));height:calc(.9884 * var(--fg26-unit));
+  border-radius:calc(1 * var(--fg26-unit));background:#e0e3e9;transition:background-color .22s ease;
+}
+.fg26-travel-float-switch[data-on=true]{background:#165dff}
+.fg26-travel-float-switch::after{
+  content:"";position:absolute;top:calc(.12 * var(--fg26-unit));left:calc(.14 * var(--fg26-unit));width:calc(.7484 * var(--fg26-unit));height:calc(.7484 * var(--fg26-unit));
+  background:#fff;border-radius:50%;transition:left .22s var(--fg26-ease);
+}
+.fg26-travel-float-switch[data-on=true]::after{left:calc(.778 * var(--fg26-unit))}
+.fg26-motion[data-playing=true] .fg26-travel-float{
+  animation:fg26-travel-float-lift .45s var(--fg26-ease) calc(var(--fg26-form-start) + .82s) both;
+}
+@keyframes fg26-travel-float-lift{
+  from{opacity:0;transform:translate3d(calc(-1.16 * var(--fg26-unit)),calc(.06 * var(--fg26-unit)),0);filter:drop-shadow(0 0 0 rgb(0 0 0 / 0%))}
+  12%{opacity:1}
+  to{opacity:1;transform:translate3d(0,0,0);filter:drop-shadow(calc(-.78125 * var(--fg26-unit)) calc(.78125 * var(--fg26-unit)) calc(1.04167 * var(--fg26-unit)) rgb(0 0 0 / 20%))}
+}
+.fg26-travel-callouts{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none}
+.fg26-line-reveal{transform:scaleX(0);transform-box:fill-box;transform-origin:left center}
+.fg26-motion[data-playing=true] .fg26-line-reveal--anchor{
+  animation:fg26-line-draw .42s var(--fg26-ease) var(--fg26-form-start) both;
+}
+.fg26-line-reveal--product{transition:transform var(--fg26-product-transition) var(--fg26-product-ease)}
+.fg26-motion[data-playing=true][data-product-details=true] .fg26-line-reveal--product{transform:scaleX(1)}
+@keyframes fg26-line-draw{to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.fg26-motion :is(.fg26-travel-float,.fg26-travel-callouts){display:none}}
+
+/* Layer two stays as the parent artwork; scrolling never spawns another panel. */
+.fg26-motion[data-playing=true] .fg26-layer[data-layer=config]>img{
+  animation-name:fg26-config-origin;
+  animation-timing-function:var(--fg26-ease);
+}
+/* Layer two uses the full transparent original, including its rounded perimeter and baked shadow. */
+@keyframes fg26-config-origin{
+  0%,100%{transform:translate3d(0,0,0)}
+  60%{transform:translate3d(0,calc(-.16 * var(--fg26-unit)),0)}
+}
+.fg26-menu-art{position:relative;width:100%;height:100%}
+.fg26-menu-art>img{display:block;width:100%;height:100%}
+.fg26-motion[data-playing=true] .fg26-layer[data-layer=menu] .fg26-menu-art{
+  animation:fg26-matched-lift .45s var(--fg26-ease) var(--fg26-enter-delay) both;
+}
+.fg26-nav-row,.fg26-nav-row b{border:0;box-shadow:none;outline:0}
+.fg26-nav-row{background:transparent}
+
+/* Pause on the original off state before previewing the change automatically. */
+.fg26-demo-cue{position:absolute;width:0;height:0;pointer-events:none}
+.fg26-motion[data-playing=true] .fg26-demo-cue{
+  animation:fg26-demo-finished 1ms linear calc(var(--fg26-form-start) + 1.70s) both;
+}
+@keyframes fg26-demo-finished{from{opacity:0}to{opacity:1}}
+.fg26-motion[data-playing=true] .fg26-phone-content{animation-timing-function:var(--fg26-ease)}
+@media(prefers-reduced-motion:reduce){.fg26-motion[data-playing=true] .fg26-demo-cue{animation:none}}
+
+/* Register the live viewport to layer two's original center-column corners. */
+.fg26-form-window{left:13.90%;top:46.02%;width:24.40%;height:54.6%}
+
+
+/* The original project backplate is already present before any layer enters. */
+.fg26-motion .fg26-layer[data-layer=desktop],
+.fg26-motion[data-playing=true] .fg26-layer[data-layer=desktop]{
+  opacity:1;animation:none;
+}
+.fg26-motion .fg26-layer[data-layer=desktop]>img,
+.fg26-motion[data-playing=true] .fg26-layer[data-layer=desktop]>img{
+  transform:none;animation:none;will-change:auto;
+}
+
+/* Keep the binding section's exact artwork as the outgoing scroll content. */
+.fg26-native-before{position:relative;overflow:hidden;height:var(--fg26-binding-block-size);background:#fff}
+.fg26-native-before>img{
+  position:absolute;top:calc(-3.9197 * var(--fg26-unit));left:calc(-13.3728 * var(--fg26-unit));
+  width:calc(55.9375 * var(--fg26-unit));height:calc(33.3854167 * var(--fg26-unit));max-width:none;
+  transform:matrix(.99405076,.05253591,-.13970472,1.00244410,0,0);
+  transform-origin:0 0;
+}
+
+.fg26-settings header .fg26-header-changes{margin-inline-start:auto;white-space:nowrap}
+
+/* Match the default layout to the lines measured on the original panel art. */
+.fg26-settings header{height:calc(1.78 * var(--fg26-unit));padding-inline:calc(.625 * var(--fg26-unit));gap:calc(.45 * var(--fg26-unit))}
+.fg26-settings header:before{margin-inline-end:calc(-.22 * var(--fg26-unit))}
+.fg26-settings--travel>.fg26-field{height:calc(2.98 * var(--fg26-unit))}
+
+
+/* This demo is automatic; leave the gallery frame and its zoom control clickable. */
+.fg26-motion { pointer-events: none; }

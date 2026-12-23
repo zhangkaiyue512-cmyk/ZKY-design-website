@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, type CSSProperties } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { practiceProjects, type PracticeProject } from '../data/practice'
+import { featuredEndYear, practiceProjects, type PracticeProject } from '../data/practice'
 import { usePracticeTransition } from '../motion/usePracticeTransition'
 import { CapabilityMarquee } from './CapabilityMarquee'
 import { scrollToHomeSection } from './HomeNavigation'
@@ -96,13 +96,14 @@ function SelectedMeta({ project, index }: { project: PracticeProject; index: num
       className="selected-meta"
       to={`/work/${project.slug}`}
       data-landed="false"
+      data-index={index}
       style={{ '--row': Math.floor(index / 2) * 2 + 2, '--card-i': index } as CSSProperties}
     >
       <span className="selected-meta__top">
         <strong className="selected-meta__title notranslate" translate="no">{project.title}-{project.product}</strong>
         <span className="selected-meta__aside">
           <span className="selected-meta__product">{project.product}</span>
-          <span className="selected-meta__year">{project.year}</span>
+          <span className="selected-meta__year">{featuredEndYear(project)}</span>
         </span>
       </span>
       <span className="selected-meta__desc">{project.description}</span>

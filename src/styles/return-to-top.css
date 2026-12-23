@@ -33,6 +33,13 @@
     border-color var(--ui-color-duration) var(--ui-swap-ease);
 }
 
+/* Both rolling copies keep the same optical weight within the fixed button. */
+.site-top__button .ui-arrow--up .ui-arrow__item path {
+  transform-box: view-box;
+  transform-origin: center;
+  transform: scale(.8);
+}
+
 .site-top__button:focus-visible {
   --top-fill: var(--brand-blue);
   --top-border: var(--brand-blue);
@@ -69,7 +76,13 @@
   transform: scale(var(--top-scale, 1));
 }
 
-.home-footer__top[data-dock-hidden] { visibility: hidden }
+.home-footer__top[data-dock-hidden],
+.home-footer__top[data-phone-fixed] { visibility: hidden }
+
+/* Keep the touch target away from Safari's bottom toolbar reveal area. */
+.site-top[data-phone-fixed] {
+  inset-block-end: max(56px, calc(env(safe-area-inset-bottom) + 28px));
+}
 
 /* The lift moves the arrow inside its frame while the circle stays in place. */
 .ui-button-trigger:is(:hover, :focus-visible) .ui-arrow--up.ui-arrow--lift .ui-arrow__item--primary {

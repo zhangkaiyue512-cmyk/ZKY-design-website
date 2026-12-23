@@ -4,7 +4,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
@@ -22,17 +21,11 @@ const mobileDriftPxPerSec = 32
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
 const mod = (n: number, m: number) => ((n % m) + m) % m
 
-// 4x6 grid (24 cells) matching Langxiao's halftone dissolve wave: (row + col) * 36ms.
-const revealCells = Array.from({ length: 24 }, (_, idx) => {
-  const row = Math.floor(idx / 4)
-  const col = idx % 4
-  return (row + col) * 36
-})
-
 function MoreWorkCard({
   item,
   copyIndex,
   itemIndex,
+  shouldLoad,
   onSelect,
   onHoverChange,
   wasDraggedRef,
@@ -40,29 +33,24 @@ function MoreWorkCard({
   item: MoreWorkItem
   copyIndex: number
   itemIndex: number
+  shouldLoad: boolean
   onSelect: (index: number) => void
   onHoverChange: (hovered: boolean) => void
   wasDraggedRef: React.MutableRefObject<boolean>
 }) {
   const frameRef = useRef<HTMLDivElement>(null)
 
-  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== 'mouse') return
-    const el = frameRef.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    if (rect.width <= 0 || rect.height <= 0) return
-    const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1
-    const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1
-    el.style.setProperty('--pointer-x', `${clamp(nx * 5, -5, 5).toFixed(2)}deg`)
-    el.style.setProperty('--pointer-y', `${clamp(-ny * 4, -4, 4).toFixed(2)}deg`)
-  }
-
-  const resetPointerTilt = () => {
-    const el = frameRef.current
-    if (!el) return
-    el.style.setProperty('--pointer-x', '0deg')
-    el.style.setProperty('--pointer-y', '0deg')
+  const setRippleOrigin = (event: ReactPointerEvent<HTMLElement>) => {
+    const frame = frameRef.current
+    if (!frame) return
+    const rect = frame.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    const x = clamp(event.clientX - rect.left, 0, rect.width)
+    const y = clamp(event.clientY - rect.top, 0, rect.height)
+    const reach = Math.hypot(Math.max(x, rect.width - x), Math.max(y, rect.height - y))
+    frame.style.setProperty('--mw-ripple-x', `${x}px`)
+    frame.style.setProperty('--mw-ripple-y', `${y}px`)
+    frame.style.setProperty('--mw-ripple-reach', `${reach + 20}px`)
   }
 
   return (
@@ -72,13 +60,13 @@ function MoreWorkCard({
       data-item-index={itemIndex}
       data-current="false"
       onPointerEnter={event => {
-        if (event.pointerType === 'mouse') onHoverChange(true)
+        if (event.pointerType === 'mouse') {
+          setRippleOrigin(event)
+          onHoverChange(true)
+        }
       }}
       onPointerLeave={event => {
-        if (event.pointerType === 'mouse') {
-          resetPointerTilt()
-          onHoverChange(false)
-        }
+        if (event.pointerType === 'mouse') onHoverChange(false)
       }}
       onClick={() => onSelect(itemIndex)}
     >
@@ -86,12 +74,13 @@ function MoreWorkCard({
         <div
           ref={frameRef}
           className="more-work-card__frame"
-          onPointerMove={handlePointerMove}
         >
           <div className="more-work-card__media" data-project-cover={item.href ? item.id : undefined}>
             <div className="more-work-card__art">
               <img
-                src={item.image}
+                src={shouldLoad ? item.image : undefined}
+                srcSet={shouldLoad ? `${item.image.replace('.webp', '-768.webp')} 768w, ${item.image} ${item.imageWidth ?? 960}w` : undefined}
+                sizes="(max-width: 599px) min(60vw, 260px), (max-width: 1023px) 43vw, min(28vw, 430px)"
                 alt={`${item.title} · ${item.subtitle}`}
                 draggable={false}
                 loading="eager"
@@ -114,7 +103,7 @@ function MoreWorkCard({
 
             <div className="more-work-card__top">
               <span className={`more-work-card__logo more-work-card__logo--${item.logoVariant ?? 'default'}`}>
-                <img src={item.logo} alt="" draggable={false} />
+                <img src={shouldLoad ? item.logo : undefined} alt="" draggable={false} />
               </span>
               <div className="more-work-card__titles">
                 <strong>{item.title}</strong>
@@ -129,11 +118,6 @@ function MoreWorkCard({
             </ul>
 
             <div className="more-work-card__halftone" aria-hidden="true" />
-            <div className="more-work-card__reveal" aria-hidden="true">
-              {revealCells.map((delayMs, idx) => (
-                <i key={idx} style={{ '--block-delay': `${delayMs}ms` } as CSSProperties} />
-              ))}
-            </div>
           </div>
 
           <CircularArrowButton
@@ -175,6 +159,9 @@ export function MoreWorksSection() {
   const rulerRef = useRef<HTMLElement>(null)
 
   const [activeIndex, setActiveIndex] = useState(0)
+  const [warmImages, setWarmImages] = useState<ReadonlySet<number>>(() => new Set())
+  const warmImagesRef = useRef<ReadonlySet<number>>(warmImages)
+  const artworkNear = useRef(false)
 
   const posRef = useRef(0)
   const activeIndexRef = useRef(0)
@@ -207,8 +194,9 @@ export function MoreWorksSection() {
     if (!viewport || !track) return
     const firstCard = track.querySelector<HTMLElement>('.more-work-card')
     if (!firstCard) return
-    const cardWidth = firstCard.offsetWidth || firstCard.getBoundingClientRect().width
-    const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || '40') || 40
+    // offsetWidth rounds each card; that error accumulates across the repeated track.
+    const cardWidth = parseFloat(getComputedStyle(firstCard).width) || firstCard.offsetWidth
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0
     const pitch = cardWidth + gap
     metricsRef.current = {
       cardWidth,
@@ -245,12 +233,30 @@ export function MoreWorksSection() {
     }
   }, [total])
 
+  const warmArtwork = useCallback((center: number, target?: number) => {
+    const { pitch, viewportWidth } = metricsRef.current
+    const radius = Math.max(1, Math.ceil(viewportWidth / (2 * pitch)))
+    const current = warmImagesRef.current
+    let next: Set<number> | undefined
+    for (const around of [center, target]) {
+      if (around === undefined) continue
+      for (let delta = -radius; delta <= radius; delta++) {
+        const index = mod(Math.round(around) + delta, total)
+        if (!current.has(index)) (next ??= new Set(current)).add(index)
+      }
+    }
+    if (!next) return
+    warmImagesRef.current = next
+    setWarmImages(next)
+  }, [total])
+
   const applyFrame = useCallback(() => {
     const track = trackRef.current
     if (!track || total === 0) return
     const { cardWidth, pitch, viewportWidth } = metricsRef.current
     const wrappedPos = mod(posRef.current, total)
     posRef.current = wrappedPos
+    if (artworkNear.current || targetRef.current) warmArtwork(wrappedPos, targetRef.current?.targetIndex)
 
     // Center the middle copy (Copy 1) index 0 + wrappedPos inside the viewport.
     const focusVirtual = total + wrappedPos
@@ -321,7 +327,7 @@ export function MoreWorksSection() {
       activeIndexRef.current = syncedIndex
       setActiveIndex(syncedIndex)
     }
-  }, [syncRulerProgress, total])
+  }, [syncRulerProgress, total, warmArtwork])
 
   const ensureLoop = useCallback(() => {
     if (rafRef.current) return
@@ -390,17 +396,18 @@ export function MoreWorksSection() {
         const entry = entries[0]
         if (!entry) return
         inViewRef.current = entry.isIntersecting
-        if (entry.isIntersecting) {
-          // Pre-decode middle copy artwork when approaching viewport.
-          trackRef.current?.querySelectorAll<HTMLImageElement>('[data-copy="1"] .more-work-card__art img').forEach(img => {
-            img.decode?.().catch(() => {})
-          })
-          ensureLoop()
-        }
+        if (entry.isIntersecting) ensureLoop()
       },
       { rootMargin: '280px 0px' },
     )
     if (sectionRef.current) intersection.observe(sectionRef.current)
+
+    const prefetchViewport = new IntersectionObserver(([entry]) => {
+      if (!entry) return
+      artworkNear.current = entry.isIntersecting
+      if (entry.isIntersecting) applyFrame()
+    }, { rootMargin: `${Math.max(650, window.innerHeight)}px 0px` })
+    if (viewportRef.current) prefetchViewport.observe(viewportRef.current)
 
     const onVisibilityChange = () => {
       if (!document.hidden && inViewRef.current) ensureLoop()
@@ -412,6 +419,7 @@ export function MoreWorksSection() {
       rafRef.current = 0
       observer.disconnect()
       intersection.disconnect()
+      prefetchViewport.disconnect()
       document.removeEventListener('visibilitychange', onVisibilityChange)
     }
   }, [applyFrame, ensureLoop, syncMetrics])
@@ -538,8 +546,8 @@ export function MoreWorksSection() {
     if (!ruler || total === 0) return
     const rect = ruler.getBoundingClientRect()
     if (rect.width <= 0) return
-    const ratio = clamp((clientX - rect.left) / rect.width, 0, 0.9999)
-    const continuous = ratio * Math.max(1, total - 1)
+    const tickWidth = rect.width / total
+    const continuous = clamp((clientX - rect.left) / tickWidth - 0.5, 0, total - 1)
     const index = Math.min(total - 1, Math.round(continuous))
     targetRef.current = null
     posRef.current = continuous
@@ -625,6 +633,7 @@ export function MoreWorksSection() {
                     item={item}
                     copyIndex={copyIndex}
                     itemIndex={itemIndex}
+                    shouldLoad={warmImages.has(itemIndex)}
                     wasDraggedRef={wasDraggedRef}
                     onSelect={index => {
                       if (wasDraggedRef.current) {

@@ -4,8 +4,8 @@
   --mw-label: #246bfe;
   --mw-inset: var(--site-shell-gutter);
   --mw-card-pad: 16px;
-  --mw-card-width: 420px;
-  --mw-card-gap: 40px;
+  --mw-card-width: min(28vw, 430px);
+  --mw-card-gap: 2.4vw;
   width: 100%;
   padding-block: clamp(96px, 8.476vw, 144px);
   padding-inline: var(--site-content-inset);
@@ -93,7 +93,7 @@
   width: 100%;
 }
 
-/* Keep the tilted frame and its image layers on the same clipping edge. */
+/* Keep the frame and its image layers on the same clipping edge. */
 .more-work-card__frame {
   position: relative;
   width: 100%;
@@ -102,12 +102,6 @@
   overflow: hidden;
   clip-path: inset(0 round var(--radius-project-cover));
   background: #121215;
-  transform: perspective(900px) rotateY(var(--pointer-x, 0deg)) rotateX(var(--pointer-y, 0deg));
-  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.more-work-card[data-current='true'] .more-work-card__frame {
-  transform: none;
 }
 
 .more-work-card__media {
@@ -126,7 +120,7 @@
     saturate(var(--card-sat, 1))
     brightness(var(--card-brightness, 0.58))
     blur(var(--card-blur, 0px));
-  transition: filter 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* Distance-based filter values already follow the animation frame. */
 }
 
 .more-work-card__art {
@@ -135,8 +129,6 @@
   border-radius: var(--radius-project-cover);
   overflow: hidden;
   pointer-events: none;
-  transform: scale(1);
-  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .more-work-card__art img {
@@ -154,51 +146,28 @@
   pointer-events: none;
 }
 
-/* Independent CSS radial-gradient dot-matrix halftone layer matching Langxiao (6px grid, 1.4px dot). */
+@property --mw-ripple-radius {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: -16px;
+}
+
+/* One soft-edged reveal, anchored to where the pointer enters. */
 .more-work-card__halftone {
   position: absolute;
   inset: 0;
   z-index: 2;
   border-radius: var(--radius-project-cover);
   pointer-events: none;
-  background: radial-gradient(#000000 1.4px, rgb(0 0 0 / 0%) 1.8px) 0 0 / 6px 6px;
+  background: radial-gradient(#000 1.4px, transparent 1.8px) 0 0 / 6px 6px;
   opacity: var(--card-halftone, 0.42);
-  transition: opacity 750ms ease;
-}
-
-/* 4x6 diagonal halftone dissolve wave on hover (matches Langxiao .project-gallery__reveal). */
-.more-work-card__reveal {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  border-radius: var(--radius-project-cover);
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(6, minmax(0, 1fr));
-  pointer-events: none;
-}
-
-.more-work-card__reveal i {
-  display: block;
-  background: radial-gradient(#000000 2.2px, rgb(0 0 0 / 0%) 2.6px) 0 0 / 6px 6px;
-  opacity: 0;
-  transform: scale(0.1);
-}
-
-@keyframes more-works-halftone-open {
-  0% {
-    opacity: 0;
-    transform: scale(0.1);
-  }
-  38% {
-    opacity: 0.95;
-    transform: scale(1.15);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.5);
-  }
+  --mw-ripple-radius: -16px;
+  mask-image: radial-gradient(
+    circle at var(--mw-ripple-x, 50%) var(--mw-ripple-y, 50%),
+    transparent max(0px, var(--mw-ripple-radius)),
+    #000 max(0px, calc(var(--mw-ripple-radius) + 16px))
+  );
+  transition: --mw-ripple-radius 300ms cubic-bezier(0.35, 0, 0.65, 1), opacity 180ms ease;
 }
 
 .more-work-card__top {
@@ -249,14 +218,17 @@
   position: relative;
   z-index: 1;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
   gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
 }
 
 .more-work-card__tags li {
   height: 29.6px;
-  min-width: 96px;
+  min-width: min(96px, 27%);
+  flex: 0 0 auto;
   padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid rgb(255 255 255 / 16%);
@@ -290,20 +262,17 @@
   .more-work-card:hover .more-work-card__media,
   .more-work-card:focus-within .more-work-card__media {
     filter: grayscale(0) saturate(1) brightness(1) blur(0px);
+    transition: filter 650ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .more-work-card:hover .more-work-card__halftone,
-  .more-work-card:focus-within .more-work-card__halftone {
+  .more-work-card:hover .more-work-card__halftone {
+    --mw-ripple-radius: var(--mw-ripple-reach, 0px);
+    transition-duration: 760ms, 180ms;
+    transition-timing-function: cubic-bezier(0.42, 0.18, 0.45, 0.94), ease;
+  }
+
+  .more-work-card:focus-within:not(:hover) .more-work-card__halftone {
     opacity: 0;
-  }
-
-  .more-work-card:hover .more-work-card__art {
-    transform: scale(1.025);
-  }
-
-  .more-work-card:hover .more-work-card__reveal i,
-  .more-work-card:focus-within .more-work-card__reveal i {
-    animation: more-works-halftone-open 0.76s var(--block-delay, 0ms) cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 
   .more-work-card:hover .more-work-card__jump,
@@ -315,6 +284,11 @@
 }
 
 @media (hover: none), (pointer: coarse) {
+  /* The carousel already interpolates these values each frame. */
+  .more-work-card__media {
+    transition: none;
+  }
+
   .more-work-card[data-current='true'] .more-work-card__jump {
     opacity: 1;
     transform: scale(1);
@@ -372,8 +346,8 @@
 }
 
 .more-works__controls {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
   align-items: center;
   justify-content: space-between;
   gap: 20px 32px;
@@ -390,7 +364,6 @@
 }
 
 .more-works__ruler {
-  flex: 1 1 420px;
   min-width: 0;
   display: flex;
   align-items: flex-start;
@@ -498,10 +471,20 @@
   color: #888888;
 }
 
+/* Just above the desktop breakpoint, cards are narrower than on a tablet. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .more-work-card__tags { gap: 8px; }
+  .more-work-card__tags li {
+    height: 26px;
+    padding-inline: 7px;
+    font-size: 11px;
+  }
+}
+
 @media (max-width: 1023px) {
   .more-works {
-    --mw-card-width: clamp(260px, 40vw, 340px);
-    --mw-card-gap: 20px;
+    --mw-card-width: 43vw;
+    --mw-card-gap: 22px;
     padding-block: 96px;
   }
 
@@ -528,7 +511,7 @@
   }
 
   .more-work-card__tags {
-    gap: 6px;
+    gap: 8px;
   }
 
   .more-work-card__tags li {
@@ -553,11 +536,40 @@
   }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 599px) {
   .more-works {
-    --mw-card-width: min(72vw, 300px);
-    --mw-card-gap: 16px;
+    --mw-card-width: min(60vw, 260px);
+    --mw-card-pad: clamp(10px, calc(var(--mw-card-width) * 0.055), 14px);
     padding-block: 64px;
+  }
+
+  .more-work-card__top {
+    padding-right: 46px;
+  }
+
+  .more-work-card__titles strong {
+    font-size: clamp(14px, calc(var(--mw-card-width) * 0.072), 18px);
+    letter-spacing: 0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .more-work-card__titles span {
+    font-size: clamp(10px, calc(var(--mw-card-width) * 0.048), 12px);
+  }
+
+  .more-work-card__tags {
+    gap: clamp(4px, calc(var(--mw-card-width) * 0.025), 7px);
+  }
+
+  .more-work-card__tags li {
+    height: clamp(18px, calc(var(--mw-card-width) * 0.095), 24px);
+    padding: 0 clamp(2px, calc((var(--mw-card-width) - 192px) * 0.07 + 2px), 7px);
+    font-size: clamp(8px, calc(var(--mw-card-width) * 0.047), 10.5px);
+    line-height: 1.2;
+  }
+
+  .more-work-card__name {
+    font-size: clamp(11px, calc(var(--mw-card-width) * 0.053), 13px);
   }
 
   .more-works__inner {
@@ -574,17 +586,17 @@
   }
 
   .more-works__controls {
-    gap: 14px 16px;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: 16px;
   }
 
   .more-works__ruler {
-    flex-basis: 100%;
+    grid-column: 1 / -1;
     order: -1;
   }
 
-  .more-works__tick-btn {
-    height: 48px;
-    gap: 12px;
+  .more-works__nav {
+    gap: 4px;
   }
 
   .more-works__tick-label {
@@ -601,11 +613,12 @@
   .more-work-card__jump span {
     transition: none !important;
   }
-  .more-work-card__reveal i {
-    animation: none !important;
-    display: none;
+  .more-work-card:hover .more-work-card__halftone {
+    opacity: 0;
   }
-  .more-work-card:hover .more-work-card__art {
-    transform: none;
-  }
+}
+
+@media (max-width: 319px) {
+  .more-work-card__tags { gap: 4px; }
+  .more-work-card__tags li { font-size: 8px; padding-inline: 2px; }
 }

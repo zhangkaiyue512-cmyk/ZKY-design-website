@@ -17,6 +17,7 @@
   --subtle: #777;
   --red: #ff1212;
   --brand-blue: #165dff;
+  --brand-label-blue: #246bfe;
   --line: rgb(255 255 255 / 14%);
   --display: 'League Gothic', 'Arial Narrow', sans-serif;
   --sans: Geist, Arial, sans-serif;
@@ -43,7 +44,7 @@
 @media (max-width:1199px) {
   :root { --gutter: 32px; --section-gutter: 40px; --bar-height: 98px }
 }
-@media (width < 1200px) {
+@media (max-width: 1199.98px) {
   :root { --site-shell-gutter: 32px }
 }
 @media (max-width:809px) {
@@ -52,7 +53,7 @@
 @media (max-width:767px) {
   :root { --radius-project-cover: 16px }
 }
-@media (width < 768px) {
+@media (max-width: 767.98px) {
   :root { --site-shell-gutter: 20px }
 }
 

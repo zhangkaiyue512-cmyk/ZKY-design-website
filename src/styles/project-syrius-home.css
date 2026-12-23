@@ -1,0 +1,124 @@
+.syrius-home-motion{--syrius-home-unit:1vw;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@supports (width:1cqw){.syrius-home-motion{--syrius-home-unit:1cqw}}
+
+.syrius-home-motion { position: relative; overflow: clip; isolation: isolate; background: #edf2fa; }
+.syrius-home-motion__original { display: block; width: 100%; height: auto; }
+.syrius-home-motion__layers { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+.syrius-home-motion[data-syrius-ready='true'] .syrius-home-motion__layers { visibility: visible; }
+.syrius-home-motion__clean { position: absolute; inset: 0; width: 100%; height: 100%; }
+.syrius-home-motion__part, .syrius-home-motion__shadow { position: absolute; display: block; }
+.syrius-home-motion__preload { display: none; }
+.syrius-home-motion__shadow { background: radial-gradient(ellipse, #4972c066, #4972c000 72%); }
+.syrius-home-motion__robot { transform-origin: 50% 85%; }
+.syrius-home-motion__entrance { opacity: 0; --syrius-delay: .32s; }
+.syrius-home-motion__entrance[data-syrius-layer='label'] { --syrius-delay: .67s; }
+.syrius-home-motion__entrance[data-syrius-layer='business'] { --syrius-delay: .78s; }
+.syrius-home-motion__entrance[data-syrius-layer='toolbox'] { --syrius-delay: .98s; }
+.syrius-home-motion__entrance[data-syrius-layer='knowledge'] { --syrius-delay: 1.18s; }
+.syrius-home-motion__slogan {
+  background: linear-gradient(105deg, transparent 41%, #51ddff80 48%, #c7b3ffbd 51%, transparent 58%) 100% 0 / 320% 100%;
+  mask: var(--syrius-glint-mask) center / 100% 100% no-repeat;
+  opacity: 0;
+}
+.syrius-home-motion[data-syrius-started='true'] .syrius-home-motion__robot { animation: syrius-robot-breathe 3.4s ease-in-out infinite; }
+.syrius-home-motion[data-syrius-started='true'] .syrius-home-motion__shadow { animation: syrius-robot-shadow 3.4s ease-in-out infinite; }
+.syrius-home-motion[data-syrius-started='true'] .syrius-home-motion__slogan { animation: syrius-slogan-glint 4.2s ease-in-out .22s infinite; }
+.syrius-home-motion[data-syrius-started='true'] .syrius-home-motion__entrance { animation: syrius-home-appear .44s cubic-bezier(.22, .61, .36, 1) var(--syrius-delay) both; }
+.syrius-home-motion[data-syrius-visible='false'] .syrius-home-motion__layers > * { animation-play-state: paused; }
+@keyframes syrius-robot-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5.5%) scale(1.025); } }
+@keyframes syrius-robot-shadow { 0%, 100% { transform: scale(1); opacity: .8; } 50% { transform: scale(.88); opacity: .56; } }
+@keyframes syrius-slogan-glint {
+  0% { background-position: 100% 0; opacity: 0; }
+  8% { opacity: .85; }
+  43% { background-position: 0 0; opacity: .85; }
+  51%, 100% { background-position: 0 0; opacity: 0; }
+}
+@keyframes syrius-home-appear { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .syrius-home-motion__layers { display: none; } }
+
+/* The greeting plays once; only the quiet idle motion and the border repeat. */
+.syrius-home-motion { container-type: inline-size; --syrius-greeting-delay: .5s; }
+.syrius-home-motion__robot img, .syrius-home-motion__robot-wave {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+}
+.syrius-home-motion__robot-wave { visibility: hidden; }
+.syrius-home-motion__arm { transform-origin: 38.4% 60.8%; }
+.syrius-home-motion__hello {
+  display: grid; place-items: center; opacity: 0;
+  border-radius: calc(2.2 * var(--syrius-home-unit)) calc(2.2 * var(--syrius-home-unit)) calc(2.2 * var(--syrius-home-unit)) calc(.5 * var(--syrius-home-unit));
+  background: #fffffff0; color: #2555ce;
+  box-shadow: 0 calc(.13 * var(--syrius-home-unit)) calc(.58 * var(--syrius-home-unit)) #6079c626, inset 0 0 0 calc(.045 * var(--syrius-home-unit)) #d4e0ff;
+  font: 600 max(5px, calc(1.16 * var(--syrius-home-unit)))/1 Arial, sans-serif;
+}
+.syrius-home-motion__field-glow { overflow: visible; fill: none; stroke-linecap: round; opacity: 0; }
+.syrius-home-motion__field-glow rect { stroke-linecap: butt; stroke-dasharray: .86 99.14; }
+.syrius-home-motion__glow-halo { stroke-width: 5; opacity: .18; filter: blur(1.55px); }
+.syrius-home-motion__glow-ribbon { stroke-width: 1.8; opacity: .57; filter: blur(.32px); }
+.syrius-home-motion:not(.syrius-home-motion--embedded)[data-syrius-started='true'] .syrius-home-motion__robot-rest { animation: syrius-robot-rest 1.9s step-end var(--syrius-greeting-delay) forwards; }
+.syrius-home-motion:not(.syrius-home-motion--embedded)[data-syrius-started='true'] .syrius-home-motion__robot-wave { animation: syrius-wave-visibility 1.9s step-end var(--syrius-greeting-delay) forwards; }
+.syrius-home-motion:not(.syrius-home-motion--embedded)[data-syrius-started='true'] .syrius-home-motion__arm { animation: syrius-wave-arm 1.65s ease-in-out var(--syrius-greeting-delay) both; }
+.syrius-home-motion:not(.syrius-home-motion--embedded)[data-syrius-started='true'] .syrius-home-motion__hello { animation: syrius-hello 1.95s ease-in-out var(--syrius-greeting-delay) both; }
+.syrius-home-motion[data-syrius-started='true'] .syrius-home-motion__field-glow { animation: syrius-field-glow-in .45s ease .6s both; }
+.syrius-home-motion[data-syrius-started='true'] .syrius-home-motion__field-glow rect { animation: syrius-field-glow-lap 4.6s linear .6s infinite; }
+.syrius-home-motion[data-syrius-visible='false'] .syrius-home-motion__layers * { animation-play-state: paused; }
+
+@keyframes syrius-robot-rest { 0%, 92% { visibility: hidden; } 100% { visibility: visible; } }
+@keyframes syrius-wave-visibility { 0%, 92% { visibility: visible; } 100% { visibility: hidden; } }
+@keyframes syrius-wave-arm {
+  0%, 100% { transform: rotate(0); }
+  21% { transform: rotate(107deg); }
+  34% { transform: rotate(87deg); }
+  48% { transform: rotate(112deg); }
+  63% { transform: rotate(92deg); }
+  73% { transform: rotate(107deg); }
+}
+@keyframes syrius-hello {
+  0% { opacity: 0; transform: translateY(12%) scale(.92); }
+  16%, 75% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-10%) scale(.97); }
+}
+@keyframes syrius-field-glow-in { to { opacity: 1; } }
+@keyframes syrius-field-glow-lap {
+  from { stroke-dashoffset: calc(var(--syrius-glow-start, 0) * 1px); }
+  to { stroke-dashoffset: calc((var(--syrius-glow-start, 0) - 100) * 1px); }
+}
+
+.syrius-home-motion__robot-rest,
+.syrius-home-motion__robot-head,
+.syrius-home-motion__robot-gaze { position: absolute; inset: 0; }
+.syrius-home-motion__robot-head { transform-origin: 53% 56%; }
+.syrius-home-motion__robot .syrius-home-motion__robot-eye {
+  inset: 32.7974% auto auto 39.6825%;
+  width: 10.4762%;
+  height: 9.9678%;
+  transform-origin: center;
+}
+.syrius-home-motion__robot .syrius-home-motion__robot-eye + .syrius-home-motion__robot-eye {
+  top: 33.4405%;
+  left: 55.873%;
+}
+.syrius-home-motion:not(.syrius-home-motion--embedded)[data-syrius-started='true'] .syrius-home-motion__robot-head {
+  animation: syrius-robot-look-head 1.55s cubic-bezier(.42, 0, .28, 1) calc(var(--syrius-greeting-delay) + 2.02s) both;
+}
+.syrius-home-motion:not(.syrius-home-motion--embedded)[data-syrius-started='true'] .syrius-home-motion__robot-gaze {
+  animation: syrius-robot-look-eyes 1.55s cubic-bezier(.42, 0, .28, 1) calc(var(--syrius-greeting-delay) + 2.02s) both;
+}
+.syrius-home-motion:not(.syrius-home-motion--embedded)[data-syrius-started='true'] .syrius-home-motion__robot-eye {
+  animation: syrius-robot-blink 11s linear 4.8s infinite;
+}
+@keyframes syrius-robot-look-head {
+  0%, 100% { transform: perspective(calc(10 * var(--syrius-home-unit))) translateY(0) rotateX(0deg); }
+  27%, 70% { transform: perspective(calc(10 * var(--syrius-home-unit))) translateY(8.5%) rotateX(-27deg); }
+}
+@keyframes syrius-robot-look-eyes {
+  0%, 100% { transform: translateY(0); }
+  33%, 71% { transform: translateY(5.4%); }
+}
+@keyframes syrius-robot-blink {
+  0%, 1.65%, 47.5%, 49.25%, 100% { transform: scaleY(1); }
+  .7%, .95%, 48.15%, 48.42% { transform: scaleY(.10); }
+}
+
+.syrius-home-motion--embedded { position: absolute; inset: 0; background: transparent; pointer-events: none; }
+
+.syrius-home-motion__field > img { display:block; width:100%; height:100%; }

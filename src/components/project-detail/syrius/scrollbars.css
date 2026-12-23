@@ -1,0 +1,20 @@
+/* Product UI only. Keep the surrounding portfolio scrollbar native. */
+/* Keep right-aligned messages fixed when growing chat content starts to overflow. */
+:is(.p10-thread,.p12-scroll) { scrollbar-gutter:stable; }
+:is(.p10-thread,.p10-dialogue,.p10-canvas-scroll,.p12-scroll,.p12-panel-content)::-webkit-scrollbar {
+  width:6px;
+  height:6px;
+}
+:is(.p10-thread,.p10-dialogue,.p10-canvas-scroll,.p12-scroll,.p12-panel-content)::-webkit-scrollbar-track {
+  background:transparent;
+}
+:is(.p10-thread,.p10-dialogue,.p10-canvas-scroll,.p12-scroll,.p12-panel-content)::-webkit-scrollbar-thumb {
+  background:#D4D9E0;
+  border-radius:3px;
+}
+@supports not selector(::-webkit-scrollbar) {
+  :is(.p10-thread,.p10-dialogue,.p10-canvas-scroll,.p12-scroll,.p12-panel-content) {
+    scrollbar-width:thin;
+    scrollbar-color:#D4D9E0 transparent;
+  }
+}

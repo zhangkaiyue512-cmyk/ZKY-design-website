@@ -163,7 +163,6 @@ export function HomeFooter({ portfolio = false, backToTopRef, onBackToTop }: {
               label="BACK TO TOP"
               ringed
               iconSize={24}
-              arrowEffect="lift"
               className="home-footer__top notranslate"
               translate="no"
               buttonRef={backToTopRef}

@@ -10,7 +10,7 @@ export function usesProjectViewTransition(from: string, to: string) {
   return !!(fromProject && (toProject || isEntry(to)) || toProject && isEntry(from))
 }
 
-export async function prepareProjectDestination(pathname: string, signal: AbortSignal) {
+export async function prepareProjectDestination(pathname: string, signal: AbortSignal, maxWaitMs = 500) {
   const slug = projectDetailSlug(pathname)
   if (!slug) return true
   if (signal.aborted) return false
@@ -24,7 +24,7 @@ export async function prepareProjectDestination(pathname: string, signal: AbortS
     timer = window.setTimeout(() => {
       timedOut = true
       resolve()
-    }, 500)
+    }, maxWaitMs)
     signal.addEventListener('abort', finishWaiting, { once: true })
   })
   const assets = preloadProjectDetail().then(async ({ findProjectDetail }) => {

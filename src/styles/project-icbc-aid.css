@@ -1,0 +1,22 @@
+
+.icbc-aid{position:relative;width:100%;overflow:hidden;isolation:isolate}
+.icbc-aid__poster{display:block;width:100%;height:auto}
+.icbc-aid__motion{position:absolute;inset:0;pointer-events:none;visibility:hidden}
+.icbc-aid[data-aid-state="running"] .icbc-aid__motion{visibility:visible}
+.icbc-aid__clean-map,.icbc-aid__routes{position:absolute;display:block}
+.icbc-aid__routes{inset:0;width:100%;height:100%}
+.icbc-aid__trail,.icbc-aid__hub,.icbc-aid__ripple,.icbc-aid__lit{animation-play-state:paused!important}
+.icbc-aid[data-aid-state="running"] :is(.icbc-aid__trail,.icbc-aid__hub,.icbc-aid__ripple,.icbc-aid__lit){animation-play-state:running!important}
+.icbc-aid__trail{stroke-dasharray:1;stroke-dashoffset:1;stroke-linecap:round;animation:icbc-aid-draw linear both}
+.icbc-aid__trail--halo{filter:blur(2.25px);opacity:.52}
+.icbc-aid__hub{animation:icbc-aid-hub 1s ease-out both}
+.icbc-aid__ripple{opacity:0;animation:icbc-aid-ripple .76s ease-out both}
+.icbc-aid__lit{opacity:0;animation:icbc-aid-lit .44s ease-out both}
+@keyframes icbc-aid-draw{to{stroke-dashoffset:0}}
+@keyframes icbc-aid-hub{0%{opacity:0}35%{opacity:1}100%{opacity:.72}}
+@keyframes icbc-aid-ripple{0%{transform:scale(.7);opacity:0}18%{opacity:.94}100%{transform:scale(3.4);opacity:0}}
+@keyframes icbc-aid-lit{0%{opacity:0}25%{opacity:1}100%{opacity:.78}}
+.icbc-aid__panels,.icbc-aid__consumption{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.icbc-aid__breath{opacity:0;animation:icbc-aid-breath 3.2s ease-in-out infinite both;animation-play-state:paused;transform-origin:center;transform-box:fill-box}
+.icbc-aid[data-aid-state="running"] .icbc-aid__breath{animation-play-state:running}
+@keyframes icbc-aid-breath{0%,100%{opacity:0}50%{opacity:.6}}

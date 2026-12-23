@@ -1,0 +1,31 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="7.32992" height="8.2879" viewBox="0 0 7.32992 8.2879" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Pen">
+<path id="Cap" d="M5.11093 0.990706L5.61152 0.326836C5.92015 -0.0484744 6.31282 -0.0426852 6.68894 0.243251L7.03503 0.547586C7.34226 0.853805 7.37641 1.17308 7.13746 1.50542L6.5688 2.16688L5.11093 0.990706Z" fill="url(#paint0_linear_0_502)" stroke-width="0.0238403" stroke="#E4ECF8"/>
+<path id="Cap-band" d="M5.13927 0.958557L5.47984 0.498779L6.97838 1.70783L6.6378 2.15057L5.13927 0.958557Z" fill="url(#paint1_linear_0_502)"/>
+<path id="Pen-body" d="M0.677719 5.89672L4.6284 1.19677C4.83275 0.947011 5.02574 0.878896 5.20738 0.992421L6.50157 2.01415C6.70592 2.17309 6.73998 2.36608 6.60375 2.59313L2.72118 7.22497C2.56224 7.42931 2.39195 7.55419 2.21031 7.5996L0.677719 5.89672Z" fill="url(#paint2_linear_0_502)"/>
+<g id="Pen-nib">
+<use xlink:href="#stroke0_0_502" fill="url(#paint3_linear_0_502)"/>
+<use xlink:href="#stroke0_0_502" fill="white" fill-opacity="0.2"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_502" x1="5.47899" y1="0.219911" x2="6.89078" y2="1.73525" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="#CFDEF6"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_502" x1="5.30956" y1="0.754212" x2="6.77403" y2="1.98029" gradientUnits="userSpaceOnUse">
+<stop stop-color="#C2E1FF"/>
+<stop offset="1" stop-color="#78B4F5"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_502" x1="1.83568" y1="2.49096" x2="4.52623" y2="4.87499" gradientUnits="userSpaceOnUse">
+<stop stop-color="#63B8F8"/>
+<stop offset="0.44" stop-color="#2689F9"/>
+<stop offset="1" stop-color="#0052EE"/>
+</linearGradient>
+<linearGradient id="paint3_linear_0_502" x1="0.0305904" y1="6.54401" x2="1.76753" y2="7.94037" gradientUnits="userSpaceOnUse">
+<stop stop-color="#68BBFF"/>
+<stop offset="1" stop-color="#2587F5"/>
+</linearGradient>
+<path id="stroke0_0_502" d="M0.677689 5.89691L2.21028 7.59979L0.643632 8.21283C0.325761 8.34906 0.145973 8.28392 0.0646521 8.14472C-0.0166692 8.00551 -0.0261682 7.90631 0.0646521 7.70197L0.405228 6.57807C0.496049 6.3056 0.586869 6.07855 0.677689 5.89691Z"/>
+</defs>
+</svg>

@@ -11,7 +11,7 @@ export const flexGalaxy: ProjectDetail = {
     { label: 'CLIENT / 所属企业', value: 'Syrius 炬星科技' },
     { label: 'ROLE / 角色', value: 'UX Strategy · UI Design · Interaction Design' },
     { label: 'TYPE / 类型', value: 'B 端产品' },
-    { label: 'SCOPE / 范围', value: 'V1.0 → V3.0 · 2024.03-2026.10' },
+    { label: 'SCOPE / 范围', value: 'V1.0 → V3.0 · 2026' },
   ],
   cover: {
     type: 'image',
@@ -127,26 +127,6 @@ export const flexGalaxy: ProjectDetail = {
             },
           ],
         },
-        {
-          id: 'fg-design-execution',
-          title: '执行路线',
-          summary: '围绕 3 个核心使用阶段系统展开 10 个重点设计模块',
-          entries: [
-            {
-              title: '执行路线',
-              content: [
-                {
-                  type: 'image',
-                  src: '/project-details/flexgalaxy-ai/8072-421728.jpg',
-                  width: 1920,
-                  height: 1080,
-                  alt: '执行路线 · 围绕3个使用阶段展开10个核心设计模块',
-                  sourceNode: '8072:421728',
-                },
-              ],
-            },
-          ],
-        },
       ],
     },
     {
@@ -154,6 +134,26 @@ export const flexGalaxy: ProjectDetail = {
       title: '设备使用前',
       summary: '聚焦选仓、地图分层与空间联动，显著提升场地配置效率。',
       subsections: [
+        {
+          id: 'fg-design-execution',
+          title: '使用前导览',
+          summary: '围绕 3 个核心使用阶段系统展开 10 个重点设计模块',
+          entries: [
+            {
+              title: '使用前导览',
+              content: [
+                {
+                  type: 'image',
+                  src: '/project-details/flexgalaxy-ai/8072-421728.jpg',
+                  width: 1920,
+                  height: 1080,
+                  alt: '使用前导览 · 围绕3个使用阶段展开10个核心设计模块',
+                  sourceNode: '8072:421728',
+                },
+              ],
+            },
+          ],
+        },
         {
           id: 'fg-site-context',
           title: '统一选仓',
@@ -169,6 +169,7 @@ export const flexGalaxy: ProjectDetail = {
                   height: 1080,
                   alt: '统一选仓 · 将场地选择提升为跨模块的业务上下文',
                   sourceNode: '8072:388927',
+                  interactive: 'flexgalaxy-site-context',
                 },
               ],
             },
@@ -189,6 +190,7 @@ export const flexGalaxy: ProjectDetail = {
                   height: 1080,
                   alt: '按业务关系重组导航 · 让用户快速定位操作入口',
                   sourceNode: '8072:389378',
+                  interactive: 'flexgalaxy-navigation-motion',
                 },
               ],
             },
@@ -229,6 +231,7 @@ export const flexGalaxy: ProjectDetail = {
                   height: 1080,
                   alt: '精准查找 · 让地图识别与管理操作更连贯',
                   sourceNode: '8072:394739',
+                  interactive: 'flexgalaxy-map-folders',
                 },
               ],
             },
@@ -309,6 +312,7 @@ export const flexGalaxy: ProjectDetail = {
                   height: 1080,
                   alt: '强化空间关联 · 让对象查找与地图定位双向联动',
                   sourceNode: '8072:395532',
+                  interactive: 'flexgalaxy-spatial-link',
                 },
               ],
             },
@@ -341,6 +345,25 @@ export const flexGalaxy: ProjectDetail = {
       title: '设备使用中',
       summary: '围绕设备接入、载具装配与规则模板，提高动态适配效率。',
       subsections: [
+        {
+          id: 'fg-during-intro',
+          title: '使用中导览',
+          entries: [
+            {
+              title: '使用中导览',
+              content: [
+                {
+                  type: 'image',
+                  src: '/project-details/flexgalaxy-ai/10831-420518.jpg',
+                  width: 1920,
+                  height: 1080,
+                  alt: '设备使用中章节引导页',
+                  sourceNode: '10831:420518',
+                },
+              ],
+            },
+          ],
+        },
         {
           id: 'fg-dynamic-fleet',
           title: '动态纳管',
@@ -396,6 +419,7 @@ export const flexGalaxy: ProjectDetail = {
                   height: 1080,
                   alt: '高效录入 · 适配批量与现场设备登记',
                   sourceNode: '8072:399083',
+                  interactive: 'flexgalaxy-batch-entry',
                 },
               ],
             },
@@ -456,6 +480,7 @@ export const flexGalaxy: ProjectDetail = {
                   height: 1080,
                   alt: '可视化复用 · 让已有装载方案快速识别与复用',
                   sourceNode: '8072:399163',
+                  interactive: 'flexgalaxy-visual-reuse',
                 },
               ],
             },
@@ -511,7 +536,7 @@ export const flexGalaxy: ProjectDetail = {
               content: [
                 {
                   type: 'image',
-                  src: '/project-details/flexgalaxy-ai/8072-403145.jpg',
+                  src: '/project-details/flexgalaxy-ai/flow-config/final-native-divider-2x.webp',
                   width: 1920,
                   height: 1080,
                   alt: '流程化配置 · 让规则调整更易定位与理解',
@@ -528,6 +553,25 @@ export const flexGalaxy: ProjectDetail = {
       title: '设备使用后',
       summary: '打通实时调度监控、异常协同处置与分岗位工作台。',
       subsections: [
+        {
+          id: 'fg-after-intro',
+          title: '使用后导览',
+          entries: [
+            {
+              title: '使用后导览',
+              content: [
+                {
+                  type: 'image',
+                  src: '/project-details/flexgalaxy-ai/10835-420588.jpg',
+                  width: 1920,
+                  height: 1080,
+                  alt: '设备使用后章节引导页',
+                  sourceNode: '10835:420588',
+                },
+              ],
+            },
+          ],
+        },
         {
           id: 'fg-dispatch-monitor',
           title: '运行监控',
@@ -563,6 +607,7 @@ export const flexGalaxy: ProjectDetail = {
                   height: 1080,
                   alt: '异常感知 · 从设备故障到影响判断与处置',
                   sourceNode: '8072:401143',
+                  interactive: 'flexgalaxy-dispatch',
                 },
               ],
             },

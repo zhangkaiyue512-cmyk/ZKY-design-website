@@ -1,0 +1,495 @@
+.syrius-sidebar{--syrius-chat-unit:7px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@supports (width:1cqw){.syrius-sidebar{--syrius-chat-unit:1cqw}}
+
+.syrius-sidebar {
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  --sidebar-transition: cubic-bezier(.33, 0, .2, 1);
+}
+
+.syrius-sidebar__original {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.syrius-sidebar__graphics,
+.syrius-sidebar__rail {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.syrius-sidebar__graphics {
+  visibility: hidden;
+  /* Match the inset interior corner of the original laptop bezel. */
+  clip-path: polygon(40% 24.99%, 52.62% 24.99%, 52.62% 94.51%,
+    41.05% 94.51%, 40.63% 94.25%, 40.32% 93.72%, 40.12% 92.99%, 40% 92.34%);
+}
+.syrius-sidebar[data-ready="true"] .syrius-sidebar__graphics { visibility: visible; }
+.syrius-sidebar__rail {
+  clip-path: inset(0 47.38% 0 0);
+  transition: clip-path 340ms var(--sidebar-transition);
+}
+.syrius-sidebar[data-collapsed="true"] .syrius-sidebar__rail {
+  clip-path: inset(0 57.87% 0 0);
+}
+.syrius-sidebar__rail-source {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.syrius-sidebar__layer { position: absolute; display: block; max-width: none; }
+.syrius-sidebar__extended-surface { opacity: 0; transition: opacity 280ms var(--sidebar-transition); }
+.syrius-sidebar[data-collapsed="true"] .syrius-sidebar__extended-surface { opacity: 1; }
+.syrius-sidebar__sprite {
+  position: absolute;
+  background-repeat: no-repeat;
+  transition: top 340ms cubic-bezier(.25,.8,.25,1), opacity 180ms ease;
+}
+.syrius-sidebar__sprite[data-off="true"],
+.syrius-sidebar[data-collapsed="true"] .syrius-sidebar__sprite:is([data-kind="heading"], [data-kind="chat"]) { opacity: 0; }
+.syrius-sidebar__rail-label-mask { opacity: 0; transition: opacity 160ms ease; }
+.syrius-sidebar[data-collapsed="true"] .syrius-sidebar__rail-label-mask { opacity: 1; }
+
+.syrius-sidebar button {
+  cursor: pointer;
+  color: #263b68;
+  font: inherit;
+  border: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.syrius-sidebar button:focus-visible { outline: 2px solid #165dff; outline-offset: -1px; }
+.syrius-sidebar svg { width: 1em; height: 1em; }
+.syrius-sidebar {
+  /* Figma 8403:54010 and 8469:482860: hover is neutral; selection is blue. */
+  --syrius-row-hover: #1d212908;
+  --syrius-row-selected: #3994ff1a;
+  --syrius-control-hover: #e5e6eb;
+  --syrius-control-active: #c9cdd4;
+  --syrius-text: #1d2129;
+  --color-fill-2: var(--syrius-control-hover);
+  --color-fill-3: var(--syrius-control-active);
+}
+.syrius-sidebar__row,
+.syrius-sidebar__restore {
+  position: absolute;
+  border-radius: calc(.416667 * var(--syrius-chat-unit));
+  background: transparent;
+}
+.syrius-sidebar__row {
+  transition: top 340ms cubic-bezier(.25,.8,.25,1);
+}
+.syrius-sidebar__row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--syrius-row-hover);
+  /* The row may form its own stacking context for a tooltip. Keep its artwork readable. */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 130ms ease;
+}
+.syrius-sidebar__row:is(:hover, :focus-within, :focus-visible)::before { opacity: 1; }
+.syrius-sidebar__row[data-selected="true"]::before {
+  background: var(--syrius-row-selected);
+  box-shadow: inset 0 0 0 calc(.0520833 * var(--syrius-chat-unit)) var(--syrius-row-selected);
+  opacity: 1;
+}
+.syrius-sidebar .syrius-sidebar__select-row {
+  position: absolute;
+  inset: 0;
+  inset-inline-end: calc(1.72 * var(--syrius-chat-unit));
+  display: flex;
+  align-items: center;
+  padding-inline-start: calc(.416667 * var(--syrius-chat-unit));
+  background: transparent;
+  border-radius: inherit;
+}
+.syrius-sidebar .syrius-sidebar__design-icon {
+  width: calc(.9375 * var(--syrius-chat-unit));
+  height: calc(.9375 * var(--syrius-chat-unit));
+  flex-shrink: 0;
+  display: block;
+}
+.syrius-sidebar__select-row .syrius-sidebar__design-icon {
+  visibility: hidden;
+  border-radius: calc(.12 * var(--syrius-chat-unit));
+}
+.syrius-sidebar__row[data-selected="true"] .syrius-sidebar__select-row .syrius-sidebar__design-icon {
+  visibility: visible;
+  background: #e7f0fc;
+}
+.syrius-sidebar .syrius-sidebar__row-action {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: calc(.416667 * var(--syrius-chat-unit));
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  width: calc(1.25 * var(--syrius-chat-unit));
+  height: calc(1.25 * var(--syrius-chat-unit));
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  border-radius: calc(.208333 * var(--syrius-chat-unit));
+  color: var(--syrius-text);
+  background: transparent;
+  font-size: calc(.9375 * var(--syrius-chat-unit));
+  opacity: 0;
+  transition: opacity 120ms ease, background-color 120ms ease;
+}
+.syrius-sidebar__row:is(:hover, :focus-within, [data-open="true"], [data-selected="true"]) .syrius-sidebar__row-action { opacity: 1; }
+.syrius-sidebar .arco-btn.arco-btn-text.syrius-sidebar__row-action:hover { background: var(--syrius-control-hover); }
+.syrius-sidebar .arco-btn.arco-btn-text.syrius-sidebar__row-action:is(:active, [aria-expanded="true"]) { background: var(--syrius-control-active); }
+.syrius-sidebar[data-collapsed="true"] [data-row-action] .syrius-sidebar__row-action { inset-inline-end: 0; }
+/* Keep the simulated product in artboard units at every width. */
+.syrius-sidebar__actions {
+  --menu-row: calc(1.875 * var(--syrius-chat-unit));
+  --menu-pad: calc(.208333 * var(--syrius-chat-unit));
+  --menu-height: calc(5 * var(--menu-row) + 7 * var(--menu-pad) + calc(.15625 * var(--syrius-chat-unit)));
+  position: absolute;
+  top: clamp(calc(.15625 * var(--syrius-chat-unit)), var(--syrius-menu-anchor), calc(100% - var(--menu-height) - calc(.15625 * var(--syrius-chat-unit))));
+  z-index: 2;
+  box-sizing: border-box;
+  width: calc(10.104167 * var(--syrius-chat-unit));
+  display: flex;
+  flex-direction: column;
+  gap: var(--menu-pad);
+  padding: var(--menu-pad);
+  font: calc(.729167 * var(--syrius-chat-unit)) / 1.5714 "PingFang SC", system-ui, sans-serif;
+  border: 1px solid #e5e6eb;
+  border-radius: calc(.416667 * var(--syrius-chat-unit));
+  background: #fff;
+  box-shadow: 0 calc(.104167 * var(--syrius-chat-unit)) calc(.416667 * var(--syrius-chat-unit)) #1d212919;
+}
+.syrius-sidebar .syrius-sidebar__actions button {
+  padding-inline: calc(.416667 * var(--syrius-chat-unit));
+  gap: calc(.416667 * var(--syrius-chat-unit));
+  height: var(--menu-row);
+  display: flex;
+  align-items: center;
+  text-align: left;
+  color: var(--syrius-text);
+  background: transparent;
+  white-space: nowrap;
+  border-radius: calc(.416667 * var(--syrius-chat-unit));
+}
+.syrius-sidebar .syrius-sidebar__actions [data-menu-symbol="true"] {
+  width: calc(.833333 * var(--syrius-chat-unit));
+  height: calc(.833333 * var(--syrius-chat-unit));
+}
+.syrius-sidebar__actions kbd {
+  margin-inline-start: auto;
+  display: inline-grid;
+  grid-template-columns: repeat(3, 1em);
+  justify-items: center;
+  color: #00000059;
+  font: inherit;
+  font-family: -apple-system, system-ui, sans-serif;
+}
+.syrius-sidebar__actions kbd span:last-child { color: #0008; }
+.syrius-sidebar .syrius-sidebar__actions button:hover,
+.syrius-sidebar .syrius-sidebar__actions button:focus-visible { background: #f7f8fa; }
+.syrius-sidebar .syrius-sidebar__actions button:active { background: var(--syrius-control-hover); }
+.syrius-sidebar__menu-divider { height: calc(.0520833 * var(--syrius-chat-unit)); background: #e5e6eb; }
+.syrius-sidebar .syrius-sidebar__menu-delete { color: #f53f3f !important; }
+.syrius-sidebar__renamed {
+  position: absolute;
+  inset: 0 0 0 13%;
+  padding-left: calc(.06 * var(--syrius-chat-unit));
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  background: linear-gradient(90deg, #f7fafc, #f9fbfd);
+  color: #1d2129;
+  font-size: calc(.729167 * var(--syrius-chat-unit));
+}
+.syrius-sidebar[data-collapsed="true"] .syrius-sidebar__renamed { display: none; }
+.syrius-sidebar__action-panel {
+  position: absolute;
+  z-index: 3;
+  left: 54%;
+  top: 32%;
+  display: grid;
+  gap: calc(.260417 * var(--syrius-chat-unit));
+  width: calc(15.104167 * var(--syrius-chat-unit));
+  box-sizing: border-box;
+  padding: calc(.625 * var(--syrius-chat-unit));
+  border: 1px solid #e5e6eb;
+  border-radius: calc(.416667 * var(--syrius-chat-unit));
+  background: white;
+  color: #1d2129;
+  box-shadow: 0 calc(.208333 * var(--syrius-chat-unit)) calc(.833333 * var(--syrius-chat-unit)) #1d212925;
+  font: calc(.8 * var(--syrius-chat-unit)) / 1.4 "PingFang SC", system-ui, sans-serif;
+}
+.syrius-sidebar__action-panel form { display: grid; gap: calc(.260417 * var(--syrius-chat-unit)); }
+.syrius-sidebar__action-panel input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid #c9cdd4;
+  padding: calc(.208333 * var(--syrius-chat-unit));
+  border-radius: calc(.208333 * var(--syrius-chat-unit));
+  background: #fff;
+  color: #1d2129;
+  font: inherit;
+}
+.syrius-sidebar__action-panel div { display: flex; justify-content: flex-end; gap: calc(.260417 * var(--syrius-chat-unit)); }
+.syrius-sidebar .syrius-sidebar__action-panel button,
+.syrius-sidebar .syrius-sidebar__feedback { background: #f2f3f5; padding: calc(.15625 * var(--syrius-chat-unit)) calc(.3125 * var(--syrius-chat-unit)); border-radius: calc(.208333 * var(--syrius-chat-unit)); }
+.syrius-sidebar .syrius-sidebar__action-panel button:last-child { color: #165dff; }
+.syrius-sidebar .syrius-sidebar__feedback {
+  position: absolute;
+  z-index: 3;
+  left: 53%;
+  bottom: 8%;
+  color: #1d2129;
+  font-size: calc(.7 * var(--syrius-chat-unit));
+}
+.syrius-sidebar .syrius-sidebar__restore {
+  width: auto !important;
+  min-height: calc(.78125 * var(--syrius-chat-unit));
+  padding-inline: .32em;
+  white-space: nowrap;
+  color: #165dff;
+  border: 1px solid #91adf450;
+  background: #edf3ff;
+  font-size: calc(.677083 * var(--syrius-chat-unit));
+}
+
+.syrius-sidebar__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Touch has no hover; keep the same row-local controls discoverable. */
+@media (hover: none), (pointer: coarse) {
+  .syrius-sidebar .syrius-sidebar__row-action { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .syrius-sidebar * { transition: none !important; }
+}
+
+/* Keep adjacent touch targets from intercepting one another in the scaled artboard. */
+@container (max-width: 650px) {
+  .syrius-sidebar .syrius-sidebar__row-action { height: 100%; }
+}
+
+/* Figma 11204:186597. The 56 × 752 rail shares the existing laptop viewport scale. */
+.syrius-sidebar[data-collapsed="true"] .syrius-sidebar__rail {
+  clip-path: inset(0 60.07% 0 0);
+}
+.syrius-sidebar__compact {
+  position: absolute;
+  box-sizing: border-box;
+  border-right: calc(.0520833 * var(--syrius-chat-unit)) solid #e8ecf2;
+  background: #ffffff4d;
+  backdrop-filter: blur(calc(.104167 * var(--syrius-chat-unit)));
+  opacity: 0;
+  transition: opacity 220ms var(--sidebar-transition);
+}
+.syrius-sidebar[data-collapsed="true"] .syrius-sidebar__compact {
+  opacity: 1;
+  transition-delay: 55ms;
+}
+.syrius-sidebar__compact-item {
+  position: absolute;
+  left: 50%;
+  width: 32.14%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.syrius-sidebar__compact-glyph {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+}
+/* Keep the Figma 18px action glyph proportional to the 56px compact rail. */
+.syrius-sidebar__compact-item > img.syrius-sidebar__compact-glyph {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.syrius-sidebar__compact-base {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.syrius-sidebar__compact-mask {
+  position: absolute;
+  inset: -3.13%;
+  mask-repeat: no-repeat;
+  mask-size: 94.11%;
+  mask-position: center;
+}
+.syrius-sidebar__compact-mask > img {
+  position: absolute;
+  width: 88.24%;
+}
+.syrius-sidebar__compact-document {
+  position: absolute;
+  inset: 6.25% -6.25% -3.13% 9.38%;
+  overflow: hidden;
+}
+.syrius-sidebar__compact-document > span {
+  position: absolute;
+}
+.syrius-sidebar__compact-document img {
+  display: block;
+  object-fit: contain;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.syrius-sidebar__compact-divider {
+  position: absolute;
+  inset: 94.68% 14.29% auto;
+  border-top: calc(.0520833 * var(--syrius-chat-unit)) solid #e5e6eb;
+}
+.syrius-sidebar .syrius-sidebar__menu {
+  display:grid;
+  place-items:center;
+  transition:none;
+}
+.syrius-sidebar .syrius-sidebar__menu::before { inset:0; }
+.syrius-sidebar .syrius-sidebar__menu:focus-visible {
+  outline:0;
+  box-shadow:inset 0 0 0 max(1px,calc(.1042 * var(--syrius-chat-unit))) #165dff;
+}
+.syrius-sidebar__compact-panel {
+  display:block;
+  width:56.25%;
+  height:auto;
+  pointer-events:none;
+}
+.syrius-sidebar__menu-glyph-cover { pointer-events:none; transition:opacity 150ms var(--sidebar-transition); }
+.syrius-sidebar[data-collapsed="true"] .syrius-sidebar__menu-glyph-cover { opacity:0; }
+
+/* Use the same asset silhouette for both states; only its ink changes. */
+.syrius-sidebar .syrius-sidebar__control-glyph {
+  color: #4E5969;
+  background: currentColor;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  mask-position: center;
+  transition: color 120ms ease;
+}
+.syrius-sidebar .syrius-sidebar__row-action:focus-visible :is(.syrius-sidebar__control-glyph,.syrius-sidebar__more-glyph) {
+  color: #165dff;
+}
+/* Render these labels above the clipped laptop rail, anchored to the triggering icon. */
+.syrius-sidebar__floating-tip {
+  position: absolute;
+  z-index: 30;
+  translate: calc(.35 * var(--syrius-chat-unit)) -50%;
+  padding: calc(.17 * var(--syrius-chat-unit)) calc(.4 * var(--syrius-chat-unit));
+  border-radius: calc(.23 * var(--syrius-chat-unit));
+  background: #1d2129;
+  color: #fff;
+  font: 500 calc(.625 * var(--syrius-chat-unit))/1.4 "PingFang SC", system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.syrius-sidebar button[data-tooltip] {
+  overflow: visible;
+}
+.syrius-sidebar button[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  bottom: calc(100% + calc(.28 * var(--syrius-chat-unit)));
+  translate: -50% 0;
+  padding: calc(.18 * var(--syrius-chat-unit)) calc(.50 * var(--syrius-chat-unit));
+  border-radius: 999px;
+  background: #1d2129;
+  color: #fff;
+  font: 500 calc(.677083 * var(--syrius-chat-unit))/1.45 "PingFang SC", system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 120ms ease, visibility 120ms ease;
+}
+.syrius-sidebar button[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+.syrius-sidebar__row:focus-within { z-index: 1; }
+@media (hover: hover) {
+  .syrius-sidebar .syrius-sidebar__row-action:hover :is(.syrius-sidebar__control-glyph,.syrius-sidebar__more-glyph) { color: #165dff; }
+  .syrius-sidebar button[data-tooltip]:hover::after { opacity: 1; visibility: visible; }
+  .syrius-sidebar__row:hover { z-index: 1; }
+}
+
+/* Blank clicks reveal the real native controls, not the static decoration in the screenshot. */
+.syrius-sidebar[data-hotspot-hint="true"] .syrius-sidebar__row-action { opacity: 1; }
+.syrius-sidebar .project-hotspot-feedback--hint {
+  background: #165dff0f;
+  border-width: max(1px, calc(.12 * var(--syrius-chat-unit)));
+}
+
+/* The title and its nested action share one row; only the text width changes as more appears. */
+.syrius-sidebar__sprite[data-kind="chat"] { clip-path: inset(0 86% 0 0); }
+.syrius-sidebar .syrius-sidebar__row[data-project-hotspot-boundary] .syrius-sidebar__select-row {
+  inset-inline-end:calc(.48 * var(--syrius-chat-unit));
+  gap:calc(.34 * var(--syrius-chat-unit));
+}
+.syrius-sidebar .syrius-sidebar__row[data-project-hotspot-boundary]:is(:hover,:focus-within,[data-open="true"]) .syrius-sidebar__select-row,
+.syrius-sidebar[data-hotspot-hint="true"] .syrius-sidebar__row[data-project-hotspot-boundary] .syrius-sidebar__select-row {
+  inset-inline-end:calc(calc(1.666667 * var(--syrius-chat-unit)) + calc(.34 * var(--syrius-chat-unit)));
+}
+.syrius-sidebar__chat-title {
+  display:block; min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  color:#1d2129; font:400 var(--syrius-chat-title-size, 10px)/1.45 "PingFang SC",system-ui,sans-serif;
+  font-size:calc(.729167 * var(--syrius-chat-unit));
+  text-align:start;
+}
+@media (hover:hover) {
+  .syrius-sidebar:not([data-hotspot-hint="true"]) .syrius-sidebar__row[data-project-hotspot-boundary]:not(:hover,:focus-within,[data-open="true"]) .syrius-sidebar__row-action {opacity:0}
+  .syrius-sidebar .syrius-sidebar__row[data-project-hotspot-boundary] .syrius-sidebar__row-action:not(:hover,:active,[aria-expanded="true"]) {background:transparent}
+}
+@media (hover:none) {
+  .syrius-sidebar .syrius-sidebar__row[data-project-hotspot-boundary] .syrius-sidebar__select-row {
+    inset-inline-end:calc(calc(1.666667 * var(--syrius-chat-unit)) + calc(.34 * var(--syrius-chat-unit)));
+  }
+}
+
+.syrius-sidebar .syrius-sidebar__more-glyph { color:#4e5969; transition:color 120ms ease; }
+
+/* Older Safari needs artboard-relative lengths without container units. */
+@supports not (font-size: 1cqw) {
+  .syrius-sidebar .syrius-sidebar__row[data-project-hotspot-boundary] .syrius-sidebar__select-row {
+    inset-inline-end: calc(2.006667 * var(--syrius-chat-unit, 7px));
+    padding-inline-start: calc(.416667 * var(--syrius-chat-unit, 7px));
+    gap: calc(.34 * var(--syrius-chat-unit, 7px));
+  }
+  .syrius-sidebar .syrius-sidebar__row[data-project-hotspot-boundary] .syrius-sidebar__row-action {
+    inset-inline-end: calc(.416667 * var(--syrius-chat-unit, 7px));
+    width: calc(1.25 * var(--syrius-chat-unit, 7px));
+    height: calc(1.25 * var(--syrius-chat-unit, 7px));
+    min-width: 0;
+    padding: 0;
+    transform: translateY(-50%);
+    translate: none;
+  }
+  .syrius-sidebar .syrius-sidebar__row[data-project-hotspot-boundary] .syrius-sidebar__design-icon {
+    width: calc(.9375 * var(--syrius-chat-unit, 7px));
+    height: calc(.9375 * var(--syrius-chat-unit, 7px));
+  }
+}

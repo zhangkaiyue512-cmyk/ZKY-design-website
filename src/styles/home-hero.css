@@ -17,11 +17,12 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: end;
+  justify-content: flex-end;
   isolation: isolate;
   overflow: hidden;
-  height: 100svh;
-  min-height: max(580px, 43vw);
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-bottom: clamp(16px, 2vw, 36px);
   padding-inline: var(--site-content-inset);
   color: #fff;
   background: #000;
@@ -55,7 +56,7 @@
   z-index: 0;
   order: -1;
   display: flex;
-  align-items: end;
+  align-items: flex-end;
   justify-content: space-between;
   margin-bottom: clamp(26px, 2.678vw, 64px);
 }
@@ -63,12 +64,14 @@
   font-weight: 300;
   font-size: clamp(15px, 1.18vw, 18px);
   line-height: 1.778;
-  text-align: right;
+  text-align: left;
   width: min(534px, calc(50% - var(--badge-width) / 2 - 26px));
 }
 .hero-location {
   display: flex;
   align-items: center;
+  flex: 0 0 auto;
+  max-width: 100%;
   width: 258.58px;
   height: 52px;
   border: 1px solid white;
@@ -82,6 +85,7 @@
   position: relative;
   display: grid;
   place-items: center;
+  flex: 0 0 auto;
   width: 70px;
   height: 50px;
   background: var(--hero-blue);
@@ -146,33 +150,66 @@
   .hero-location { width: clamp(182px, 23vw, 240px); font-size: 12px; height: 46px }
   .hero-location__mark { width: 54px }
 }
-@media (max-width: 809px) {
+/* Keep the artwork as a single, proportional row at every width. */
+@media (max-width: 809.98px) {
   .home-hero {
-    --badge-width: clamp(218px, calc(164.35px + 13.7566vw), 270px);
-    --badge-center: calc(var(--badge-width) * 1.335 - 5px);
-    height: auto;
-    min-height: 0;
-    justify-content: start;
-    padding-top: calc(var(--badge-width) * 2.03 + 15px);
-    padding-bottom: 40px;
+    --badge-width: min(33svh, 36vw);
+    --badge-center: 40%;
   }
-  .hero-portrait-picture { left: 50%; transform: translateX(-50%); width: 1417.45px; height: 730px; max-width: none }
-  .hero-portrait { height: 730px; width: 1417.45px; max-width: none }
-  .hero-heading { mix-blend-mode: normal; width: min(100%, 540px); align-self: center }
-  .hero-title { grid-template-columns: 1fr; row-gap: min(1.43vw, 7.714px) }
-  .hero-profile { order: 0; display: grid; margin: 24px 0 0; gap: 8px }
-  .hero-profile p { font-size: 16px; font-weight: 400; text-align: left; width: 100%; line-height: 1.45 }
-  .hero-location { width: auto; height: auto; border: 0; border-radius: 0; color: #246bfe; font: 500 11px/1.2 'Noto Sans SC', sans-serif }
-  .hero-location > span:last-child { margin: 0; white-space: pre }
-  .hero-location__mark { display: none }
-  .hero-location__separator { display: inline; font-size: inherit }
+  .hero-profile {
+    display: grid;
+    justify-content: stretch;
+    align-items: start;
+    gap: clamp(12px, 2.2vw, 20px);
+    margin-bottom: clamp(14px, 2.5vw, 26px);
+  }
+  .hero-profile p {
+    width: 100%;
+    font-size: clamp(14px, 2vw, 16px);
+    line-height: 1.55;
+  }
+  .hero-location { width: 182px; font-size: 12px; height: 46px }
+  .hero-location__mark { width: 54px; height: 100% }
 }
-@media (max-width: 599px) {
+@media (max-width: 743.98px) {
   .home-hero {
-    --badge-width: min(58vw, calc(164.35px + 13.7566vw));
-    padding-top: calc(var(--badge-width) * 2.03 + 5.5px);
-    padding-bottom: 27px;
+    --badge-width: min(53vw, 29svh);
+    --badge-center: 38%;
   }
-  .hero-title { row-gap: calc((100vw - 40px) / 70) }
-  .hero-profile p { font-size: 14px }
+  .hero-heading { mix-blend-mode: normal }
+
+}
+@media (max-height: 500px) and (hover: none) and (pointer: coarse) and (orientation: landscape) {
+  .home-hero { --badge-width: min(36svh, 24vw); --badge-center: 37%; }
+  .hero-profile { margin-bottom: 12px }
+  .hero-profile p { font-size: 14px; line-height: 1.45 }
+  .hero-location { height: 36px }
+  .hero-location__mark { height: 100% }
+}
+
+/* Older browsers can drop svh and media range rules instead of sizing the hero. */
+@supports not (height: 100svh) {
+  .home-hero { min-height: 100vh; justify-content: flex-end; --badge-width: min(36.57vh, 24vw); }
+  @media (min-width: 810px) and (max-width: 1199px) {
+    .home-hero { --badge-width: min(39.6vh, 29vw); }
+  }
+  @media (max-width: 809.98px) {
+    .home-hero { --badge-width: min(33vh, 36vw); --badge-center: 40%; }
+    .hero-profile { display: grid; justify-content: stretch; align-items: start;
+      gap: clamp(12px, 2.2vw, 20px); margin-bottom: clamp(14px, 2.5vw, 26px); }
+    .hero-profile p { width: 100%; font-size: clamp(14px, 2vw, 16px); line-height: 1.55; }
+    .hero-location { width: 182px; font-size: 12px; height: 46px; }
+    .hero-location__mark { width: 54px; height: 100%; }
+  }
+  @media (max-width: 743.98px) {
+    .home-hero { --badge-width: min(53vw, 29vh); --badge-center: 38%; }
+    .hero-heading { mix-blend-mode: normal; }
+  }
+  @media (max-height: 500px) and (hover: none) and (pointer: coarse) and (orientation: landscape) {
+    .home-hero { --badge-width: min(36vh, 24vw); --badge-center: 37%; }
+    .hero-profile { margin-bottom: 12px; }
+    .hero-profile p { font-size: 14px; line-height: 1.45; }
+    .hero-location { height: 36px; }
+    .hero-location__mark { height: 100%; }
+  }
 }

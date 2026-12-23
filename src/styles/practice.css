@@ -15,7 +15,7 @@
   --practice-sc: 'Practice SC', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
   --practice-font: 'Practice Geist', var(--practice-sc);
   --practice-blue: #165dff;
-  --practice-label: #246bfe;
+  --practice-label: var(--brand-label-blue);
   font-family: var(--practice-font);
 }
 .practice {
@@ -194,13 +194,26 @@
 }
 .practice-cover img { position: absolute; max-width: none }
 
+/* Keep both arrow layers in screen pixels while the card itself resizes. */
+.practice-card :is(.practice-arrow, .selected-arrow-btn) {
+  --practice-arrow-start: clamp(26px, calc(32px * var(--u, 1)), 32px);
+  --practice-arrow-end: 44px;
+  --practice-arrow-size: calc(var(--practice-arrow-start) + (var(--practice-arrow-end) - var(--practice-arrow-start)) * var(--practice-arrow-progress, 0));
+  width: var(--practice-arrow-size);
+  height: var(--practice-arrow-size);
+  transform-origin: top right;
+  scale: var(--practice-arrow-inv-x, 1) var(--practice-arrow-inv-y, 1);
+}
+.practice-card :is(.practice-arrow, .selected-arrow-btn) > .ui-arrow {
+  width: calc(16px + 2px * var(--practice-arrow-progress, 0)) !important;
+  height: calc(16px + 2px * var(--practice-arrow-progress, 0)) !important;
+}
+
 .practice-arrow {
   position: absolute;
   right: calc(18px * var(--u, 1));
   top: calc(18px * var(--u, 1));
   z-index: 3;
-  width: clamp(26px, calc(32px * var(--u, 1)), 32px);
-  height: clamp(26px, calc(32px * var(--u, 1)), 32px);
   opacity: 0;
   pointer-events: none;
   transform: translate3d(0, 4px, 0);
@@ -289,8 +302,6 @@
   right: calc(18px / var(--land-sx, 1));
   top: calc(28px / var(--land-sy, 1));
   pointer-events: none;
-  transform-origin: top right;
-  transform: scale(calc(1 / var(--land-sx, 1)), calc(1 / var(--land-sy, 1)));
   opacity: 0;
   transition:
     opacity 400ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -311,6 +322,14 @@
     opacity 400ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--card-i, 0) * 70ms + 40ms);
 }
 @media (hover: hover) and (pointer: fine) {
+  .practice-card[data-landed="true"] .selected-arrow-btn {
+    pointer-events: none;
+    opacity: 0;
+    transition-delay: 0ms;
+  }
+  .practice-card[data-landed="true"]:is(:hover, :focus-visible) .selected-arrow-btn {
+    opacity: 1;
+  }
   .practice-card[data-landed="true"]:hover .practice-cover__zoom {
     transform: scale(1.035);
   }
@@ -320,13 +339,41 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  border-top: 1px solid #9a9a9a;
+  border-top: 1px solid #222;
+  position: relative;
   padding-top: 14px;
   color: inherit;
   min-width: 0;
   opacity: 0;
   transform: translate3d(0, 14px, 0);
   transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.selected-meta::after {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: #fff;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 520ms cubic-bezier(.77, 0, .18, 1);
+}
+.selected-meta[data-landed="true"]:focus-visible::after,
+.practice-arrival:has(.practice-card[data-index="0"][data-landed="true"]:focus-visible) .selected-meta[data-index="0"][data-landed="true"]::after,
+.practice-arrival:has(.practice-card[data-index="1"][data-landed="true"]:focus-visible) .selected-meta[data-index="1"][data-landed="true"]::after,
+.practice-arrival:has(.practice-card[data-index="2"][data-landed="true"]:focus-visible) .selected-meta[data-index="2"][data-landed="true"]::after,
+.practice-arrival:has(.practice-card[data-index="3"][data-landed="true"]:focus-visible) .selected-meta[data-index="3"][data-landed="true"]::after { transform: scaleX(1) }
+@media (hover: hover) and (pointer: fine) {
+  /* Follow the same hover state as the arrow after landing, even while scrolling. */
+  .selected-meta[data-landed="true"]:hover::after,
+  .practice-arrival:has(.practice-card[data-index="0"][data-landed="true"]:hover) .selected-meta[data-index="0"][data-landed="true"]::after,
+  .practice-arrival:has(.practice-card[data-index="1"][data-landed="true"]:hover) .selected-meta[data-index="1"][data-landed="true"]::after,
+  .practice-arrival:has(.practice-card[data-index="2"][data-landed="true"]:hover) .selected-meta[data-index="2"][data-landed="true"]::after,
+  .practice-arrival:has(.practice-card[data-index="3"][data-landed="true"]:hover) .selected-meta[data-index="3"][data-landed="true"]::after { transform: scaleX(1) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .selected-meta::after { transition: none }
 }
 .selected-meta__top {
   display: flex;
@@ -542,7 +589,6 @@
     margin-bottom: 12px;
     padding-top: 0;
     padding-bottom: 16px;
-    border-top: 0;
     border-bottom: 1px solid #2e2e33;
     gap: 6px;
   }
@@ -552,6 +598,12 @@
   .selected-meta__product { color: var(--practice-label); font-size: 12px }
   .selected-meta__year { font-size: 12px }
   .selected-meta__desc { font-size: 14px; line-height: 1.5; color: #b0b0b5 }
+}
+/* The entire deck card is the touch target; keep the landed Selected Projects arrow. */
+@media (max-width: 599px),
+       (max-width: 767px) and (hover: none) and (pointer: coarse),
+       (max-width: 960px) and (max-height: 500px) and (orientation: landscape) and (hover: none) and (pointer: coarse) {
+  .practice-card[data-landed="false"] .practice-arrow { display: none }
 }
 @media (max-width: 359px) {
   .practice-explore { font-size: 11px; margin-top: -18px }
@@ -577,7 +629,6 @@
     transform: none !important;
   }
   .practice-card[data-landed="true"] .selected-badge,
-  .practice-card[data-landed="true"] .selected-arrow-btn,
   .selected-meta[data-landed="true"],
   .selected-meta[data-landed="true"] .selected-meta__title,
   .selected-meta[data-landed="true"] .selected-meta__aside,
@@ -585,8 +636,7 @@
   .selected-more[data-landed="true"] {
     opacity: 1;
   }
-  .practice-card[data-landed="true"] .selected-badge,
-  .practice-card[data-landed="true"] .selected-arrow-btn {
+  .practice-card[data-landed="true"] .selected-badge {
     translate: 0 0;
     transform: scale(calc(1 / var(--land-sx, 1)), calc(1 / var(--land-sy, 1))) !important;
   }

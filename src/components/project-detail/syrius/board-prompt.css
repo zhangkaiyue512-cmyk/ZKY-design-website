@@ -1,0 +1,36 @@
+.syrius-board-prompt {
+  color:#1d2129;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;
+  font-size:21px;
+  font-style:normal;
+  font-weight:500;
+  line-height:1.25;
+  letter-spacing:normal;
+  pointer-events:none;
+  white-space:nowrap;
+}
+/* CJK fonts may not ship an italic face. Tilt the lettering, not the background patch. */
+.syrius-board-prompt > span {
+  display:inline-block;
+  transform:skewX(-12deg);
+  transform-origin:0 75%;
+}
+.syrius-home-motion > .syrius-board-prompt {
+  position:absolute;
+  z-index:2;
+  top:17%;
+  right:42.15%;
+  font-size:calc(1.09375 * var(--syrius-home-unit));
+}
+.p12-plane > .syrius-board-prompt {
+  position:absolute;
+  left:65px;
+  top:225px;
+  width:505px;
+  height:39px;
+  padding:7px 11px;
+  background:var(--p12-prompt-backdrop) -65px -195px / 1920px 1080px no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 8px,#000 calc(100% - 8px),transparent),
+    linear-gradient(0deg,transparent,#000 4px,#000 calc(100% - 4px),transparent);
+  mask-composite:intersect;
+}

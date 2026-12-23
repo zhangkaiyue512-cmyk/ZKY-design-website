@@ -1,0 +1,21 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="11.1675" height="12.2573" viewBox="0 0 11.1675 12.2573" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Document">
+<path id="Paper" d="M1.71821 0.0153259H8.87031C9.05195 0.0153259 9.23359 0.106146 9.41523 0.287787L10.9819 1.85444C11.0954 1.96796 11.1522 2.11555 11.1522 2.29719V10.7094C11.1522 11.7311 10.6527 12.242 9.65363 12.242H1.54792C0.52619 12.242 0.0153259 11.7311 0.0153259 10.7094V1.61603C0.0153259 0.548895 0.582953 0.0153259 1.71821 0.0153259Z" fill="url(#paint0_linear_0_502)" stroke-width="0.0306519" stroke="url(#paint1_linear_0_502)"/>
+<path id="Folded-corner" d="M9.17683 0.0834412C9.26765 0.128851 9.35847 0.208319 9.44929 0.321845L10.9819 1.85444C11.05 1.92255 11.0954 1.97932 11.1181 2.02473H9.61958C9.32441 2.02473 9.17683 1.87714 9.17683 1.58198V0.0834412Z" fill="url(#paint2_linear_0_502)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_502" x1="1.27546" y1="0.151557" x2="9.99421" y2="12.8551" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FEFEFF"/>
+<stop offset="0.43" stop-color="#F1F5FA"/>
+<stop offset="1" stop-color="#DCE8F6"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_502" x1="0.0153259" y1="0.0153259" x2="8.23896" y2="11.5393" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="#CDD9E8"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_502" x1="10.437" y1="0.458075" x2="9.34712" y2="2.16096" gradientUnits="userSpaceOnUse">
+<stop stop-color="#B5D3FF"/>
+<stop offset="1" stop-color="#C5E4DA"/>
+</linearGradient>
+</defs>
+</svg>

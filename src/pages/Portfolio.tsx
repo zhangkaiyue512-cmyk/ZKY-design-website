@@ -11,12 +11,16 @@ const desktop = window.matchMedia('(min-width: 1200px)')
 const tablet = window.matchMedia('(min-width: 768px)')
 
 function subscribeToColumns(onChange: () => void) {
-  desktop.addEventListener('change', onChange)
-  tablet.addEventListener('change', onChange)
-  return () => {
-    desktop.removeEventListener('change', onChange)
-    tablet.removeEventListener('change', onChange)
-  }
+  const queries = [desktop, tablet]
+  const usesModern = (query: MediaQueryList) => typeof query.addEventListener === 'function'
+  queries.forEach(query => {
+    if (usesModern(query)) query.addEventListener('change', onChange)
+    else query.addListener(onChange)
+  })
+  return () => queries.forEach(query => {
+    if (usesModern(query)) query.removeEventListener('change', onChange)
+    else query.removeListener(onChange)
+  })
 }
 
 function getColumns(): PortfolioColumns {

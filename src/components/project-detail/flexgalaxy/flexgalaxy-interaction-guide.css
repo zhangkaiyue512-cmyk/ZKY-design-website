@@ -1,0 +1,329 @@
+@import './flexgalaxy-hotspot.css';
+
+.fg-interaction-guide {
+  --fg-guide-edge: #262626;
+  --fg-guide-thumb-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 8px 11px;
+  border: 1px solid var(--fg-guide-edge);
+  border-radius: 12px;
+  background: var(--panel);
+  font-size: 12px;
+}
+
+.fg-interaction-guide__label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  padding-inline: 4px;
+  color: var(--muted);
+  font-weight: 500;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.fg-interaction-guide__steps {
+  display: flex;
+  gap: 7px;
+  min-width: 0;
+}
+
+.fg-interaction-guide__step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 3px 10px 3px 4px;
+  border: 1px solid var(--fg-guide-edge);
+  border-radius: 9px;
+  background: #1a1a1a;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.fg-interaction-guide__step--interactive {
+  position: relative;
+  padding: 0;
+  flex: none;
+}
+
+.fg-interaction-guide__hotspot-flash {
+  position: absolute;
+  inset: -2px;
+  border-radius: 10px;
+  border: 2px solid #246bff;
+  background: rgba(36, 107, 255, 0.16);
+  box-shadow: 0 0 12px 1px rgba(36, 107, 255, 0.45);
+  pointer-events: none;
+  z-index: 4;
+  animation: fg-guide-hotspot-pulse 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes fg-guide-hotspot-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  44% {
+    opacity: 0.25;
+  }
+  66% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.fg-interaction-guide__step-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 3px 10px 3px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fg-interaction-guide__step-button:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 1px;
+}
+
+.fg-interaction-guide__step--interactive[data-active='true'] {
+  border-color: var(--brand-blue);
+  background: #182338;
+  box-shadow: 0 0 0 1px rgba(36, 107, 255, 0.25);
+}
+
+.fg-interaction-guide--interactive .fg-interaction-guide__steps {
+  flex-wrap: wrap;
+}
+
+@media (hover: hover) {
+  .fg-interaction-guide__step--interactive:hover {
+    transform: translateY(-1px);
+    border-color: #3a3a3a;
+  }
+
+  .fg-interaction-guide__step--interactive[data-active='true']:hover {
+    border-color: var(--brand-blue);
+  }
+}
+
+.fg-interaction-guide__thumbnail {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: var(--fg-guide-thumb-height);
+}
+
+.fg-interaction-guide__crop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid #d6dce6;
+  border-radius: 6px;
+}
+
+.fg-interaction-guide__crop img {
+  position: absolute;
+  top: var(--fg-guide-crop-top);
+  left: -302.94%;
+  width: 588.24%;
+  height: 555.56%;
+  max-width: none;
+}
+
+.fg-interaction-guide__crop[data-crop='selector'] {
+  --fg-guide-crop-top: -155.56%;
+}
+
+.fg-interaction-guide__crop[data-crop='warehouse'] {
+  --fg-guide-crop-top: -278.01%;
+}
+
+.fg-interaction-guide__crop[data-crop='results'] img {
+  top: -41.52%;
+  left: -20.72%;
+  width: 142.25%;
+  height: 146.37%;
+}
+
+.fg-interaction-guide__crop[data-crop='full-board'] img,
+.fg-interaction-guide__crop[data-crop='cover'] img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fg-interaction-guide__number {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--white);
+  border-radius: 50%;
+  background: var(--brand-blue);
+  box-shadow: 0 2px 7px #246bff47;
+  color: var(--white);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 9px;
+}
+
+.fg-interaction-guide__copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.fg-interaction-guide__title {
+  color: var(--white);
+  font-weight: 700;
+  line-height: 15.4px;
+}
+
+.fg-interaction-guide__description {
+  color: var(--muted);
+  line-height: 14.5px;
+}
+
+@media (max-width: 760px) {
+  .fg-interaction-guide {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+  }
+
+  .fg-interaction-guide__steps {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fg-interaction-guide__step {
+    transition: none;
+  }
+
+  .fg-interaction-guide__hotspot-flash {
+    animation: project-hotspot-static 180ms linear forwards;
+  }
+}
+
+.fg-interaction-guide__replay-icon {
+  display: grid;
+  place-items: center;
+  background: #182338;
+  border-color: #303d54;
+  color: #c6d7f8;
+}
+
+[data-testid='fg-interaction-guide-navigation-motion'] .fg-interaction-guide__steps {
+  flex-wrap: wrap;
+}
+
+.fg-interaction-guide__thumbnail--number {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  border-radius: 6px;
+  background: #182338;
+}
+
+.fg-interaction-guide__thumbnail--number .fg-interaction-guide__number {
+  position: static;
+}
+
+.ncir-board > .fg-interaction-guide {
+  margin-block-start: 10px;
+}
+
+
+/* Shared limits for inline guide cards. */
+.fg-interaction-guide:not(.project-gallery__preview-dock .fg-interaction-guide) {
+  --fg-guide-inline-card-max: 220px;
+}
+
+.fg-interaction-guide:not(.project-gallery__preview-dock .fg-interaction-guide) .fg-interaction-guide__steps {
+  flex-wrap: wrap;
+  max-inline-size: 100%;
+}
+
+.fg-interaction-guide:not(.project-gallery__preview-dock .fg-interaction-guide) .fg-interaction-guide__step {
+  max-inline-size: min(var(--fg-guide-inline-card-max), 100%);
+}
+
+@media (min-width: 761px) and (max-width: 1199.98px) {
+  .fg-interaction-guide:not(.project-gallery__preview-dock .fg-interaction-guide) {
+    --fg-guide-inline-card-max: 200px;
+  }
+}
+
+@media (max-width: 760px) {
+  .fg-interaction-guide:not(.project-gallery__preview-dock .fg-interaction-guide) {
+    --fg-guide-inline-card-max: 320px;
+  }
+
+  .fg-interaction-guide:not(.project-gallery__preview-dock .fg-interaction-guide) .fg-interaction-guide__steps {
+    flex-wrap: nowrap;
+  }
+}
+
+.fg-interaction-guide__crop[data-crop='full-board'] img { object-fit: contain; }
+
+/* Match the screenshot height; only the icon tile, not the outer card, is square. */
+.fg-interaction-guide__thumbnail.fg-interaction-guide__replay-square {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--fg-guide-thumb-height);
+  border: 1px solid #303d54;
+  border-radius: 6px;
+  background: #182338;
+  color: #c6d7f8;
+}
+
+.fg-interaction-guide__replay-button {
+  min-inline-size: 112px;
+  white-space: nowrap;
+}
+
+.fg-interaction-guide:not([data-single-line-copy="true"]) .fg-interaction-guide__step :is(.fg-interaction-guide__title, .fg-interaction-guide__description) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-single-line-copy="true"] .fg-interaction-guide__sheet .fg-interaction-guide__step:not(:last-child) .fg-interaction-guide__copy {
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-single-line-copy="true"] .fg-interaction-guide__step:not(:last-child) :is(.fg-interaction-guide__title, .fg-interaction-guide__description) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

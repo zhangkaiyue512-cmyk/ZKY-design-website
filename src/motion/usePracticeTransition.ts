@@ -41,6 +41,7 @@ export function usePracticeTransition(region: RefObject<HTMLElement | null>) {
     const cardsContainer = root.querySelector<HTMLElement>('.practice-cards')!
     const cards = Array.from(root.querySelectorAll<HTMLElement>('.practice-card'))
     const frames = cards.map(card => card.querySelector<HTMLElement>('.practice-card__frame'))
+    const arrows = cards.map(card => Array.from(card.querySelectorAll<HTMLElement>('.practice-arrow, .selected-arrow-btn')))
     const coverStages = cards.map(card => card.querySelector<HTMLElement>('.practice-cover'))
     const coverFits = cards.map(card => card.querySelector<HTMLElement>('.practice-cover__fit'))
     const overlays = cards.map(card => card.querySelector<HTMLElement>('.selected-overlay'))
@@ -52,10 +53,11 @@ export function usePracticeTransition(region: RefObject<HTMLElement | null>) {
     let end = 1
     let previous = -1
     let landedState = false
+    let previousFrameOpacity = ''
     let paintRaf = 0
-    let paths: ((progress: number) => void)[] = []
+    let paths: ((progress: number, arrowProgress: string) => void)[] = []
 
-    // Real scroll position drives the single timeline; zero layout reads or writes inside paint.
+    // Real scroll position drives the single timeline; no layout reads inside paint.
     function paint() {
       paintRaf = 0
       const progress = Math.max(0, Math.min(1, (window.scrollY - start) / (end - start)))
@@ -68,14 +70,16 @@ export function usePracticeTransition(region: RefObject<HTMLElement | null>) {
 
       // Smooth symmetric ease-in-out curve as cards leave deck and land into slots; strictly monotonic & reversible.
       const motion = progress <= 0 ? 0 : progress >= 1 ? 1 : progress * progress * (3 - 2 * progress)
+      const arrowProgress = motion.toFixed(5)
       const chrome = Math.max(0, Math.min(1, (progress - 0.42) / 0.48))
       const frameOpacity = (1 - chrome).toFixed(4)
 
       for (let i = 0; i < paths.length; i++) {
-        paths[i](motion)
+        paths[i](motion, arrowProgress)
         const frame = frames[i]
-        if (frame) frame.style.opacity = frameOpacity
+        if (frame && frameOpacity !== previousFrameOpacity) frame.style.opacity = frameOpacity
       }
+      previousFrameOpacity = frameOpacity
 
       // Hysteresis thresholds prevent jittery micro-scroll retriggers after landing (Item 11).
       const nextLanded = landedState ? progress > 0.82 : progress >= 0.94
@@ -136,15 +140,27 @@ export function usePracticeTransition(region: RefObject<HTMLElement | null>) {
         card.style.setProperty('--land-radius-x', (coverRadius / targetSx).toFixed(2) + 'px')
         card.style.setProperty('--land-radius-y', (coverRadius / targetSy).toFixed(2) + 'px')
 
-        return m => {
+        let fitProgress = -1
+        let previousOverlayOpacity = ''
+        return (m, arrowProgress) => {
           const tx = mix(fromX, toX, m)
           const ty = mix(fromY, toY, m)
           const rot = angle * (1 - m)
           const sx = mix(1, targetSx, m)
           const sy = mix(1, targetSy, m)
+          // Keep animated layout variables on the controls, not the whole section or card artwork.
+          const invX = (1 / sx).toFixed(7)
+          const invY = (1 / sy).toFixed(7)
+          for (const arrow of arrows[index]) {
+            arrow.style.setProperty('--practice-arrow-progress', arrowProgress)
+            arrow.style.setProperty('--practice-arrow-inv-x', invX)
+            arrow.style.setProperty('--practice-arrow-inv-y', invY)
+          }
           card.style.transform = `translate3d(${tx.toFixed(3)}px,${ty.toFixed(3)}px,0) rotate(${rot.toFixed(5)}deg) scale3d(${sx.toFixed(5)},${sy.toFixed(5)},1)`
           if (overlay) {
-            overlay.style.opacity = Math.max(0, Math.min(1, (m - 0.6) / 0.4)).toFixed(3)
+            const opacity = Math.max(0, Math.min(1, (m - 0.6) / 0.4)).toFixed(3)
+            if (opacity !== previousOverlayOpacity) overlay.style.opacity = opacity
+            previousOverlayOpacity = opacity
           }
 
           const c = Math.max(0, Math.min(1, (m - 0.35) / 0.65))
@@ -154,7 +170,8 @@ export function usePracticeTransition(region: RefObject<HTMLElement | null>) {
             const ry = (coverRadius / sy).toFixed(2)
             cover.style.clipPath = `inset(${(topPct * k).toFixed(3)}% ${(sidePct * k).toFixed(3)}% ${(bottomPct * k).toFixed(3)}% ${(sidePct * k).toFixed(3)}% round ${rx}px / ${ry}px)`
           }
-          if (coverFit) {
+          if (coverFit && c !== fitProgress) {
+            fitProgress = c
             const fx = pad * k
             const fy = pad * k
             const fsx = mix(fitWFrac, 1, c)

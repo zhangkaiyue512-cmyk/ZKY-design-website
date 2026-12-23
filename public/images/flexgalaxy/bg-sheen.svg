@@ -1,0 +1,17 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1005.46" height="1080" viewBox="0 0 1005.46 1080" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="image 1091">
+<use xlink:href="#stroke0_0_4" fill="url(#paint0_linear_0_4)" fill-opacity="0.07"/>
+<use xlink:href="#stroke0_0_4" fill="white" fill-opacity="0.09"/>
+<mask id="stroke1_0_4" fill="white">
+<use xlink:href="#stroke0_0_4"/>
+</mask>
+<path d="M16.0032 1080H989.458C998.295 1080 1005.46 1072.84 1005.46 1064V16C1005.46 7.16344 998.295 0 989.458 0H171.262C163.332 0 156.597 5.80981 155.435 13.6551L0.175955 1061.66C-1.25586 1071.32 6.233 1080 16.0032 1080Z" stroke-width="2" stroke="white" mask="url(#stroke1_0_4)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="41.5582" y1="31.9118" x2="1187.65" y2="671.289" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7093F9"/>
+<stop offset="1" stop-color="#2B5FF1"/>
+</linearGradient>
+<path id="stroke0_0_4" d="M155.435 13.6551C156.597 5.80981 163.332 0 171.262 0H989.458C998.295 0 1005.46 7.16344 1005.46 16V1064C1005.46 1072.84 998.295 1080 989.458 1080H16.0032C6.233 1080 -1.25586 1071.32 0.175955 1061.66L155.435 13.6551Z"/>
+</defs>
+</svg>

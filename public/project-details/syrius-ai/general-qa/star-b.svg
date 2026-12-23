@@ -1,0 +1,17 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="6" height="6" viewBox="0 0 6 6" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="&#229;&#176;&#143;&#230;&#152;&#159;&#232;&#138;&#146; / &#229;&#183;&#166;&#228;&#184;&#138;" clip-path="url(#clip0_0_5846)">
+<g id="Vector">
+<use xlink:href="#stroke0_0_5846" stroke="url(#paint0_linear_0_5846)"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_5846" x1="3.33203" y1="3.90715" x2="5.55125" y2="3.13925" gradientUnits="userSpaceOnUse">
+<stop offset="0.0323292" stop-color="#3266F5"/>
+<stop offset="1" stop-color="#29B9EF"/>
+</linearGradient>
+<clipPath id="clip0_0_5846">
+<rect width="6" height="6" fill="white"/>
+</clipPath>
+<path id="stroke0_0_5846" d="M3.16701 4.75131L3 5.41935L2.83299 4.75132C2.63796 3.97118 2.02882 3.36204 1.24868 3.16701L0.580645 3L1.24868 2.83299C2.02882 2.63796 2.63796 2.02882 2.83299 1.24869L3 0.580645L3.16701 1.24868C3.36204 2.02882 3.97118 2.63796 4.75132 2.83299L5.41935 3L4.75132 3.16701C3.97118 3.36204 3.36204 3.97118 3.16701 4.75131Z" stroke-width="0.967742" stroke-linecap="round" stroke-linejoin="round"/>
+</defs>
+</svg>

@@ -1,0 +1,5 @@
+:root { --syrius-send-disabled: #e5e6eb; }
+.syrius-empty-send { position:absolute; display:grid; place-items:center; background:#fdfdfd; pointer-events:none; }
+.syrius-empty-send > span { display:grid; place-items:center; width:91%; height:91%; border-radius:50%; background:var(--syrius-send-disabled); }
+.syrius-empty-send img { display:block; width:50%; height:50%; max-width:none; rotate:-90deg; }
+.syrius-input-narrative__media[data-send-empty='false'] > .syrius-empty-send { visibility:hidden; }

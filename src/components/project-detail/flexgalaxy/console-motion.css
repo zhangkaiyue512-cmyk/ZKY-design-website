@@ -1,0 +1,26 @@
+.fg-console-motion{--fg-console-unit:1vw}
+@supports (width:1cqw){.fg-console-motion{--fg-console-unit:1cqw}}
+
+.fg-console-motion{position:relative;isolation:isolate;container-type:inline-size;overflow:hidden;width:100%;aspect-ratio:16/9;background:#eef4fc;--console-ease:cubic-bezier(.42,0,.24,1)}
+.fg-console-motion__base,.fg-console-motion__fallback,.fg-console-motion__sequence{position:absolute;inset:0;width:100%;height:100%}
+.fg-console-motion__glass{position:absolute;border-radius:calc(.4 * var(--fg-console-unit));backdrop-filter:blur(calc(.12 * var(--fg-console-unit)))}
+.fg-console-motion__layer{position:absolute;display:block;max-width:none;object-fit:fill;pointer-events:none}
+.fg-console-motion[data-running=false] .fg-console-motion__sequence,.fg-console-motion[data-failed=true] .fg-console-motion__sequence{visibility:hidden}
+.fg-console-motion[data-running=true][data-console-page="31"] [data-layer="maint"]{--console-slide:-17%;animation:fg-console-slide 1.36s var(--console-ease) .12s both}
+.fg-console-motion[data-running=true][data-console-page="31"] [data-layer="ops"]{--console-slide:17%;animation:fg-console-slide 1.36s var(--console-ease) .12s both}
+.fg-console-motion[data-running=true][data-console-page="31"] :is([data-layer="label1"],[data-layer="label2"]){animation:fg-console-fade .91s var(--console-ease) .12s both}
+.fg-console-motion[data-running=true][data-console-page="32"] :is([data-layer="kpi1"],[data-layer="kpi2"],[data-layer="kpi3"]),
+.fg-console-motion[data-running=true][data-console-page="33"] [data-layer="card"]{animation:fg-console-lift 1.07s var(--console-ease) .17s both}
+/* The shared projected shadow travels with the cards, rather than fading at its destination. */
+.fg-console-motion[data-running=true][data-console-page="32"] [data-layer="beam"]{animation:fg-console-lift-shadow 1.07s var(--console-ease) .17s both}
+.fg-console-motion[data-running=true][data-console-page="32"] :is(.fg-console-motion__glass,[data-layer="mist"]){animation:fg-console-fade .83s var(--console-ease) .34s both}
+/* Page 32: let the KPIs settle, reveal the pane in place, then lift its task cards. */
+.fg-console-motion[data-running=true][data-console-page="32"] [data-layer="task-pane"]{animation:fg-console-fade .47s var(--console-ease) 1.24s both}
+.fg-console-motion[data-running=true][data-console-page="32"] [data-layer="tasks"]{animation:fg-console-lift .55s var(--console-ease) 1.71s both}
+.fg-console-motion[data-running=true][data-console-page="33"] [data-layer="arrow"]{animation:fg-console-arrow .54s cubic-bezier(.34,.06,.34,1) 1.16s both}
+@keyframes fg-console-slide{from{opacity:0;transform:translate3d(var(--console-slide),0,0)}to{opacity:1;transform:none}}
+@keyframes fg-console-fade{from{opacity:0}to{opacity:1}}
+@keyframes fg-console-lift{0%{opacity:0;transform:translate3d(var(--console-from-x),var(--console-from-y),0) scale(var(--console-from-scale-x),var(--console-from-scale-y))}21%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes fg-console-lift-shadow{from{opacity:0;transform:translate3d(var(--console-from-x),var(--console-from-y),0) scale(var(--console-from-scale-x),var(--console-from-scale-y))}to{opacity:1;transform:none}}
+@keyframes fg-console-arrow{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){.fg-console-motion[data-running=true] :is(.fg-console-motion__layer,.fg-console-motion__glass){animation:none!important}}

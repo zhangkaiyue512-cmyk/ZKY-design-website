@@ -14,6 +14,10 @@
   transition: var(--portfolio-link-color-transition);
 }
 
+.portfolio-link.selected-more > .ui-arrow--up-right {
+  translate: 0 1.4px;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .portfolio-link:hover {
     background: var(--brand-blue);

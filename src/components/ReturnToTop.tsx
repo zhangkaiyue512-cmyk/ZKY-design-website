@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState, type Ref } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react'
 import { connectFooterReturnToTop } from '../motion/footerReturnToTop'
 import { scrollToSection } from '../motion/scrollToSection'
 import { AnimatedArrow } from './ui/AnimatedArrow'
@@ -6,17 +6,38 @@ import '../styles/return-to-top.css'
 
 const footerEnter = 0.999
 const footerExit = 0.75
+const phoneQuery = '(max-width: 767px) and (hover: none) and (pointer: coarse), (max-width: 960px) and (max-height: 500px) and (orientation: landscape) and (hover: none) and (pointer: coarse)'
+const isPhone = () => window.matchMedia(phoneQuery).matches
+function subscribeToPhone(update: () => void) {
+  const query = window.matchMedia(phoneQuery)
+  query.addEventListener('change', update)
+  return () => query.removeEventListener('change', update)
+}
 
 export function useReturnToTop(enabled: boolean, routeKey: string, dockToFooter = false) {
   const main = useRef<HTMLElement>(null)
   const footerButton = useRef<HTMLButtonElement>(null)
   const floating = useRef<HTMLDivElement>(null)
   const [floatingVisible, setFloatingVisible] = useState(false)
+  const phoneFixed = useSyncExternalStore(subscribeToPhone, isPhone, () => false)
+  const footerDock = dockToFooter && !phoneFixed
 
   useLayoutEffect(() => {
     const footer = footerButton.current
     if (!enabled || !footer) return
-    if (dockToFooter && floating.current && main.current) {
+    if (phoneFixed) {
+      footer.setAttribute('data-phone-fixed', '')
+      const update = () => setFloatingVisible(window.scrollY > window.innerHeight)
+      update()
+      window.addEventListener('scroll', update, { passive: true })
+      window.addEventListener('resize', update)
+      return () => {
+        footer.removeAttribute('data-phone-fixed')
+        window.removeEventListener('scroll', update)
+        window.removeEventListener('resize', update)
+      }
+    }
+    if (footerDock && floating.current && main.current) {
       return connectFooterReturnToTop(floating.current, footer, main.current)
     }
 
@@ -59,35 +80,36 @@ export function useReturnToTop(enabled: boolean, routeKey: string, dockToFooter 
       window.removeEventListener('scroll', onViewportChange)
       window.removeEventListener('resize', onViewportChange)
     }
-  }, [enabled, routeKey, dockToFooter])
+  }, [enabled, routeKey, footerDock, phoneFixed])
 
   const returnToTop = useCallback(() => {
     const previousFocus = document.activeElement
     const isReturnControl = (element: Element | null) => element === footerButton.current || floating.current?.contains(element)
     const content = main.current
     const destination = content?.querySelector<HTMLElement>('h1[tabindex]') ?? content
-    scrollToSection(0, 'smooth', {
+    scrollToSection(0, phoneFixed ? 'instant' : 'smooth', {
       onSettle: completed => {
         const focus = document.activeElement
-        const handedOver = dockToFooter && isReturnControl(previousFocus) && isReturnControl(focus)
+        const handedOver = footerDock && isReturnControl(previousFocus) && isReturnControl(focus)
         if (completed && (focus === previousFocus || focus === document.body || handedOver)) {
           destination?.focus({ preventScroll: true })
         }
       },
     })
-  }, [dockToFooter])
+  }, [footerDock, phoneFixed])
 
-  return { main, footerButton, floating, floatingVisible, returnToTop }
+  return { main, footerButton, floating, floatingVisible, returnToTop, footerDock, phoneFixed }
 }
 
-export function FloatingBackToTop({ visible, onActivate, containerRef, dockToFooter }: {
+export function FloatingBackToTop({ visible, onActivate, containerRef, dockToFooter, phoneFixed }: {
   visible: boolean
   onActivate: () => void
   containerRef: Ref<HTMLDivElement>
   dockToFooter: boolean
+  phoneFixed: boolean
 }) {
   return (
-    <div ref={containerRef} className="site-top" data-footer-dock={dockToFooter || undefined}
+    <div ref={containerRef} className="site-top" data-footer-dock={dockToFooter || undefined} data-phone-fixed={phoneFixed || undefined}
       data-visible={dockToFooter ? undefined : visible} inert={dockToFooter ? undefined : !visible}>
       <button
         type="button"
@@ -95,7 +117,7 @@ export function FloatingBackToTop({ visible, onActivate, containerRef, dockToFoo
         aria-label="返回顶部"
         onClick={onActivate}
       >
-        <AnimatedArrow direction="up" size={24} effect="lift" />
+        <AnimatedArrow direction="up" size={24} />
       </button>
     </div>
   )

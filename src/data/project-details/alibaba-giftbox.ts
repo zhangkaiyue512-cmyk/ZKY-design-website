@@ -58,5 +58,5 @@ export const alibabaGiftboxDetail: ProjectDetail = {
       ],
     },
   ],
-  recommendations: ['flexgalaxy-ai'],
+  recommendations: ['alibaba-consulting', 'authing-visual'],
 }

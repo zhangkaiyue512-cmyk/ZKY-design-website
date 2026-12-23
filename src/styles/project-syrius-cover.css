@@ -1,0 +1,31 @@
+.syrius-cover-motion { position: relative; isolation: isolate; overflow: clip; }
+.syrius-cover-motion__art { display: block; width: 100%; height: auto; }
+.syrius-cover-motion__screen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Inner display coordinates from the original 1920x1080 cover. */
+  clip-path: polygon(41.83% 17.25%, 41.97% 16.36%, 88.78% 15.44%, 89.13% 15.92%, 89.13% 73.27%, 41.83% 73.27%);
+}
+.syrius-cover-motion__reflection {
+  position: absolute;
+  top: 12%;
+  height: 65%;
+  left: 0;
+  width: 24%;
+  background: linear-gradient(105deg, transparent 5%, #b4dcff80 40%, #f0f7ffc4 54%, #cfdeff8a 62%, transparent 94%);
+  opacity: 0;
+}
+.syrius-cover-motion[data-syrius-cover-started='true'] .syrius-cover-motion[data-syrius-cover-started='true'] .syrius-cover-motion__reflection {
+  animation: syrius-cover-reflect 1.04s cubic-bezier(.25,.61,.28,1) .24s forwards;
+}
+@keyframes syrius-cover-reflect {
+  0% { transform: translateX(90%) skewX(-11deg); opacity: 0; }
+  20% { opacity: .21; }
+  63% { opacity: .19; }
+  100% { transform: translateX(410%) skewX(-11deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .syrius-cover-motion__screen { display: none; } }
+
+/* Match the round disabled send affordance without overlaying a square patch. */
+.syrius-cover-motion > .syrius-empty-send { border-radius:50%; }

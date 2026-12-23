@@ -1,0 +1,131 @@
+.authing-theme-demo__stage{--authing-theme-unit:1vw}
+@supports (width:1cqw){.authing-theme-demo__stage{--authing-theme-unit:1cqw}}
+
+/* Authing retains the shared detail layout; its source artwork needs uncropped corners. */
+.project-detail[data-project='authing'] .detail-story > .detail-story__chapter:first-child { border-top: 0 }
+.project-detail[data-project='authing'] .detail-story__artwork { border-radius: 0; background: transparent }
+.project-detail[data-project='authing'] .detail-cover { border-radius: 12px; overflow: hidden; background: transparent }
+
+
+/* P10: frame assets use the same 1920 × 1080 coordinate system as the Figma prototype. */
+.authing-theme-demo__stage {
+  --authing-transition: 1250ms cubic-bezier(.42, 0, .18, 1);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  aspect-ratio: 16 / 9;
+  background: #f7f8fa;
+}
+
+.authing-theme-demo__board {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.authing-theme-demo__board--dark,
+.authing-theme-demo__wipe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.authing-theme-demo__board--dark {
+  opacity: 0;
+  transition: opacity var(--authing-transition);
+}
+
+.authing-theme-demo__stage[data-theme='dark'] .authing-theme-demo__board--dark { opacity: 1 }
+
+/* Align the wipe images to the full board, not a separately scaled crop.
+   Overlap the inner bezel slightly so fractional pixels can't expose the light board. */
+.authing-theme-demo__screen {
+  --screen-side: calc(18.333333% - 2px);
+  position: absolute;
+  inset: 0;
+  clip-path: inset(calc(36.203704% - 2px) var(--screen-side) 0);
+  pointer-events: none;
+}
+
+.authing-theme-demo__screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.authing-theme-demo__wipe {
+  clip-path: inset(0 calc(100% - var(--screen-side)) 0 0);
+  transition: clip-path var(--authing-transition);
+}
+.authing-theme-demo__stage[data-theme='dark'] .authing-theme-demo__wipe {
+  clip-path: inset(0 var(--screen-side) 0 0);
+}
+
+.authing-theme-demo__switch {
+  position: absolute;
+  z-index: 2;
+  top: 67.0833%;
+  left: 18.4635%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: white;
+  background: transparent;
+  cursor: pointer;
+  transition: left var(--authing-transition);
+}
+.authing-theme-demo__stage[data-theme='dark'] .authing-theme-demo__switch { left: 81.6927% }
+
+.authing-theme-demo__handle {
+  display: grid;
+  place-items: center;
+  width: max(24px, calc(2.7604 * var(--authing-theme-unit)));
+  height: max(42px, calc(6.3021 * var(--authing-theme-unit)));
+  border: 1px solid #ffffff9c;
+  border-radius: 999px;
+  background: #171c2b55;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 2px 16px #01095285;
+}
+
+.authing-theme-demo__handle img { width: max(12px, calc(1.5625 * var(--authing-theme-unit))); height: auto; }
+.authing-theme-demo__switch:focus-visible { outline: none; }
+.authing-theme-demo__switch:focus-visible .authing-theme-demo__handle {
+  outline: 2px solid #165dff;
+  outline-offset: 3px;
+}
+
+.authing-theme-demo__error { margin: 0; color: var(--muted); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .authing-theme-demo__stage { --authing-transition: 0ms; }
+}
+
+.authing-theme-demo__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.authing-theme-demo__controls > aside { flex: 1 1 420px; }
+
+.authing-theme-demo__playback {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #262626;
+  border-radius: 9px;
+  color: var(--muted);
+  background: var(--panel);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.authing-theme-demo__playback:hover { color: #fff; border-color: #555; }
+.authing-theme-demo__playback:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }

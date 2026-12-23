@@ -1,0 +1,15 @@
+.fg02 { position: relative; aspect-ratio: 16 / 9; width: 100%; overflow: hidden; background: #101010; }
+.fg02__drawing, .fg02__poster, .fg02__drawing > svg { display: block; width: 100%; height: 100%; }
+.fg02[data-running="false"] :is([data-fg02-beat], [data-fg02-reveal]) { opacity: 0; }
+.fg02[data-running="true"] [data-fg02-beat] { animation: fg02-reveal var(--fg02-time) cubic-bezier(.3, 0, .24, 1) var(--fg02-delay) both; }
+.fg02 [data-fg02-beat="roles"] { --fg02-time: .43s; --fg02-delay: .04s; }
+.fg02 [data-fg02-beat="sides"] { --fg02-time: .44s; --fg02-delay: .10s; }
+.fg02 [data-fg02-beat="core"] { --fg02-time: .44s; --fg02-delay: .65s; }
+.fg02 [data-fg02-beat="unify"] { --fg02-time: .40s; --fg02-delay: 1.10s; }
+.fg02 [data-fg02-beat="goal"] { --fg02-time: .47s; --fg02-delay: 1.53s; }
+.fg02 [data-fg02-beat="beam"] { --fg02-time: .66s; --fg02-delay: .65s; }
+.fg02[data-running="true"] [data-fg02-reveal="left"] { animation: fg02-left .50s cubic-bezier(.34,.08,.27,1) .37s both; }
+.fg02[data-running="true"] [data-fg02-reveal="right"] { animation: fg02-right .50s cubic-bezier(.34,.08,.27,1) .37s both; }
+@keyframes fg02-reveal { from { opacity: 0 } to { opacity: 1 } }
+@keyframes fg02-left { from { clip-path: inset(0 100% 0 0); opacity: 0 } 20% { opacity: 1 } to { clip-path: inset(0); opacity: 1 } }
+@keyframes fg02-right { from { clip-path: inset(0 0 0 100%); opacity: 0 } 20% { opacity: 1 } to { clip-path: inset(0); opacity: 1 } }

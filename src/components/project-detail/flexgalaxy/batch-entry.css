@@ -1,0 +1,629 @@
+.fg-be-stage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  overflow: clip;
+  background: #eaf1fe;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fg-be-stage *,
+.fg-be-stage *::before,
+.fg-be-stage *::after {
+  box-sizing: border-box;
+}
+
+.fg-be-artboard {
+  width: 1920px;
+  height: 1080px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: top left;
+  overflow: clip;
+  font-family: "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.fg-be-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  display: block;
+  pointer-events: none;
+}
+
+/* Keep the original slide intact; play only the PC screen, not its background. */
+.fg-be-pc-original {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  display: block;
+  clip-path: inset(272px 1357px 58px 0 round 0 12px 12px 0);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Foreground Phone Screen Container & Titanium Bezel (Figma 10957:495282)
+   ========================================================================== */
+.fg-be-phone-original-frame {
+  position: absolute;
+  display: block;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.fg-be-phone-screen {
+  position: absolute;
+  overflow: hidden;
+  background: #1b1b1d;
+  box-shadow: 0 26.94px 35.13px -4.68px rgba(4, 24, 115, 0.3);
+  z-index: 2;
+}
+
+.fg-be-mobile {
+  position: relative;
+  overflow: visible;
+  background: #1b1b1d;
+}
+
+/* ==========================================================================
+   Screen Layers & GPU Crossfade
+   ========================================================================== */
+.fg-be-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 200ms;
+  will-change: opacity;
+}
+
+.fg-be-layer--dark {
+  background: #1d2129;
+}
+
+.fg-be-layer[data-visible='true'] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+.fg-be-screen-img {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  transform: scale(var(--fg-be-screen-image-scale));
+  transform-origin: bottom left;
+  display: block;
+  pointer-events: none;
+}
+
+.fg-be-screen-overlay {
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+  will-change: opacity;
+}
+
+.fg-be-screen-overlay[data-visible='true'] {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Interactive Hotspots inside Phone Viewport
+   ========================================================================== */
+.fg-be-hotspot {
+  position: absolute;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  z-index: 8;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+@media (hover: hover) {
+  .fg-be-hotspot:hover {
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.45);
+  }
+}
+
+.fg-be-hotspot:focus-visible {
+  outline: 2px solid #165dff;
+  outline-offset: 2px;
+}
+
+.fg-be-hotspot--next-product {
+  left: 200.5px;
+  top: 752px;
+  width: 180.5px;
+  height: 36px;
+}
+
+.fg-be-hotspot--next-backfill {
+  left: 263.33px;
+  top: 752px;
+  width: 117.67px;
+  height: 36px;
+}
+
+.fg-be-hotspot--continue-add {
+  left: 12px;
+  top: 752px;
+  width: 180.5px;
+  height: 36px;
+}
+
+/* Two synchronized pulses; the button artwork lives in the screen bitmap. */
+.fg-be-hotspot-flash,
+.fg-be-hotspot-dim,
+.fg-be-hotspot-flash::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.fg-be-hotspot-flash {
+  z-index: 9;
+}
+
+.fg-be-hotspot-flash::after {
+  content: '';
+  outline: 4px solid #165dff;
+  animation: fg-be-hint-outline 900ms linear both;
+}
+
+.fg-be-hotspot-dim {
+  background: #f2f4f5;
+  animation: fg-be-hint-dim 900ms linear both;
+}
+
+@keyframes fg-be-hint-outline {
+  0%, 100% { opacity: 0; }
+  16%, 27%, 62%, 73% { opacity: 1; }
+  42% { opacity: .25; }
+}
+
+@keyframes fg-be-hint-dim {
+  0%, 42%, 100% { opacity: 0; }
+  16%, 27%, 62%, 73% { opacity: .4; }
+}
+
+@keyframes fg-be-hint-static {
+  from, to { opacity: 1; }
+}
+
+@keyframes fg-be-dim-static {
+  from, to { opacity: .4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fg-be-hotspot-flash::after { animation: fg-be-hint-static 360ms linear; opacity: 0; }
+  .fg-be-hotspot-dim { animation: fg-be-dim-static 360ms linear; opacity: 0; }
+}
+
+@media (hover: hover) {
+  .fg-be-hotspot--continue-add:hover {
+    background: rgba(22, 93, 255, 0.08);
+    box-shadow: inset 0 0 0 1.5px rgba(22, 93, 255, 0.35);
+  }
+}
+
+/* ==========================================================================
+   Subtle Focus & Tap Feedback Cues
+   ========================================================================== */
+.fg-be-card-pulse {
+  position: absolute;
+  left: 16px;
+  top: 234px;
+  width: 361px;
+  height: 86px;
+  border-radius: 8px;
+  pointer-events: none;
+  box-shadow: 0 0 0 0 rgba(22, 93, 255, 0.45);
+  animation: fg-be-card-pulse 420ms ease-out forwards;
+}
+
+.fg-be-tap-ring {
+  position: absolute;
+  border-radius: 6px;
+  background: rgba(22, 93, 255, 0.14);
+  border: 1.5px solid rgba(22, 93, 255, 0.55);
+  pointer-events: none;
+  z-index: 6;
+  animation: fg-be-tap-feedback 260ms ease-out forwards;
+}
+
+.fg-be-tap-ring--scan-add {
+  left: 16px;
+  top: 474px;
+  width: 361px;
+  height: 44px;
+}
+
+.fg-be-tap-ring--continue-scan {
+  left: 16px;
+  top: 167px;
+  width: 176.5px;
+  height: 40px;
+}
+
+.fg-be-tap-ring--submit-scan {
+  left: 200.5px;
+  top: 167px;
+  width: 176.5px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+.fg-be-tap-ring--submit-wg {
+  left: 263.33px;
+  top: 752px;
+  width: 117.67px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+.fg-be-workgroup-focus {
+  position: absolute;
+  left: 16px;
+  top: 484px;
+  width: 361px;
+  height: 40px;
+  border-radius: 6px;
+  pointer-events: none;
+  animation: fg-be-field-focus 520ms ease-out forwards;
+}
+
+/* ==========================================================================
+   Scanner Viewfinder Laser Sweep (550ms down + 550ms back)
+   ========================================================================== */
+.fg-be-viewfinder {
+  position: absolute;
+  left: 58.46px;
+  top: 247.96px;
+  width: 274px;
+  height: 274px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.fg-be-laser-sweep {
+  position: absolute;
+  left: 1px;
+  top: -139px;
+  width: 272px;
+  height: 147px;
+  will-change: transform;
+  animation: fg-be-laser-sweep 1100ms linear forwards;
+}
+
+.fg-be-laser-trail {
+  width: 100%;
+  height: 144px;
+  background: linear-gradient(
+    to top,
+    rgba(69, 137, 255, 0.28) 0%,
+    rgba(69, 137, 255, 0.12) 48%,
+    rgba(69, 137, 255, 0) 100%
+  );
+}
+
+.fg-be-laser-line {
+  width: 100%;
+  height: 3px;
+  background: #0f62fe;
+  box-shadow:
+    0 0 10px 2px rgba(15, 98, 254, 0.72),
+    0 0 22px 4px rgba(69, 137, 255, 0.45);
+}
+
+/* ==========================================================================
+   Green Checkmark Circle Pop (220ms) + Checkmark Stroke Draw (300ms)
+   ========================================================================== */
+.fg-be-scan-check,
+.fg-be-final-check {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  pointer-events: none;
+  z-index: 6;
+  will-change: transform, opacity;
+  animation: fg-be-check-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.fg-be-scan-check {
+  left: 171.46px;
+  top: 360.96px;
+}
+
+.fg-be-final-check {
+  left: 172.5px;
+  top: 338px;
+}
+
+.fg-be-check-white-underlay {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.fg-be-check-svg {
+  position: relative;
+  display: block;
+  width: 48px;
+  height: 48px;
+}
+
+.fg-be-check-draw-veil {
+  position: absolute;
+  left: 11px;
+  top: 14px;
+  width: 26px;
+  height: 20px;
+  border-radius: 4px;
+  background: #00b42a;
+  transform-origin: right center;
+  will-change: transform;
+  animation: fg-be-check-wipe 300ms ease-in-out 180ms forwards;
+}
+
+/* ==========================================================================
+   Scan Confirmation Bottom Sheets (full group aligned to the shared footer baseline)
+   ========================================================================== */
+.fg-be-sheet {
+  position: absolute;
+  left: 0;
+  bottom: 52px; /* Leave the same browser / safe-area footer as adjacent states. */
+  width: 393px;
+  height: 219px; /* Keep all content; clip only the old, redundant 28px white padding. */
+  overflow: hidden;
+  z-index: 7;
+  opacity: 0;
+  transform: translate3d(0, 32px, 0);
+  pointer-events: none;
+  box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.14);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease-out;
+  will-change: transform, opacity;
+}
+
+.fg-be-sheet img {
+  display: block;
+  width: 393px;
+  height: 247px;
+}
+
+.fg-be-sheet[data-visible='true'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ==========================================================================
+   Auto-Backfill Serial Row Highlights (FS20250943 & FS20250944)
+   ========================================================================== */
+.fg-be-serial-highlight {
+  position: absolute;
+  left: 16px;
+  width: 280px;
+  height: 36px;
+  border-radius: 4px;
+  pointer-events: none;
+  opacity: 0;
+  border: 1.5px solid #165dff;
+  background: rgba(22, 93, 255, 0.08);
+}
+
+.fg-be-serial-highlight--1 {
+  top: 234px;
+  animation: fg-be-row-glow 760ms ease-out 120ms forwards;
+}
+
+.fg-be-serial-highlight--2 {
+  top: 294px;
+  animation: fg-be-row-glow 760ms ease-out 240ms forwards;
+}
+
+/* ==========================================================================
+   Workgroup Submit Loading Spinner & Final Success Reveal
+   ========================================================================== */
+.fg-be-loading-slot {
+  position: absolute;
+  left: 169px;
+  top: 335px;
+  width: 55px;
+  height: 55px;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.fg-be-loading-spinner {
+  transform-origin: 24px 24px;
+  animation: fg-be-spin 720ms linear infinite;
+}
+
+.fg-be-final-check-backdrop {
+  position: absolute;
+  left: 169px;
+  top: 335px;
+  width: 55px;
+  height: 55px;
+  background: #ffffff;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.fg-be-success-copy-veil {
+  position: absolute;
+  left: 24px;
+  top: 398px;
+  width: 345px;
+  height: 58px;
+  background: #ffffff;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 220ms ease-out;
+  z-index: 5;
+}
+
+.fg-be-success-actions-veil {
+  position: absolute;
+  left: 0;
+  top: 740px;
+  width: 393px;
+  height: 60px;
+  background: #ffffff;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 220ms ease-out;
+  z-index: 5;
+}
+
+.fg-be-success-copy-veil[data-revealed='true'],
+.fg-be-success-actions-veil[data-revealed='true'] {
+  opacity: 0;
+}
+
+/* ==========================================================================
+   Keyframes (All GPU Transform / Opacity Only)
+   ========================================================================== */
+@keyframes fg-be-laser-sweep {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 258px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fg-be-check-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fg-be-check-wipe {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes fg-be-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fg-be-card-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(22, 93, 255, 0.42);
+    background: rgba(22, 93, 255, 0.08);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgba(22, 93, 255, 0);
+    background: rgba(22, 93, 255, 0);
+  }
+}
+
+@keyframes fg-be-tap-feedback {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes fg-be-field-focus {
+  0% {
+    box-shadow: 0 0 0 2px rgba(22, 93, 255, 0.45);
+    background: rgba(22, 93, 255, 0.05);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(22, 93, 255, 0);
+    background: rgba(22, 93, 255, 0);
+  }
+}
+
+@keyframes fg-be-row-glow {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  30% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fg-be-layer,
+  .fg-be-screen-overlay,
+  .fg-be-sheet,
+  .fg-be-success-copy-veil,
+  .fg-be-success-actions-veil {
+    transition: none;
+  }
+
+  .fg-be-laser-sweep,
+  .fg-be-scan-check,
+  .fg-be-final-check,
+  .fg-be-check-draw-veil,
+  .fg-be-card-pulse,
+  .fg-be-tap-ring,
+  .fg-be-workgroup-focus,
+  .fg-be-serial-highlight {
+    animation: none;
+  }
+
+  .fg-be-check-draw-veil {
+    transform: scaleX(0);
+  }
+}
+
+/* Exact top-right crop from P20. The 438px card ends at the right column's x=1860. */

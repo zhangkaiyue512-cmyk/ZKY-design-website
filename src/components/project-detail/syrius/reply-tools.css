@@ -1,0 +1,8 @@
+.p10-message small,
+.p10-answer-feedback time,
+.p11-user-message small,
+.p11-answer-actions > span,
+.p12-user small,
+.p12-answer-tools > span {
+  color:#4e5969;
+}

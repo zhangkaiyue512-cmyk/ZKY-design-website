@@ -1,0 +1,24 @@
+.syrius-warehouse-selector {
+  box-sizing:border-box; position:absolute; top:7px; right:16px;
+  width:192px; height:34px; padding:2px; display:flex; gap:8px; align-items:center;
+  border:1px solid #ffffff94; border-radius:16px;
+  background:linear-gradient(180deg,#ffffff5c,#ffffff2e),#ffffff33;
+  backdrop-filter:blur(18px);
+  box-shadow:0 2px 5px #00000003,0 4px 10px #33416505,inset 0 1px #ffffff85,inset 0 -1px #ffffff2e;
+}
+.syrius-warehouse-trigger {
+  box-sizing:border-box; flex:none; width:150px; height:28px; padding:0 8px;
+  display:flex; justify-content:space-between; align-items:center;
+  border:1px solid #e5e6eb; border-radius:12px;
+  font:400 12px/20px "PingFang SC",sans-serif; color:#1d2129; white-space:nowrap;
+}
+.syrius-warehouse-trigger > span { display:flex; align-items:center; gap:4px; }
+.syrius-warehouse-trigger img,.syrius-warehouse-avatar { display:block; max-width:none; flex:none; }
+.syrius-warehouse-trigger > span > img { width:16px; height:16px; }
+.syrius-warehouse-trigger > img { width:12px; height:12px; }
+.syrius-warehouse-avatar { width:28px; height:28px; border-radius:50%; object-fit:cover; }
+.syrius-warehouse-selector[data-embedded] {
+  /* The original frame already contains the glass background, border and avatar. */
+  background:none; border-color:transparent; box-shadow:none; backdrop-filter:none;
+}
+.syrius-warehouse-selector[data-embedded] .syrius-warehouse-trigger { border-color:transparent; }

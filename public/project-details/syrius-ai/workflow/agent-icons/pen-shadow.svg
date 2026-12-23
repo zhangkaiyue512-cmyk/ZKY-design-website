@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10.8688" height="12.1661" viewBox="0 0 10.8688 12.1661" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Pen-shadow">
+<g id="Vector" opacity="0.3" filter="url(#filter0_f_0_445)">
+<path d="M1.80474 9.76234C1.6458 10.0802 1.67986 10.2959 1.90691 10.4094C2.06585 10.523 2.28155 10.4435 2.55401 10.171L2.9627 9.66017L4.01849 9.31959C4.17742 9.25147 4.33636 9.1266 4.49529 8.94495L8.37786 4.34717C8.51409 4.16553 8.52544 3.98389 8.41192 3.80225L8.92278 3.22327C9.26336 2.83729 9.24065 2.47401 8.85467 2.13343L8.61626 1.92908C8.18487 1.61121 7.78753 1.63392 7.42425 1.9972L6.91338 2.64429C6.77715 2.59888 6.61822 2.6897 6.43658 2.91675L2.48589 7.61671C2.32696 7.84376 2.12261 8.4568 1.87286 9.45582L1.80474 9.76234Z" fill="#343434" stroke-width="0.0381445" stroke-linecap="round" stroke-linejoin="round" stroke="#343434"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_0_445" x="5.58794e-08" y="-3.91155e-08" width="10.8688" height="12.1661" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="0.84375" result="effect1_foregroundBlur_0_445"/>
+</filter>
+</defs>
+</svg>

@@ -7,11 +7,22 @@ export interface ProjectImage extends MediaSize {
   type: 'image'
   src: string
   alt: string
-  sourceNode?: string
   srcSet?: string
   sizes?: string
+  /** Optional larger image loaded only in the gallery preview. */
   previewSrc?: string
+  sourceNode?: string
+  /** Stable asset ID for body images that can be targeted by long-image anchors. */
   assetId?: string
+  /** Replaces the static artwork with a native interactive component while keeping gallery numbering. */
+  interactive?:
+    | 'flexgalaxy-site-context'
+    | 'flexgalaxy-navigation-motion'
+    | 'flexgalaxy-map-folders'
+    | 'flexgalaxy-dispatch'
+    | 'flexgalaxy-spatial-link'
+    | 'flexgalaxy-batch-entry'
+    | 'flexgalaxy-visual-reuse'
 }
 
 export type ContentBlock = ProjectImage
@@ -35,8 +46,26 @@ export interface ProjectSubsection {
 export interface ProjectChapter {
   id: string
   title: string
+  navigationTitle?: string
   summary: string
   subsections: ProjectSubsection[]
+}
+
+export interface LongImageAnchor {
+  id: string
+  chapterId: string
+  assetId: string
+  label: string
+  /** Vertical ratio from the top of the full, uncropped image, between 0 and 1. */
+  ratio: number
+  order: number
+  visible: boolean
+}
+
+export interface LongImageAnchorConfig {
+  version: 1
+  labelStyle?: 'number' | 'label'
+  anchors: readonly LongImageAnchor[]
 }
 
 export interface ProjectDetail {
@@ -49,6 +78,7 @@ export interface ProjectDetail {
   cover: ProjectImage
   chapters: ProjectChapter[]
   recommendations: string[]
+  longImageAnchors?: LongImageAnchorConfig
 }
 
 export const chapterNumber = (index: number) => String(index + 1).padStart(2, '0')

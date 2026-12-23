@@ -18,7 +18,7 @@ function LocationMark() {
 export function HomeHero() {
   const portraitSrcSet =
     '/hero/hero-portrait-1280.webp 1280w, /hero/hero-portrait-1920.webp 1920w, /hero/hero-portrait-2560.webp 2560w, /hero/hero-portrait-3840.webp 3840w'
-  const portraitSizes = '(max-width: 809px) 1418px, 100vw'
+  const portraitSizes = 'max(100vw, 195svh)'
 
   return (
     <header className="home-hero" id="hero" lang="zh-CN">
