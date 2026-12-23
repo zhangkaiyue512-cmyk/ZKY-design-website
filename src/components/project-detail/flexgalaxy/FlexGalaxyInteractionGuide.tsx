@@ -31,6 +31,7 @@ const SITE_CONTEXT_STEPS: readonly GuideStepItem[] = [
   { key: 'selector', title: '选择仓库', description: '打开场地选择器', src: `${guideAssets}/site-context-selector.png`, crop: 'selector' },
   { key: 'warehouse', title: '切换场地', description: '选择目标仓库', src: `${guideAssets}/site-context-selector.png`, crop: 'warehouse' },
   { key: 'results', title: '查看结果', description: '查看新仓数据', src: `${guideAssets}/site-context-results.png`, crop: 'results' },
+  { key: 'full-flow', title: '查看完整流程', description: '连续演示选仓、切换及结果', src: `${guideAssets}/site-context-selector.png`, crop: 'selector' },
 ]
 
 const MAP_FOLDER_STEPS: readonly GuideStepItem[] = [

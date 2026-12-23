@@ -61,7 +61,17 @@ function keepPreviousPagesAssets(): Plugin {
       const html = await (await get(origin + base + '?preserve_previous=' + Date.now())).text()
       const entries = names(html)
       if (!entries.some(name => name.startsWith('index-') && name.endsWith('.js'))) throw new Error('Previous release entry script not found')
-      const pending = new Set(entries)
+      // Keep one extra release during rapid hotfixes so a tab that survived the
+      // last deployment is not stranded by the next deployment.
+      const historyFile = 'pages-previous-entries.txt'
+      const historyResponse = await fetch(origin + base + historyFile + '?check=' + Date.now(), {
+        redirect: 'error', signal: AbortSignal.timeout(18000),
+      })
+      if (!historyResponse.ok && historyResponse.status !== 404) throw new Error('Previous Pages release history unavailable')
+      const previousEntries = historyResponse.ok
+        ? (await historyResponse.text()).trim().split(/\s+/).filter(name => /^[A-Za-z0-9][A-Za-z0-9_-]*-[A-Za-z0-9_-]{6,}\.(?:js|css)$/.test(name)).slice(0, 12)
+        : ['index-BwqCBPIO.js', 'index-DqZbaJiL.css']
+      const pending = new Set([...entries, ...previousEntries])
       const seen = new Set<string>()
       const dir = resolve(output, 'assets')
       mkdirSync(dir, { recursive: true })
@@ -102,6 +112,7 @@ function keepPreviousPagesAssets(): Plugin {
           else copyFileSync(resolve(dir, fresh), oldPath)
         }
       }
+      writeFileSync(resolve(output, historyFile), [...new Set(entries)].slice(0, 12).join('\n') + '\n')
       console.log(`Preserved ${copied} previous Pages assets (${seen.size} verified)`)
     },
   }

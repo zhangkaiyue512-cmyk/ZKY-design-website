@@ -140,8 +140,7 @@ function FlexGalaxyInteractiveGalleryPreview({ image }: { image: GalleryImage })
   const stage = useRef<HTMLDivElement>(null)
   const pendingFrame = useRef(0)
   const [activeStep, setActiveStep] = useState<number>()
-  const stepsVariant = interactive === 'flexgalaxy-site-context' ? 'site-context'
-    : interactive === 'flexgalaxy-map-folders' ? 'map-folders' : undefined
+  const stepsVariant = interactive === 'flexgalaxy-map-folders' ? 'map-folders' : undefined
 
   useEffect(() => () => cancelAnimationFrame(pendingFrame.current), [])
 
@@ -154,24 +153,7 @@ function FlexGalaxyInteractiveGalleryPreview({ image }: { image: GalleryImage })
       if (!root) return
       const find = (selector: string) => root.querySelector<HTMLButtonElement>(selector)
       const complete = () => setActiveStep(step)
-      if (stepsVariant === 'site-context') {
-        const toggle = find('[data-testid="fg-warehouse-trigger"]')
-        if (toggle && !toggle.disabled) {
-          if (step === 2 && root.querySelector('[data-active-view="workbench"]')) {
-            if (toggle.getAttribute('aria-expanded') === 'true') toggle.click()
-            complete()
-            return
-          }
-          if (toggle.getAttribute('aria-expanded') !== 'true') toggle.click()
-          if (step === 0) { complete(); return }
-          const target = find('[data-testid="fg-warehouse-dropdown"] [role="option"][aria-selected="false"]:not([disabled])')
-          if (target && !initiated) {
-            initiated = true
-            target.click()
-            if (step === 1) { complete(); return }
-          }
-        }
-      } else if (stepsVariant === 'map-folders') {
+      if (stepsVariant === 'map-folders') {
         const folder = find('[data-testid="fg-mf-folder-btn-f2"]')
         if (folder?.getAttribute('aria-pressed') === 'false' && !initiated) {
           initiated = true
@@ -213,7 +195,7 @@ function FlexGalaxyInteractiveGalleryPreview({ image }: { image: GalleryImage })
         interactive === 'flexgalaxy-navigation-motion' && 'fg-gallery-demo__artwork--navigation',
       ].filter(Boolean).join(' ')}>
         <InteractiveArtwork image={previewArtwork(image, interactive)} navigationPlaybackRef={playbackRef}
-          eagerPoster={interactive === "flexgalaxy-navigation-motion"} />
+          galleryPreview={interactive === "flexgalaxy-site-context"} eagerPoster={interactive === "flexgalaxy-navigation-motion"} />
       </div>
       {stepsVariant && <FlexGalaxyInteractionGuide variant={stepsVariant} activeStep={activeStep} onSelectStep={selectStep} />}
       {interactive === 'flexgalaxy-navigation-motion' && (

@@ -16,6 +16,7 @@ import {
   type WarehouseDashboardData,
   type WarehouseId,
 } from "./flexgalaxyData";
+import { FlexGalaxyInteractionGuide } from "./FlexGalaxyInteractionGuide";
 import "./flexgalaxy-hotspot.css";
 import "./flexgalaxy.css";
 
@@ -38,6 +39,7 @@ export interface FlexGalaxyShowcaseHandle {
 
 export interface FlexGalaxyWarehouseShowcaseProps {
   className?: string;
+  withGuide?: boolean;
   onStateChange?: (state: FlexGalaxyShowcaseState) => void;
 }
 
@@ -47,6 +49,38 @@ const TOAST_DURATION_MS = 2000;
 const COUNTING_DURATION_MS = 960;
 const HOTSPOT_DURATION_MS = 920;
 const CARD_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+const FRAME_PULLBACK_MS = 460; // Keep in sync with .fg-device-frame.
+const mediaRoot = `${import.meta.env.BASE_URL}images/flexgalaxy/`;
+const dashboardMedia = {
+  sanlitun: ["wb-sanlitun.png", "wb-sanlitun-nav-no-chevron.webp", "task-sanlitun-figma.png", "rank-sanlitun-figma.png"],
+  shanghai: ["wb-shanghai.png", "wb-shanghai-nav-no-chevron.webp", "rank-medal-1-display.webp", "rank-avatar-1.png"],
+} as const;
+// CSS background images do not expose a ready event. Decode the actual destination
+// sources on demand before replacing the current frame, including on older Safari.
+const dashboardCache = new Map<WarehouseId, Promise<HTMLImageElement[]>>();
+function prepareDashboard(warehouse: WarehouseId) {
+  const cached = dashboardCache.get(warehouse);
+  if (cached) return cached;
+  const ready = Promise.all(dashboardMedia[warehouse].map(file => new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    const timer = window.setTimeout(() => finish(false), 15000);
+    function finish(ok: boolean) {
+      window.clearTimeout(timer);
+      image.onload = image.onerror = null;
+      if (ok) resolve(image); else reject(new Error("Dashboard image unavailable"));
+    }
+    image.onerror = () => finish(false);
+    image.onload = () => {
+      if (typeof image.decode !== "function") { finish(image.naturalWidth > 0); return; }
+      image.decode().then(() => finish(true), () => finish(image.complete && image.naturalWidth > 0));
+    };
+    image.src = mediaRoot + file;
+  })));
+  dashboardCache.set(warehouse, ready);
+  void ready.catch(() => { if (dashboardCache.get(warehouse) === ready) dashboardCache.delete(warehouse); });
+  return ready;
+}
 
 function useCountUp(
   target: number,
@@ -104,7 +138,7 @@ const srOnlyStyle: React.CSSProperties = {
   border: 0,
 };
 
-/* Fallback Order Data UI for x: 1113..1440 / y: 768..1006 during Keyframe 1 -> Keyframe 2 zoom */
+/* The orders canvas has one renderer. The original crop supplies only the sidebar and top bar. */
 const OrderDataFallbackView: React.FC<{ data: WarehouseDashboardData }> = ({
   data,
 }) => {
@@ -145,7 +179,7 @@ const OrderDataFallbackView: React.FC<{ data: WarehouseDashboardData }> = ({
       <div className="fg-body-shell">
         {/* The original Figma screen already contains the complete sidebar.
             Reserve its width for the fallback orders content without drawing it again. */}
-        <div className="fg-sidebar" aria-hidden="true" />
+        <div className="fg-sidebar fg-orders-sidebar" aria-hidden="true" />
 
         <div className="fg-order-main" data-testid="fg-orders-view">
           <div className="fg-order-breadcrumb">
@@ -191,16 +225,19 @@ const OrderDataFallbackView: React.FC<{ data: WarehouseDashboardData }> = ({
               <span className="fg-order-seg-tab">上架</span>
             </div>
             <table className="fg-order-table">
+              <colgroup>{[64, 94, 248, 126, 84, 164, 98, 126].map((w, i) => <col key={i} style={{ width: `${w / 1004 * 100}%` }} />)}</colgroup>
+              <thead><tr>{["优先级", "订单编号", "客户", "波次号", "状态", "开始时间", "耗时", "进度"].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
               <tbody>
                 {ORDER_TABLE_ROWS.map((row) => (
                   <tr key={row.orderNo}>
-                    <td style={{ width: 90 }}><span className="fg-order-link">{row.orderNo}</span></td>
+                    <td><span className={`fg-order-prio is-${row.priority.toLowerCase()}`}>{row.priority}</span></td>
+                    <td><span className="fg-order-link">{row.orderNo}</span></td>
                     <td>{row.customer}</td>
-                    <td style={{ width: 120 }}><span className="fg-order-link">{row.waveNo}</span></td>
-                    <td style={{ width: 90 }}>{row.status}</td>
-                    <td style={{ width: 160 }}>{row.startTime}</td>
-                    <td style={{ width: 90 }}>{row.duration}</td>
-                    <td style={{ width: 80 }}>{row.progress}%</td>
+                    <td><span className="fg-order-link">{row.waveNo}</span></td>
+                    <td><span className={`fg-order-status-tag is-${{ "未开始": "idle", "作业中": "running", "已完成": "done", "缺货": "short" }[row.status]}`}>{row.status}</span></td>
+                    <td>{row.startTime}</td>
+                    <td>{row.duration}</td>
+                    <td>{row.progress}%</td>
                   </tr>
                 ))}
               </tbody>
@@ -209,12 +246,6 @@ const OrderDataFallbackView: React.FC<{ data: WarehouseDashboardData }> = ({
         </div>
       </div>
 
-      {/* Pixel-Exact Figma Keyframe 1 Screen Overlay (1113x768) */}
-      <img
-        src="/images/flexgalaxy/kf1-orders-no-chevron.webp"
-        alt=""
-        className="fg-kf1-figma-overlay"
-      />
       {/* Top Navbar Slice Above Dropdown Panel (z-index: 41 > dropdown 35) */}
       <div className="fg-kf1-nav-slice" aria-hidden="true" />
     </div>
@@ -235,15 +266,9 @@ const PixelExactWorkbenchView: React.FC<WorkbenchLayerProps> = ({
   isCounting,
 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const wbImg =
-    activeWarehouse === "sanlitun"
-      ? "/images/flexgalaxy/wb-sanlitun.png"
-      : "/images/flexgalaxy/wb-shanghai.png";
-
-  const navImg =
-    activeWarehouse === "sanlitun"
-      ? "/images/flexgalaxy/wb-sanlitun-nav-no-chevron.webp"
-      : "/images/flexgalaxy/wb-shanghai-nav-no-chevron.webp";
+  const media = dashboardMedia[activeWarehouse];
+  const wbImg = mediaRoot + media[0];
+  const navImg = mediaRoot + media[1];
 
   const kpiRateStr = useCountUp(data.kpiRate.rate, revealRunId, {
     delayMs: 40,
@@ -275,20 +300,13 @@ const PixelExactWorkbenchView: React.FC<WorkbenchLayerProps> = ({
     durationMs: 590,
   });
 
-  const cardAnim = (delaySec: number) =>
-    revealRunId > 0 && !shouldReduceMotion
-      ? {
-          initial: { opacity: 0 },
-          animate: { opacity: 1 },
-          transition: { duration: 0.4, delay: 0.18 + delaySec, ease: CARD_EASE },
-        }
-      : {
-          initial: false as const,
-          animate: { opacity: 1 },
-        };
+  // All card shells join one browser animation timeline in the same render.
+  // Order follows their physical rows on the artboard, not network completion.
+  const cardOrder = (order: number) => ({ "data-fg-reveal-order": order });
 
   return (
-    <div className="fg-wb-canvas" data-testid="fg-workbench-view">
+    <div className="fg-wb-canvas" data-testid="fg-workbench-view"
+      data-fg-reveal={revealRunId > 0 && !shouldReduceMotion ? "ordered" : undefined}>
       {/* Pixel-Exact Static Top Nav, Left Sidebar, and Breadcrumb/Scope Header */}
       <div
         className="fg-wb-static-nav"
@@ -320,7 +338,7 @@ const PixelExactWorkbenchView: React.FC<WorkbenchLayerProps> = ({
           backgroundImage: `url(${wbImg})`,
           backgroundPosition: "-188px -120px",
         }}
-        {...cardAnim(0)}
+        {...cardOrder(1)}
       >
         {isCounting && !shouldReduceMotion ? (
           <span
@@ -356,7 +374,7 @@ const PixelExactWorkbenchView: React.FC<WorkbenchLayerProps> = ({
           backgroundImage: `url(${wbImg})`,
           backgroundPosition: "-484.7px -120px",
         }}
-        {...cardAnim(0.07)}
+        {...cardOrder(2)}
       >
         {isCounting && !shouldReduceMotion ? (
           <span
@@ -392,7 +410,7 @@ const PixelExactWorkbenchView: React.FC<WorkbenchLayerProps> = ({
           backgroundImage: `url(${wbImg})`,
           backgroundPosition: "-781.3px -120px",
         }}
-        {...cardAnim(0.14)}
+        {...cardOrder(3)}
       >
         {isCounting && !shouldReduceMotion ? (
           <span
@@ -428,7 +446,7 @@ const PixelExactWorkbenchView: React.FC<WorkbenchLayerProps> = ({
           backgroundImage: `url(${wbImg})`,
           backgroundPosition: "-1082px -120px",
         }}
-        {...cardAnim(0.2)}
+        {...cardOrder(4)}
       />
 
       {/* Card 5: 作业完成趋势 (Card Stagger + Left-to-Right Curve Reveal) */}
@@ -443,7 +461,7 @@ const PixelExactWorkbenchView: React.FC<WorkbenchLayerProps> = ({
           backgroundImage: `url(${wbImg})`,
           backgroundPosition: "-188px -260px",
         }}
-        {...cardAnim(0.16)}
+        {...cardOrder(5)}
       >
         {isCounting && revealRunId > 0 && !shouldReduceMotion && (
           <>
@@ -483,7 +501,7 @@ const PixelExactWorkbenchView: React.FC<WorkbenchLayerProps> = ({
           backgroundImage: `url(${wbImg})`,
           backgroundPosition: "-635px -260px",
         }}
-        {...cardAnim(0.23)}
+        {...cardOrder(6)}
       >
         {isCounting && revealRunId > 0 && !shouldReduceMotion && (
           <>
@@ -523,7 +541,7 @@ const PixelExactWorkbenchView: React.FC<WorkbenchLayerProps> = ({
           backgroundImage: `url(${wbImg})`,
           backgroundPosition: "-1082px -418px",
         }}
-        {...cardAnim(0.29)}
+        {...cardOrder(7)}
       />
 
       {/* Card 8: 任务执行监控 (Sanlitun: Figma slice; Shanghai: unified live card) */}
@@ -538,7 +556,7 @@ const PixelExactWorkbenchView: React.FC<WorkbenchLayerProps> = ({
                 width: 878,
                 height: 483,
                 backgroundColor: "#ffffff",
-                backgroundImage: "url(/images/flexgalaxy/task-sanlitun-figma.png)",
+                backgroundImage: `url(${mediaRoot}${media[2]})`,
                 backgroundSize: "878px auto",
                 backgroundPosition: "0 0",
               }
@@ -550,7 +568,7 @@ const PixelExactWorkbenchView: React.FC<WorkbenchLayerProps> = ({
                 backgroundColor: "#ffffff",
               }
         }
-        {...cardAnim(0.3)}
+        {...cardOrder(8)}
       >
         {activeWarehouse === "sanlitun" && isCounting && !shouldReduceMotion && (
           <>
@@ -653,17 +671,17 @@ const PixelExactWorkbenchView: React.FC<WorkbenchLayerProps> = ({
             width: 338,
             height: 117,
             backgroundColor: "#ffffff",
-            backgroundImage: "url(/images/flexgalaxy/rank-sanlitun-figma.png)",
+            backgroundImage: `url(${mediaRoot}${media[3]})`,
             backgroundSize: "338px auto",
             backgroundPosition: "0 0",
           }}
-          {...cardAnim(0.36)}
+          {...cardOrder(9)}
         />
       ) : (
         <motion.div
           key={`rank-${activeWarehouse}-${revealRunId}`}
           className="fg-wb-ranking-shanghai"
-          {...cardAnim(0.36)}
+          {...cardOrder(9)}
         >
           <div className="fg-panel-header">
             <div className="fg-panel-title-wrap">
@@ -673,8 +691,8 @@ const PixelExactWorkbenchView: React.FC<WorkbenchLayerProps> = ({
           </div>
           <div className="fg-rank-row">
             <div className="fg-rank-left">
-              <img src="/images/flexgalaxy/rank-medal-1-display.webp" alt="第1名" className="fg-rank-medal" />
-              <img src="/images/flexgalaxy/rank-avatar-1.png" alt={data.ranking.name} className="fg-rank-avatar" />
+              <img src={mediaRoot + media[2]} alt="第1名" className="fg-rank-medal" />
+              <img src={mediaRoot + media[3]} alt={data.ranking.name} className="fg-rank-avatar" />
               <div>
                 <div className="fg-rank-name">{data.ranking.name}</div>
                 <div className="fg-rank-acc">{data.ranking.accuracy}</div>
@@ -694,7 +712,8 @@ const PixelExactWorkbenchView: React.FC<WorkbenchLayerProps> = ({
 export const FlexGalaxyWarehouseShowcase = forwardRef<
   FlexGalaxyShowcaseHandle,
   FlexGalaxyWarehouseShowcaseProps
->(({ className, onStateChange }, ref) => {
+>(({ className, withGuide = false, onStateChange }, ref) => {
+  const [playRun, setPlayRun] = useState(0);
   const stageShellRef = useRef<HTMLDivElement | null>(null);
   const warehouseTriggerRef = useRef<HTMLButtonElement>(null);
   const [stageScale, setStageScale] = useState<number>(0.75);
@@ -709,6 +728,8 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
   const [isCounting, setIsCounting] = useState<boolean>(false);
   const [hotspotFlashId, setHotspotFlashId] = useState<number>(0);
 
+  const switchGeneration = useRef(0);
+  const [switchError, setSwitchError] = useState(false);
   const loadingTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const countingTimerRef = useRef<number | null>(null);
@@ -716,6 +737,7 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
   const shouldReduceMotion = useReducedMotion();
 
   const clearAllTimers = useCallback(() => {
+    switchGeneration.current += 1;
     if (loadingTimerRef.current !== null) {
       window.clearTimeout(loadingTimerRef.current);
       loadingTimerRef.current = null;
@@ -811,30 +833,43 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
       setDropdownOpen(false);
       setPhase("loading");
 
-      loadingTimerRef.current = window.setTimeout(() => {
-        // Hold the detail framing throughout loading; pull back only on success.
-        setScreenMode("screen2");
+      setSwitchError(false);
+      const generation = switchGeneration.current;
+      const started = performance.now();
+      const pullbackMs = screenMode === "screen1" && !shouldReduceMotion ? FRAME_PULLBACK_MS : 0;
+      const minLoaderMs = shouldReduceMotion ? 0 : LOADING_DURATION_MS - pullbackMs;
+      const reveal = () => {
+        if (generation !== switchGeneration.current) return;
         setActiveView("workbench");
         setActiveWarehouse(target);
         setPhase("idle");
         setIsCounting(true);
         setRevealRunId((id) => id + 1);
         setToastText(WAREHOUSE_DATA[target].toastText);
-
-        countingTimerRef.current = window.setTimeout(() => {
-          setIsCounting(false);
-          countingTimerRef.current = null;
-        }, COUNTING_DURATION_MS);
-
-        toastTimerRef.current = window.setTimeout(() => {
-          setToastText(null);
-          toastTimerRef.current = null;
-        }, TOAST_DURATION_MS);
-
+        countingTimerRef.current = window.setTimeout(() => setIsCounting(false), COUNTING_DURATION_MS);
+        toastTimerRef.current = window.setTimeout(() => setToastText(null), TOAST_DURATION_MS);
         loadingTimerRef.current = null;
-      }, LOADING_DURATION_MS);
+      };
+      void prepareDashboard(target).then(() => {
+        if (generation !== switchGeneration.current) return;
+        loadingTimerRef.current = window.setTimeout(() => {
+          if (generation !== switchGeneration.current) return;
+          // Keep the old orders and its spinner in place while the frame pulls back.
+          // Only then present the already-decoded destination and its success feedback.
+          setScreenMode("screen2");
+          if (pullbackMs) loadingTimerRef.current = window.setTimeout(reveal, pullbackMs);
+          else reveal();
+        }, Math.max(0, minLoaderMs - (performance.now() - started)));
+      }, () => {
+        if (generation !== switchGeneration.current) return;
+        setSwitchError(true);
+        setPhase("idle");
+        setDropdownOpen(true);
+        setToastText("工作台未能载入，请重试切换场地");
+        toastTimerRef.current = window.setTimeout(() => setToastText(null), 5000);
+      });
     },
-    [activeWarehouse, clearAllTimers, phase]
+    [activeWarehouse, clearAllTimers, phase, screenMode, shouldReduceMotion]
   );
 
   const resetToInitial = useCallback(() => {
@@ -869,6 +904,30 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
     [phase]
   );
 
+  // Explicit full playback always starts on the first warehouse, even when replayed from the result.
+  // Only hold the selector so its contents can be read. The real switch controls loading and success.
+  useEffect(() => {
+    if (!playRun) return;
+    const timer = window.setTimeout(() => {
+      setPlayRun(0);
+      startWarehouseSwitch("shanghai");
+    }, 950);
+    return () => window.clearTimeout(timer);
+  }, [playRun, startWarehouseSwitch]);
+
+  const chooseGuideStep = (step: number) => {
+    if (step === 3) {
+      resetToInitial();
+      setPlayRun(run => run + 1);
+      return;
+    }
+    setPlayRun(0);
+    if (phase === "loading") return;
+    if (step === 0) { setDropdownOpen(true); return; }
+    if (step === 2 && activeView === "workbench") { setDropdownOpen(false); return; }
+    startWarehouseSwitch(activeWarehouse === "sanlitun" ? "shanghai" : "sanlitun");
+  };
+
   const currentData = WAREHOUSE_DATA[activeWarehouse];
   const oppositeWarehouse: WarehouseId =
     activeWarehouse === "sanlitun" ? "shanghai" : "sanlitun";
@@ -879,6 +938,7 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
       : "/images/flexgalaxy/dropdown-shanghai.png";
 
   return (
+    <>
     <section
       className={className ? `fg-showcase-wrap ${className}` : "fg-showcase-wrap"}
       aria-label="FlexGalaxy.AI 统一选仓交互展示"
@@ -1227,8 +1287,8 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
                     )}
                   </AnimatePresence>
 
-                  {/* Top-Center Success Toast (2000ms) */}
-                  <AnimatePresence>
+                  {/* A replay/new switch must not carry an exiting toast from the previous warehouse. */}
+                  <AnimatePresence key={switchGeneration.current}>
                     {toastText && (
                       <motion.div
                         className="fg-toast-slot"
@@ -1240,9 +1300,9 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
                       >
                         <div className="fg-toast-pill" role="status" aria-live="polite">
                           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                            <circle cx="10" cy="10" r="8.5" fill="#00B42A" />
+                            <circle cx="10" cy="10" r="8.5" fill={switchError ? "#f53f3f" : "#00B42A"} />
                             <path
-                              d="M6.4 10.2l2.3 2.3 4.9-5"
+                              d={switchError ? "M10 5.5v5m0 3v.1" : "M6.4 10.2l2.3 2.3 4.9-5"}
                               stroke="#ffffff"
                               strokeWidth="1.9"
                               strokeLinecap="round"
@@ -1261,6 +1321,10 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
         </div>
       </div>
     </section>
+    {withGuide && <FlexGalaxyInteractionGuide variant="site-context"
+      activeStep={phase === "loading" ? 1 : dropdownOpen ? 0 : activeView === "workbench" ? 2 : undefined}
+      onSelectStep={chooseGuideStep} />}
+    </>
   );
 });
 

@@ -120,7 +120,7 @@ export function InteractiveArtwork({
       if (!(event.target instanceof Element) || !event.target.matches('.project-gallery__image, .fg-nav-stage__media')) event.stopPropagation()
     }}>
       <Suspense fallback={fallback}>
-        {image.interactive === 'flexgalaxy-site-context' && <FlexGalaxyWarehouseShowcase />}
+        {image.interactive === 'flexgalaxy-site-context' && <FlexGalaxyWarehouseShowcase withGuide={galleryPreview} />}
         {image.interactive === 'flexgalaxy-navigation-motion' && (
           nearMounted ? <FlexGalaxyNavigationMotion posterSrc={image.src} playbackRef={navigationPlaybackRef} /> : fallback
         )}

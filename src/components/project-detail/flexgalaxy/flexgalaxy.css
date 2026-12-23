@@ -2321,15 +2321,10 @@
 /* ==========================================================================
    Pixel-Exact Figma Layer Slices & Prototype Hotspot Hints
    ========================================================================== */
-.fg-kf1-figma-overlay {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1113px;
-  height: 768px;
-  pointer-events: none;
-  z-index: 4;
-  display: block;
+/* Keep the authored sidebar, not the screenshot's partial table. The order grid
+   now spans the whole right pane, including the former x=1113 / y=768 seams. */
+.fg-orders-sidebar {
+  background: #f6f6fc url(/images/flexgalaxy/kf1-orders-no-chevron.webp) 0 -56px / 1113px 768px no-repeat;
 }
 
 .fg-kf1-nav-slice {
@@ -2793,3 +2788,20 @@
 .fg-toast-pill { font-family: "Nunito Sans", "PingFang SC", "Noto Sans SC", sans-serif; font-weight: 400; }
 .fg-order-title { font-size: 20px; font-weight: 500; line-height: 28px; }
 .fg-order-kpi-label { font-size: 14px; font-weight: 400; line-height: 22px; }
+
+/* P08: decode on first use, then reveal the cards from a single shared paint.
+   The unanimated/reduced-motion fallback is the fully visible dashboard. */
+@keyframes fg-site-card-arrive { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .fg-wb-canvas[data-fg-reveal="ordered"] > [data-fg-reveal-order] {
+    animation: fg-site-card-arrive 280ms cubic-bezier(.22,1,.36,1) var(--fg-card-delay,0ms) both;
+  }
+  .fg-wb-canvas > [data-fg-reveal-order="2"] { --fg-card-delay: 75ms; }
+  .fg-wb-canvas > [data-fg-reveal-order="3"] { --fg-card-delay: 150ms; }
+  .fg-wb-canvas > [data-fg-reveal-order="4"] { --fg-card-delay: 225ms; }
+  .fg-wb-canvas > [data-fg-reveal-order="5"] { --fg-card-delay: 300ms; }
+  .fg-wb-canvas > [data-fg-reveal-order="6"] { --fg-card-delay: 375ms; }
+  .fg-wb-canvas > [data-fg-reveal-order="7"] { --fg-card-delay: 450ms; }
+  .fg-wb-canvas > [data-fg-reveal-order="8"] { --fg-card-delay: 525ms; }
+  .fg-wb-canvas > [data-fg-reveal-order="9"] { --fg-card-delay: 600ms; }
+}
