@@ -139,6 +139,11 @@
 .detail-story__text h5 { margin: 0 0 4px; font-weight: 500; font-size: 16px; line-height: 1.3; color: var(--white) }
 .detail-story__text p { white-space: pre-line; line-height: 1.55; overflow-wrap: anywhere }
 .detail-story__artwork { overflow: clip; border-radius: 16px; background: var(--panel) }
+/* Safari 15.3 ignores overflow: clip; contain the General QA artwork only.
+   Leave its hint dock and the fullscreen dialog in their own layout. */
+@supports not (overflow: clip) {
+  .project-detail[data-project='syrius-ai'] .detail-story__artwork { overflow: hidden }
+}
 .detail-story__blocks > .detail-story__artwork { margin-top: 4px }
 .detail-story__artwork iframe { border: 0 }
 .detail-interactive { display: block; width: 100%; cursor: default }

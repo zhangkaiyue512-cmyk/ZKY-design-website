@@ -20,7 +20,7 @@ function LoadedProject({ slug }: { slug: string }) {
 
 export function ProjectDetailRoute({ slug }: { slug: string }) {
   return (
-    <Suspense fallback={<p className="not-found" role="status">正在加载项目</p>}>
+    <Suspense fallback={<div className="project-route-loading" role="status" style={{ minHeight: '100vh' }}>正在加载项目</div>}>
       <LoadedProject key={slug} slug={slug} />
     </Suspense>
   )
