@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, type CSSProperties } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useHref, useLocation } from 'react-router-dom'
 import { featuredEndYear, practiceProjects, type PracticeProject } from '../data/practice'
 import { usePracticeTransition } from '../motion/usePracticeTransition'
 import { CapabilityMarquee } from './CapabilityMarquee'
@@ -11,7 +11,7 @@ import '../styles/practice.css'
 
 function ExploreLink() {
   const { hash, pathname, search } = useLocation()
-  const target = `${pathname}${search}#work`
+  const target = useHref({ pathname, search, hash: "#work" })
   return (
     <ScrollButton
       as="anchor"

@@ -4,6 +4,7 @@ import { Link, Navigate, Route, Routes, useLocation, useNavigationType, useParam
 import { MotionConfig } from 'motion/react'
 import { cancelSectionScroll } from './motion/scrollToSection'
 import { PageTransition, type RouteFrame } from './motion/PageTransition'
+import { sitePathname } from './motion/sitePathname'
 import { needsCompatibleNavigation } from './motion/compatibleNavigation'
 import { HomeNavigation, scrollToHomeSection } from './components/HomeNavigation'
 import { HomeFooter } from './components/HomeFooter'
@@ -74,7 +75,7 @@ function useRoutePosition({ location, navigationType }: RouteFrame) {
       // A transition can keep the previous frame mounted after history changes.
       // Ignore its layout-driven scroll events so back restores the user's position.
       const { pathname, search, hash } = window.location
-      if (pathname === location.pathname && search === location.search && hash === location.hash) {
+      if (sitePathname(pathname) === location.pathname && search === location.search && hash === location.hash) {
         scrollPositions.set(scrollPositionKey(location), window.scrollY)
       }
     }

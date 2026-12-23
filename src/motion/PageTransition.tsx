@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useLocation, useNavigationType, type Location, type NavigationType } from 'react-router-dom'
+import { sitePathname } from './sitePathname'
 import { PageMotionContext } from './PageMotionContext'
 import { prepareProjectDestination, startProjectViewTransition, usesProjectViewTransition } from './projectViewTransition'
 import { ZkyLoadingMark, ZKY_LOADING_EXIT_MS } from './ZkyLoadingMark'
@@ -167,13 +168,14 @@ export function PageTransition({ children }: { children: (route: RouteFrame) => 
       <div className="site-route-frame" data-page-motion={pageReady ? 'ready' : 'busy'} data-page-transition={phase}
         inert={masked} aria-busy={masked || undefined} onClickCapture={event => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
-        if (current.location.pathname === window.location.pathname) {
+        if (current.location.pathname === sitePathname(window.location.pathname)) {
           const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null
+          const linkPath = link?.origin === window.location.origin ? sitePathname(link.pathname) : null
           const cover = link?.querySelector<HTMLElement>('[data-project-cover]')
             ?? link?.closest('.more-work-card')?.querySelector<HTMLElement>('[data-project-cover]') ?? null
-          clickedCover.current = link && cover ? { pathname: link.pathname, element: cover } : null
-          if (link && link.origin === window.location.origin && link.pathname !== current.location.pathname) {
-            focusPath.current = event.detail === 0 && document.activeElement === link && !link.target ? link.pathname : null
+          clickedCover.current = linkPath && cover ? { pathname: linkPath, element: cover } : null
+          if (link && linkPath && linkPath !== current.location.pathname) {
+            focusPath.current = event.detail === 0 && document.activeElement === link && !link.target ? linkPath : null
           }
           return
         }
