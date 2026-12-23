@@ -1,6 +1,7 @@
 import React, {
   forwardRef,
   useCallback,
+  useContext,
   useEffect,
   useImperativeHandle,
   useRef,
@@ -16,7 +17,8 @@ import {
   type WarehouseDashboardData,
   type WarehouseId,
 } from "./flexgalaxyData";
-import { FlexGalaxyInteractionGuide } from "./FlexGalaxyInteractionGuide";
+import { createPortal } from "react-dom";
+import { FlexGalaxyInteractionGuide, SiteContextInlineDock } from "./FlexGalaxyInteractionGuide";
 import "./flexgalaxy-hotspot.css";
 import "./flexgalaxy.css";
 
@@ -713,6 +715,7 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
   FlexGalaxyShowcaseHandle,
   FlexGalaxyWarehouseShowcaseProps
 >(({ className, withGuide = false, onStateChange }, ref) => {
+  const inlineGuideDock = useContext(SiteContextInlineDock);
   const [playRun, setPlayRun] = useState(0);
   const stageShellRef = useRef<HTMLDivElement | null>(null);
   const warehouseTriggerRef = useRef<HTMLButtonElement>(null);
@@ -936,6 +939,10 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
     activeWarehouse === "sanlitun"
       ? "/images/flexgalaxy/dropdown-sanlitun.png"
       : "/images/flexgalaxy/dropdown-shanghai.png";
+
+  const guide = <FlexGalaxyInteractionGuide variant="site-context"
+    activeStep={phase === "loading" ? 1 : dropdownOpen ? 0 : activeView === "workbench" ? 2 : undefined}
+    onSelectStep={chooseGuideStep} />;
 
   return (
     <>
@@ -1321,9 +1328,7 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
         </div>
       </div>
     </section>
-    {withGuide && <FlexGalaxyInteractionGuide variant="site-context"
-      activeStep={phase === "loading" ? 1 : dropdownOpen ? 0 : activeView === "workbench" ? 2 : undefined}
-      onSelectStep={chooseGuideStep} />}
+    {withGuide ? guide : inlineGuideDock ? createPortal(guide, inlineGuideDock) : null}
     </>
   );
 });

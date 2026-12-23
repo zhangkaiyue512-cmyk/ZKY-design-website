@@ -15,7 +15,7 @@ import { FlexGalaxyProductIntroMotion, productIntroMotionNode } from '../compone
 import { FlexGalaxyMonitorMotion, monitorMotionNode } from '../components/project-detail/flexgalaxy/FlexGalaxyMonitorMotion'
 import { FlexGalaxyMapSetupMotion, mapSetupNode } from '../components/project-detail/flexgalaxy/FlexGalaxyMapSetupMotion'
 import { FlexGalaxyFlowConfigMotion } from '../components/project-detail/flexgalaxy/FlexGalaxyFlowConfigMotion'
-import { FlexGalaxyInteractionGuide, flexGalaxyReplayThumb } from '../components/project-detail/flexgalaxy/FlexGalaxyInteractionGuide'
+import { FlexGalaxyInteractionGuide, SiteContextInlineGuide, flexGalaxyReplayThumb } from '../components/project-detail/flexgalaxy/FlexGalaxyInteractionGuide'
 import { SyriusCoverMotion, SyriusCoverMotionPreview } from '../components/project-detail/syrius/SyriusCoverMotion'
 import { SyriusHomeMotion, SyriusHomeMotionPreview } from '../components/project-detail/syrius/SyriusHomeMotion'
 import { SyriusSidebarMotion, SyriusSidebarMotionPreview } from '../components/project-detail/syrius/SyriusSidebarMotion'
@@ -530,12 +530,15 @@ function DetailTemplate({ project }: { project: ProjectDetail }) {
                                     }}
                                   >{artwork}</ProjectMotionGuide>
                                 }
-                                if (block.interactive === 'flexgalaxy-site-context' || block.interactive === 'flexgalaxy-map-folders') {
+                                if (block.interactive === 'flexgalaxy-site-context') {
+                                  return <SiteContextInlineGuide key={slot}>{artwork}</SiteContextInlineGuide>
+                                }
+                                if (block.interactive === 'flexgalaxy-map-folders') {
                                   return (
                                     <div className="detail-story__guided-artwork" key={slot}>
                                       {artwork}
                                       <FlexGalaxyInteractionGuide
-                                        variant={block.interactive === 'flexgalaxy-map-folders' ? 'map-folders' : 'site-context'}
+                                        variant="map-folders"
                                       />
                                     </div>
                                   )

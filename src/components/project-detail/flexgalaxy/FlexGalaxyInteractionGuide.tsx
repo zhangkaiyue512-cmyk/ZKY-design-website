@@ -1,9 +1,18 @@
 import { openGalleryDialog, closeGalleryDialog } from '../galleryDialog'
-import { useEffect, useId, useRef, useState } from 'react'
+import { createContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { GalleryPreviewControls, mobilePreviewQuery, useGalleryPreviewControlsDock } from '../ProjectImageGallery'
 import { BATCH_ENTRY_STEPS } from './batchEntryData'
 import { VISUAL_REUSE_STEPS } from './visualReuseData'
 import './flexgalaxy-interaction-guide.css'
+
+// Keep the same real controls below the inline artboard and in the gallery dock.
+export const SiteContextInlineDock = createContext<HTMLDivElement | null>(null)
+export function SiteContextInlineGuide({ children }: { children: ReactNode }) {
+  const [dock, setDock] = useState<HTMLDivElement | null>(null)
+  return <SiteContextInlineDock.Provider value={dock}>
+    <div className="detail-story__guided-artwork">{children}<div ref={setDock} /></div>
+  </SiteContextInlineDock.Provider>
+}
 
 const guideAssets = `${import.meta.env.BASE_URL}project-details/flexgalaxy-ai/guides`
 export const flexGalaxyReplayThumb = (board: '09' | '12' | '14' | '15' | '26' | '28' | '29' | '31' | '32' | '33') => `${guideAssets}/replay-${board}.webp`
