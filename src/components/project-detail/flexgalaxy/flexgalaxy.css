@@ -733,9 +733,10 @@
   pointer-events: auto;
 }
 
-/* Both authored positions keep the complete bezel inside the same artboard. */
+/* The first Figma view is the chooser close-up: the artboard crops the
+   computer's right and bottom edges. Only the switched result fits the bezel. */
 .fg-device-frame.is-screen1 {
-  transform: translate(-58px, -45px) scale(0.8);
+  transform: scale(1);
 }
 
 .fg-device-frame.is-screen2 {
@@ -2129,7 +2130,8 @@
   box-shadow: 0 6px 8px rgba(0, 0, 0, 0.05);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
+  overflow: hidden;
   overflow: clip;
 }
 
@@ -2161,23 +2163,42 @@
 .fg-order-filter-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  flex: none;
+}
+.fg-order-filter-inputs,
+.fg-order-tools,
+.fg-order-tools-options {
+  display: flex;
+  align-items: center;
   gap: 8px;
 }
+.fg-order-tools { gap: 16px; }
+.fg-order-tools-options > span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 2px;
+}
+.fg-order-tools-options > span[data-active] { background: #e8f3ff; }
 
 .fg-order-search-box {
   width: 220px;
   height: 32px;
   background: #f2f3f5;
   border-radius: 2px;
-  padding: 0 10px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: 14px;
   color: #86909c;
 }
 
 .fg-order-filter-btn {
+  width: 102px;
   height: 32px;
   padding: 0 12px;
   background: #f2f3f5;
@@ -2185,31 +2206,33 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 14px;
   color: #4e5969;
 }
 
 .fg-order-table {
   width: 100%;
+  margin-top: 3px;
+  border: 1px solid #e5e6eb;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
   table-layout: fixed;
 }
 
 .fg-order-table th {
-  height: 42px;
+  height: 46px;
   background: #f2f3f5;
   color: #1d2129;
   font-weight: 500;
   text-align: left;
-  padding: 0 10px;
+  padding: 0 12px;
   border-bottom: 1px solid #e5e6eb;
   white-space: nowrap;
 }
 
 .fg-order-table td {
   height: 46px;
-  padding: 0 10px;
+  padding: 0 12px;
   border-bottom: 1px solid #e5e6eb;
   color: #1d2129;
   white-space: nowrap;
@@ -2233,6 +2256,7 @@
   justify-content: center;
   min-width: 24px;
   height: 20px;
+  width: 25px;
   padding: 0 4px;
   border-radius: 2px;
   font-size: 12px;
@@ -2240,18 +2264,18 @@
 }
 
 .fg-order-prio.is-p0 {
-  background: #ffece8;
-  color: #f53f3f;
+  background: #f53f3f;
+  color: #fff;
 }
 
 .fg-order-prio.is-p1 {
-  background: #fff7e8;
-  color: #ff7d00;
+  background: #ff7d00;
+  color: #fff;
 }
 
 .fg-order-prio.is-p2 {
-  background: #f2f3f5;
-  color: #4e5969;
+  background: #c9cdd4;
+  color: #fff;
 }
 
 .fg-order-link {
@@ -2293,30 +2317,82 @@
   gap: 6px;
 }
 
+.fg-order-duration > span:last-child { text-decoration: underline dotted; text-underline-offset: 2px; }
+
 .fg-order-duration-dot {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
 }
 
 .fg-order-progress-wrap {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 }
+.fg-order-progress-wrap > span:last-child { width: 34px; text-align: end; }
 
 .fg-order-progress-track {
-  width: 96px;
-  height: 4px;
-  border-radius: 99px;
-  background: #e5e6eb;
+  width: 100px;
+  flex: none;
+  height: 8px;
+  border-radius: 4px;
+  display: flex;
+  gap: 1px;
   overflow: hidden;
 }
-
 .fg-order-progress-fill {
+  flex: 1;
   height: 100%;
-  border-radius: 99px;
+  background: #e5e6eb;
 }
+.fg-order-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #165dff;
+}
+.fg-order-actions [data-disabled] { color: #c9cdd4; }
+.fg-order-table :is(th, td):nth-child(-n+2),
+.fg-order-table th:last-child { padding-inline: 0; text-align: center; }
+
+.fg-order-pagebar,
+.fg-order-pagebar-controls,
+.fg-order-page-buttons,
+.fg-order-page-button,
+.fg-order-page-size,
+.fg-order-page-jump {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.fg-order-pagebar {
+  justify-content: space-between;
+  flex: none;
+  height: 28px;
+  margin-top: 4px;
+  font-size: 14px;
+  color: #1d2129;
+  line-height: 22px;
+}
+.fg-order-pagebar-controls { gap: 16px; }
+.fg-order-page-buttons { gap: 8px; }
+.fg-order-page-button,
+.fg-order-page-size,
+.fg-order-page-jump > span {
+  height: 28px;
+  border: 1px solid #e5e6eb;
+  border-radius: 2px;
+  justify-content: center;
+}
+.fg-order-page-button { min-width: 28px; }
+.fg-order-page-button[data-active] { color: #165dff; border-color: #165dff; }
+.fg-order-page-button[data-dots] { color: #c9cdd4; border-color: transparent; }
+.fg-order-page-next { transform: rotate(180deg); }
+.fg-order-page-size { padding: 0 10px; gap: 10px; }
+.fg-order-page-size img { transform: rotate(-90deg); }
+.fg-order-page-jump { gap: 4px; }
+.fg-order-page-jump > span { display: block; width: 48px; }
 
 /* ==========================================================================
    Pixel-Exact Figma Layer Slices & Prototype Hotspot Hints
@@ -2324,7 +2400,9 @@
 /* Keep the authored sidebar, not the screenshot's partial table. The order grid
    now spans the whole right pane, including the former x=1113 / y=768 seams. */
 .fg-orders-sidebar {
-  background: #f6f6fc url(/images/flexgalaxy/kf1-orders-no-chevron.webp) 0 -56px / 1113px 768px no-repeat;
+  position: relative;
+  overflow: hidden;
+  background: #f6f6fc;
 }
 
 .fg-kf1-nav-slice {
@@ -2333,10 +2411,55 @@
   top: 0;
   width: 1113px;
   height: 56px;
-  background: url(/images/flexgalaxy/kf1-orders-no-chevron.webp) 0 0 / 1113px 768px no-repeat;
+  overflow: hidden;
   pointer-events: none;
   z-index: 41;
 }
+
+.fg-orders-sidebar > img,
+.fg-kf1-nav-slice > img {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  width: 1113px;
+  height: 768px;
+  max-width: none;
+}
+.fg-orders-sidebar > img { inset-block-start: -56px; }
+.fg-stage-shell:not([data-fg-stage-ready]) .fg-artboard,
+.fg-interaction-guide[data-testid="fg-interaction-guide-site-context"][data-pending] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.fg-stage-retry {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  border: 1px solid #8490a5;
+  border-radius: 999px;
+  padding: 8px 16px;
+  background: #141a27;
+  color: #fff;
+  cursor: pointer;
+}
+.fg-order-sort {
+  position: relative;
+  display: inline-block;
+  margin-inline-start: 6px;
+  width: 7px;
+  height: 10px;
+}
+.fg-order-sort::before,
+.fg-order-sort::after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  border-inline: 3px solid transparent;
+}
+.fg-order-sort::before { top: 0; border-block-end: 4px solid #c9cdd4; }
+.fg-order-sort::after { bottom: 0; border-block-start: 4px solid #c9cdd4; }
 
 .fg-topbar-hit-btn {
   position: absolute;
@@ -2789,19 +2912,15 @@
 .fg-order-title { font-size: 20px; font-weight: 500; line-height: 28px; }
 .fg-order-kpi-label { font-size: 14px; font-weight: 400; line-height: 22px; }
 
-/* P08: decode on first use, then reveal the cards from a single shared paint.
-   The unanimated/reduced-motion fallback is the fully visible dashboard. */
+/* P08: the next entrance starts after a visible frame, not an elapsed CSS delay.
+   visibility also keeps not-yet-shown card content out of the accessibility tree. */
 @keyframes fg-site-card-arrive { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) {
-  .fg-wb-canvas[data-fg-reveal="ordered"] > [data-fg-reveal-order] {
-    animation: fg-site-card-arrive 280ms cubic-bezier(.22,1,.36,1) var(--fg-card-delay,0ms) both;
+  .fg-wb-canvas[data-fg-reveal="ordered"] > [data-fg-reveal-order]:not([data-fg-card-shown]) {
+    visibility: hidden;
+    opacity: 0;
   }
-  .fg-wb-canvas > [data-fg-reveal-order="2"] { --fg-card-delay: 75ms; }
-  .fg-wb-canvas > [data-fg-reveal-order="3"] { --fg-card-delay: 150ms; }
-  .fg-wb-canvas > [data-fg-reveal-order="4"] { --fg-card-delay: 225ms; }
-  .fg-wb-canvas > [data-fg-reveal-order="5"] { --fg-card-delay: 300ms; }
-  .fg-wb-canvas > [data-fg-reveal-order="6"] { --fg-card-delay: 375ms; }
-  .fg-wb-canvas > [data-fg-reveal-order="7"] { --fg-card-delay: 450ms; }
-  .fg-wb-canvas > [data-fg-reveal-order="8"] { --fg-card-delay: 525ms; }
-  .fg-wb-canvas > [data-fg-reveal-order="9"] { --fg-card-delay: 600ms; }
+  .fg-wb-canvas[data-fg-reveal="ordered"] > [data-fg-card-shown] {
+    animation: fg-site-card-arrive 250ms cubic-bezier(.22,1,.36,1) both;
+  }
 }

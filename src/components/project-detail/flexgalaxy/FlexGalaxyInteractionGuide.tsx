@@ -40,7 +40,6 @@ const SITE_CONTEXT_STEPS: readonly GuideStepItem[] = [
   { key: 'selector', title: '选择仓库', description: '打开场地选择器', src: `${guideAssets}/site-context-selector.png`, crop: 'selector' },
   { key: 'warehouse', title: '切换场地', description: '选择目标仓库', src: `${guideAssets}/site-context-selector.png`, crop: 'warehouse' },
   { key: 'results', title: '查看结果', description: '查看新仓数据', src: `${guideAssets}/site-context-results.png`, crop: 'results' },
-  { key: 'full-flow', title: '查看完整流程', description: '连续演示选仓、切换及结果', src: `${guideAssets}/site-context-selector.png`, crop: 'selector' },
 ]
 
 const MAP_FOLDER_STEPS: readonly GuideStepItem[] = [
@@ -102,6 +101,7 @@ export interface FlexGalaxyInteractionGuideProps {
   onSelectStep?: (index: number) => void
   hotspotFlashId?: number
   stepCue?: GuideClickCue
+  pending?: boolean
   completed?: boolean
   onReplay?: () => void
 }
@@ -113,6 +113,7 @@ export function FlexGalaxyInteractionGuide({
   onSelectStep,
   hotspotFlashId = 0,
   stepCue,
+  pending = false,
   completed = false,
   onReplay,
 }: FlexGalaxyInteractionGuideProps) {
@@ -246,6 +247,8 @@ export function FlexGalaxyInteractionGuide({
       <aside
         className={`fg-interaction-guide${isInteractive ? ' fg-interaction-guide--interactive' : ''}${compact ? ' fg-interaction-guide--compact-entry' : ''}`}
         aria-label={label}
+        aria-hidden={pending || undefined}
+        data-pending={pending || undefined}
         data-single-line-copy={config?.singleLineCopy || undefined}
         data-mistake-only={config?.mistakeOnly || undefined}
         data-testid={config ? `project-interaction-guide-${config.id}` : `fg-interaction-guide-${variant}`}
