@@ -73,16 +73,16 @@ function prepareDashboard(warehouse: WarehouseId) {
   if (cached) return cached;
   const ready = Promise.all(dashboardMedia[warehouse].map(file => new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
-    const timer = window.setTimeout(() => finish(false), 15000);
+    // Do not reject a valid slow transfer while the browser still has it pending.
+    // Each presentation already invalidates its own switch generation on close/replay.
     function finish(ok: boolean) {
-      window.clearTimeout(timer);
       image.onload = image.onerror = null;
       if (ok) resolve(image); else reject(new Error("Dashboard image unavailable"));
     }
     image.onerror = () => finish(false);
     image.onload = () => {
       if (typeof image.decode !== "function") { finish(image.naturalWidth > 0); return; }
-      image.decode().then(() => finish(true), () => finish(image.complete && image.naturalWidth > 0));
+      image.decode().then(() => finish(true), () => finish(false));
     };
     image.src = mediaRoot + file;
   })));

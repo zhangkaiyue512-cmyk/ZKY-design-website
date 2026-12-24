@@ -56,6 +56,8 @@ interface GallerySession {
 }
 
 interface GalleryContextValue {
+  deferFlexArtwork?: boolean
+  previewOpen?: boolean
   entries: Map<string, { image: GalleryImage; index: number }>
   total: number
   openPreview: (index: number, trigger: HTMLButtonElement, openLiveSection?: boolean) => void
@@ -103,7 +105,7 @@ function imageNumber(index: number, total: number, pageLabel?: string) {
   return pageLabel ?? (chapterNumber(index) + ' / ' + chapterNumber(total - 1))
 }
 
-export function ProjectImageGallery({ images, children }: { images: readonly GalleryImage[]; children: ReactNode }) {
+export function ProjectImageGallery({ images, children, deferFlexArtwork }: { images: readonly GalleryImage[]; children: ReactNode; deferFlexArtwork?: boolean }) {
   const [session, setSession] = useState<GallerySession | null>(null)
   const openPreview = useCallback((index: number, trigger: HTMLButtonElement, openLiveSection?: boolean) => {
     cancelSectionScroll()
@@ -137,10 +139,12 @@ export function ProjectImageGallery({ images, children }: { images: readonly Gal
   }, [])
   const closePreview = useCallback(() => setSession(null), [])
   const context = useMemo(() => ({
+    deferFlexArtwork,
+    previewOpen: Boolean(session),
     entries: new Map(images.map((image, index) => [image.id, { image, index }])),
     total: images.length,
     openPreview,
-  }), [images, openPreview])
+  }), [deferFlexArtwork, images, openPreview, session])
 
   return (
     <GalleryContext.Provider value={context}>
@@ -188,8 +192,11 @@ export function ProjectGalleryFigure({
   const trigger = useRef<HTMLButtonElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   // Safari before native lazy images otherwise requests every static board on entry.
-  const shouldDefer = !eager && (preloadNearViewport || missingNativeImageLazy() && !renderArtwork && !children)
-  const loadArtwork = useNearArtwork(frame, shouldDefer)
+  // Flex’s authored child scenes contain many eager image layers that bypass the
+  // static image fallback. Preserve their frame but don't mount distant media on old Safari.
+  const deferFlexScene = !eager && Boolean(gallery?.deferFlexArtwork) && missingNativeImageLazy() && Boolean(children) && !renderArtwork
+  const shouldDefer = !eager && (preloadNearViewport || deferFlexScene || missingNativeImageLazy() && !renderArtwork && !children)
+  const loadArtwork = useNearArtwork(frame, shouldDefer, Boolean(gallery?.previewOpen && deferFlexScene))
   const entry = gallery?.entries.get(imageId)
   if (!gallery || !entry) return null
   const { image, index } = entry
@@ -238,7 +245,9 @@ export function ProjectGalleryFigure({
           gallery.openPreview(index, live instanceof HTMLButtonElement ? live : trigger.current, !!live)
         }}
       >
-        {renderArtwork ? renderArtwork({ pageNumber, zoom }) : children ?? (
+        {deferFlexScene && !loadArtwork ? (
+          <div className="project-gallery__image" aria-hidden="true" style={{ aspectRatio: image.width + " / " + image.height }} />
+        ) : renderArtwork ? renderArtwork({ pageNumber, zoom }) : children ?? (
           <ContentReveal as="img"
             className="project-gallery__image"
             disabled={!!coverSlug}

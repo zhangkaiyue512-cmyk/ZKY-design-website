@@ -363,7 +363,7 @@ function DetailTemplate({ project }: { project: ProjectDetail }) {
   }, [chapterId, project.slug, reading.inBody])
 
   return (
-    <ProjectImageGallery images={images}>
+    <ProjectImageGallery images={images} deferFlexArtwork={project.slug === flexGalaxy.slug}>
       <article className="project-detail" data-project={project.slug}>
         <div className="detail-inset">
           <ProjectIntro project={project} />
