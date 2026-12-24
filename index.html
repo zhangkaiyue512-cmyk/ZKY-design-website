@@ -27,8 +27,17 @@
       (function () {
         var retry = '__zky_reload';
         var navigating = false;
+        var leaving = false;
+        // Legacy Safari can cancel imports before pagehide while the outgoing
+        // document still owns the address. Never replace a visitor's navigation.
+        window.addEventListener('zky:document-leaving', function () { leaving = true; });
+        window.addEventListener('pagehide', function () { leaving = true; });
+        window.addEventListener('pageshow', function () { leaving = false; });
+        if (!(window.CSS && CSS.supports('height', '100svh'))) {
+          window.addEventListener('beforeunload', function () { leaving = true; });
+        }
         function recover() {
-          if (navigating) return;
+          if (navigating || leaving) return;
           var next = new URL(location.href);
           if (!next.searchParams.has(retry)) {
             next.searchParams.set(retry, Date.now().toString(36));
@@ -60,10 +69,6 @@
           if (target && target.tagName === 'SCRIPT' && target.type === 'module' && target.src) recover();
         }, true);
         window.addEventListener('zky:route-load-error', recover);
-        window.addEventListener('vite:preloadError', function (event) {
-          event.preventDefault();
-          recover();
-        });
       })();
     </script>
   </head>

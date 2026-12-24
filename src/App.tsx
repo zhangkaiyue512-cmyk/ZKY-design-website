@@ -3,9 +3,10 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigationType, useParams, type Location } from 'react-router-dom'
 import { MotionConfig } from 'motion/react'
 import { cancelSectionScroll } from './motion/scrollToSection'
+import { RouteAssetBoundary } from './motion/RouteAssetBoundary'
 import { PageTransition, type RouteFrame } from './motion/PageTransition'
 import { sitePathname } from './motion/sitePathname'
-import { needsCompatibleNavigation } from './motion/compatibleNavigation'
+import { legacyPortfolioBackPosition, needsCompatibleNavigation } from './motion/compatibleNavigation'
 import { HomeNavigation, scrollToHomeSection } from './components/HomeNavigation'
 import { HomeFooter } from './components/HomeFooter'
 import { FloatingBackToTop, useReturnToTop } from './components/ReturnToTop'
@@ -60,7 +61,8 @@ function useRoutePosition({ location, navigationType }: RouteFrame) {
       // A new explicit section must take priority over that entry's previous scroll offset.
       const samePathNewAnchor = !!lastLocation && location.pathname === lastLocation.pathname
         && !!location.hash && location.hash !== lastLocation.hash
-      const saved = navigationType === 'POP' && !samePathNewAnchor ? scrollPositions.get(scrollPositionKey(location)) : undefined
+      const legacyBack = !lastLocation ? legacyPortfolioBackPosition() : undefined
+      const saved = legacyBack ?? (navigationType === 'POP' && !samePathNewAnchor ? scrollPositions.get(scrollPositionKey(location)) : undefined)
       if (saved !== undefined) {
         window.scrollTo({ top: saved, behavior: 'instant' })
       } else {
@@ -107,7 +109,7 @@ function SiteRoutes(route: RouteFrame) {
   const dockReturnToTop = isDetail || location.pathname === '/'
   const top = useReturnToTop(true, location.key, dockReturnToTop)
   return (
-    <>
+    <RouteAssetBoundary pathname={location.pathname}>
       <HomeNavigation portfolio={isPortfolio} linkToHome={location.pathname !== '/'} />
       <main id="content" ref={top.main} tabIndex={-1}>
         <Routes location={location}>
@@ -120,7 +122,7 @@ function SiteRoutes(route: RouteFrame) {
       <HomeFooter portfolio={isPortfolio || isDetail} backToTopRef={top.footerButton} onBackToTop={top.returnToTop} />
       <FloatingBackToTop containerRef={top.floating} dockToFooter={top.footerDock} phoneFixed={top.phoneFixed}
         visible={top.floatingVisible} onActivate={top.returnToTop} />
-    </>
+    </RouteAssetBoundary>
   )
 }
 

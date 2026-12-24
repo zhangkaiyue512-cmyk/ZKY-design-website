@@ -9,7 +9,7 @@ export function PortfolioReturn({ className }: { className: string }) {
     ? state.portfolioReturn : undefined
 
   return (
-    <Link className={className} to={previous ?? '/portfolio'} onClick={event => {
+    <Link data-portfolio-return className={className} to={previous ?? '/portfolio'} onClick={event => {
       if (!previous || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
       event.preventDefault()
       navigate(-1)

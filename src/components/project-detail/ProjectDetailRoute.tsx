@@ -1,4 +1,5 @@
 import { Suspense, use } from 'react'
+import { markRouteAssetError } from '../../motion/RouteAssetBoundary'
 import { ZkyLoadingMark } from '../../motion/ZkyLoadingMark'
 
 type DetailModule = typeof import('../../pages/ProjectDetail')
@@ -7,13 +8,11 @@ let loading: Promise<DetailModule> | undefined
 
 export function preloadProjectDetail() {
   loading ??= import('../../pages/ProjectDetail').then(module => {
-    if (!module?.default) throw new Error('Project detail module failed to load')
+    if (!module?.default) throw markRouteAssetError(new Error('Project detail module failed to load'))
     return module
-  }).catch(error => {
-    loading = undefined
-    window.dispatchEvent(new Event('zky:route-load-error'))
-    throw error
   })
+  // React must read the same rejection if rendering this route really needs
+  // the failed module. A prefetch alone never triggers a document reload.
   return loading
 }
 
