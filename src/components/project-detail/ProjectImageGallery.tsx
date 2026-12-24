@@ -28,6 +28,7 @@ export interface GalleryImage {
   height: number
   srcSet?: string
   sizes?: string
+  reserveInlineAspectRatio?: boolean
   previewSrc?: string
   /** Start a turn immediately when this board has a lightweight display source. */
   immediatePreviewTurn?: boolean
@@ -245,7 +246,7 @@ export function ProjectGalleryFigure({
             src={loadArtwork ? image.src : undefined}
             srcSet={loadArtwork ? image.srcSet : undefined}
             sizes={image.sizes}
-            style={image.srcSet ? { aspectRatio: image.width + ' / ' + image.height } : undefined}
+            style={image.srcSet || image.reserveInlineAspectRatio ? { aspectRatio: image.width + ' / ' + image.height } : undefined}
             alt={image.alt}
             width={image.width}
             height={image.height}

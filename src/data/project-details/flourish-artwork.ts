@@ -6,6 +6,7 @@ function longPage(number: number, width: number) {
     src: '/project-details/alibaba-consulting/网站' + number + '.webp',
     width,
     height: 4096,
+    reserveInlineAspectRatio: true,
     alt: 'Flourish 第 ' + number + ' 页',
   }
 }

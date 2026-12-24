@@ -9,6 +9,8 @@ export interface ProjectImage extends MediaSize {
   alt: string
   srcSet?: string
   sizes?: string
+  /** Reserve intrinsic artwork space even if older browsers defer assigning src. */
+  reserveInlineAspectRatio?: boolean
   /** Optional larger image loaded only in the gallery preview. */
   previewSrc?: string
   /** Start a turn immediately when this board has a lightweight display source. */
