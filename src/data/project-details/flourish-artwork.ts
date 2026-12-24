@@ -4,6 +4,7 @@ function longPage(number: number, width: number) {
   return {
     type: 'image' as const,
     src: '/project-details/alibaba-consulting/网站' + number + '.webp',
+    browseSrc: '/project-details/alibaba-consulting/board-' + number + '-browse.webp',
     width,
     height: 4096,
     reserveInlineAspectRatio: true,

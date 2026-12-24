@@ -43,6 +43,15 @@
           if (!next.searchParams.has(retry)) {
             next.searchParams.set(retry, Date.now().toString(36));
             navigating = true;
+            // A replacement navigation drops the older Safari portfolio-return
+            // receipt. Keep this history entry for the one recovery reload.
+            if (history.state && history.state.zkyLegacyPortfolioDetail) {
+              try {
+                history.replaceState(history.state, '', next.href);
+                location.reload();
+                return;
+              } catch (error) { /* Fall back to the ordinary recovery address. */ }
+            }
             location.replace(next.href);
             return;
           }

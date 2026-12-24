@@ -21,11 +21,15 @@ export function MobileImageViewer({ image, start, onClose, onPage }: { image: Ga
   const zoom = useRef(1)
   const swipe = useRef<SwipeOrigin | null>(null)
   const [decodedSrc, setDecodedSrc] = useState<string>()
-  const previewSrc = image.previewSrc
-  const progressive = Boolean(image.srcSet && previewSrc && previewSrc !== image.src)
+  const [browseLoaded, setBrowseLoaded] = useState(false)
+  const [browseFailed, setBrowseFailed] = useState(false)
+  const previewSrc = image.browseSrc ? image.src : image.previewSrc
+  const baseSrc = browseFailed ? image.src : image.browseSrc ?? image.src
+  const progressive = Boolean((image.srcSet || image.browseSrc) && previewSrc && previewSrc !== baseSrc)
+  const canLoadOriginal = !image.browseSrc || browseLoaded
 
   useEffect(() => {
-    if (!progressive || !previewSrc) return
+    if (!progressive || !previewSrc || !canLoadOriginal) return
     let active = true
     const original = new Image()
     original.src = previewSrc
@@ -33,7 +37,7 @@ export function MobileImageViewer({ image, start, onClose, onPage }: { image: Ga
       if (active) setDecodedSrc(previewSrc)
     }).catch(() => { /* Keep showing the browsing image if the original is unavailable. */ })
     return () => { active = false }
-  }, [progressive, previewSrc])
+  }, [canLoadOriginal, progressive, previewSrc])
 
   useLayoutEffect(() => {
     const modal = dialog.current!
@@ -121,9 +125,13 @@ export function MobileImageViewer({ image, start, onClose, onPage }: { image: Ga
         }}
         onPointerCancel={event => { swipe.current = null; points.current.delete(event.pointerId) }}
         onLostPointerCapture={event => { swipe.current = null; points.current.delete(event.pointerId) }}>
-        <img src={progressive && decodedSrc !== previewSrc ? image.src : previewSrc ?? image.src} onError={event => {
-          if (event.currentTarget.getAttribute('src') !== image.src) event.currentTarget.src = image.src
-        }} alt={image.alt} draggable={false} width={image.width} height={image.height}
+        <img src={progressive && decodedSrc !== previewSrc ? baseSrc : previewSrc ?? baseSrc}
+          onLoad={() => { if (image.browseSrc) setBrowseLoaded(true) }}
+          onError={event => {
+            const source = event.currentTarget.getAttribute('src')
+            if (image.browseSrc && source === image.browseSrc) setBrowseFailed(true)
+            else if (source !== baseSrc) event.currentTarget.src = baseSrc
+          }} alt={image.alt} draggable={false} width={image.width} height={image.height}
         style={{ '--viewer-image-ratio': String(image.width / image.height) } as CSSProperties} />
       </div>
     </dialog>

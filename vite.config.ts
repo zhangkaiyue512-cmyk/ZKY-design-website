@@ -165,6 +165,10 @@ export default defineConfig({
   server: { host: '127.0.0.1', port: 5173, strictPort: true },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
   build: {
+    // On Safari without modulepreload, Vite's fetch polyfill can download the
+    // lazy module separately from the real import. Use native preload hints;
+    // Vite still loads dependent CSS and reports a failed import for recovery.
+    modulePreload: { polyfill: false },
     cssTarget: 'safari14',
     chunkSizeWarningLimit: 2500,
     rollupOptions: {

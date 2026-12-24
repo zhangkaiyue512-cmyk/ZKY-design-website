@@ -16,8 +16,13 @@ const DETAIL = /^\/work\/[a-z0-9-]+\/?$/
 type Receipt = { list: string; detail: string; top: number; t: number }
 
 const currentList = () => PORTFOLIO.test(sitePathname(location.pathname)) && !location.hash
-const exactDetail = (href: string) => {
+const exactDetail = (href: string, allowRecovery = false) => {
   const u = new URL(href, location.href)
+  if (allowRecovery) {
+    const retry = u.searchParams.getAll('__zky_reload')
+    // Only ignore the app's single recovery marker on a validated return.
+    if (retry.length === 1 && /^[a-z0-9]+$/.test(retry[0])) u.searchParams.delete('__zky_reload')
+  }
   return u.origin + u.pathname.replace(/\/$/, '') + u.search + u.hash
 }
 function storeEntry(field: string, r: Receipt) {
@@ -87,7 +92,7 @@ export function installCompatibleNavigation() {
     const origin = history.state?.[detailEntry] as Receipt | undefined
     const returnToSource = link.hasAttribute('data-portfolio-return') && PORTFOLIO.test(target)
       && DETAIL.test(sitePathname(location.pathname)) && history.length > 1
-      && origin?.detail === exactDetail(location.href)
+      && origin?.detail === exactDetail(location.href, true)
     event.preventDefault()
     event.stopPropagation()
     window.dispatchEvent(new Event('zky:document-leaving'))

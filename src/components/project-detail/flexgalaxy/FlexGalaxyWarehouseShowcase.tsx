@@ -63,7 +63,7 @@ const durationColors = { gray: "#86909c", blue: "#165dff", green: "#00b42a" };
 
 const dashboardMedia = {
   sanlitun: ["wb-sanlitun.png", "wb-sanlitun-nav-no-chevron.webp", "task-sanlitun-figma.png", "rank-sanlitun-figma.png"],
-  shanghai: ["wb-shanghai.png", "wb-shanghai-nav-no-chevron.webp", "rank-medal-1-display.webp", "rank-avatar-1.png"],
+  shanghai: ["wb-shanghai-lossless.webp", "wb-shanghai-nav-no-chevron.webp", "rank-medal-1-display.webp", "rank-avatar-1.png"],
 } as const;
 // CSS background images do not expose a ready event. Decode the actual destination
 // sources on demand before replacing the current frame, including on older Safari.

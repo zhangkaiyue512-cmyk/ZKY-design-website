@@ -1,7 +1,7 @@
 import { ProjectInteractionGuide, ProjectMotionGuide } from '../components/project-detail/ProjectInteractionGuide'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { AuthingWebsiteLivePreview, AuthingWebsiteMotionBoard, authingWebsiteMotion } from '../components/project-detail/authing-website/AuthingWebsiteMotion'
+import { AuthingWebsiteLivePreview, AuthingWebsiteMotionBoard, AuthingWebsiteResultArtwork, authingWebsiteMotion, authingWebsiteResultBoard, authingWebsiteResultBrowse } from '../components/project-detail/authing-website/AuthingWebsiteMotion'
 import { AuthingThemeSwitch, AuthingThemeSwitchPreview } from '../components/project-detail/authing/AuthingThemeSwitch'
 import { ChapterNavigation } from '../components/project-detail/ChapterNavigation'
 import { NciBoard } from '../components/project-detail/nci/NciBoard'
@@ -95,6 +95,8 @@ function getGalleryImages(project: ProjectDetail, targets: LongImageNavigation['
               ...(project.slug === authingSlug && block.assetId === 'authing-board-10' ? { LongPreview: AuthingThemeSwitchPreview } : {}),
               ...(project.slug === authingWebsiteSlug && authingWebsiteMotion(block.assetId)
                 ? { LongPreview: AuthingWebsiteLivePreview } : {}),
+              ...(block.assetId === authingWebsiteResultBoard
+                ? { initialPreviewSrc: authingWebsiteResultBrowse, immediatePreviewTurn: true } : {}),
               ...(project.slug === syrius.slug && block.sourceNode === '8469:492628' ? { LongPreview: SyriusHomeMotionPreview } : {}),
               ...(project.slug === syrius.slug && block.sourceNode === '8469:489907' ? { LongPreview: SyriusSidebarMotionPreview } : {}),
               ...(project.slug === syrius.slug && block.sourceNode === syriusInputNarrativesNode ? { LongPreview: SyriusInputNarrativesPreview } : {}),
@@ -454,6 +456,11 @@ function DetailTemplate({ project }: { project: ProjectDetail }) {
                                   <ProjectMotionGuide key={slot} id={websiteMotion.key} label={websiteMotion.title} kind="scroll">
                                     <AuthingWebsiteMotionBoard slot={slot} image={block} clip={websiteMotion} />
                                   </ProjectMotionGuide>
+                                )
+                                if (block.assetId === authingWebsiteResultBoard) return (
+                                  <ProjectGalleryFigure key={slot} imageId={slot} frameClassName="detail-story__artwork">
+                                    <AuthingWebsiteResultArtwork image={block} />
+                                  </ProjectGalleryFigure>
                                 )
                                 if (project.slug === flexGalaxy.slug && block.sourceNode === productIntroMotionNode) {
                                   return <FlexGalaxyProductIntroMotion key={slot} slot={slot} image={{ ...block, ...flexGalaxyResponsiveMedia(block) }} />

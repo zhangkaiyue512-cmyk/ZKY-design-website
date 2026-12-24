@@ -4,6 +4,8 @@
   position: relative;
   z-index: 0;
   isolation: isolate;
+  /* Safari 15 does not support overflow: clip. Keep the scaled scene in-frame. */
+  overflow: hidden;
   overflow: clip;
   background: #eaf1fe;
   user-select: none;

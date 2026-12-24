@@ -1,3 +1,4 @@
+import { ContentReveal } from '../../../motion/ContentReveal'
 import { useLegacyArtworkUnit } from '../useLegacyArtworkUnit'
 import { missingNativeImageLazy, useNearArtwork } from '../useNearArtwork'
 import { GalleryArtworkLoading } from '../GalleryArtworkLoading'
@@ -17,6 +18,10 @@ const clips: Record<string, { key: string; title: string; after: number; cutEnd?
 }
 const media = `${import.meta.env.BASE_URL}project-details/authing-website/motion`
 const stageRatio = () => 16 / 9
+const artworkMedia = `${import.meta.env.BASE_URL}project-details/authing-website`
+const homeTopBrowse = artworkMedia + '/05-top-browse.webp'
+export const authingWebsiteResultBoard = 'authing-website-board-09'
+export const authingWebsiteResultBrowse = artworkMedia + '/09-browse.webp'
 
 export function authingWebsiteMotion(assetId?: string) {
   return assetId ? clips[assetId] : undefined
@@ -463,7 +468,9 @@ export function AuthingWebsiteMotionBoard({ image, slot, clip }: {
         <>
           {!pinnedChrome && <MotionBar pageNumber={chrome.pageNumber} />}
           {!pinnedChrome && chrome.zoom}
-          {split > 0 && <ArtworkSlice image={image} from={0} to={split} />}
+          {split > 0 && (clip.key === 'homepage'
+            ? <ProgressiveAuthingSlice image={image} to={split} small={homeTopBrowse} quality={artworkMedia + '/05-top-compact.webp'} />
+            : <ArtworkSlice image={image} from={0} to={split} />)}
           {clip.key === 'framework' ? <FrameworkMotion title={clip.title} onStageResize={setFrameworkHeight} />
             : pinned ? <PinnedMotionTrack clip={clip} onStageResize={setPinHeight} chrome={pinnedChrome ? chrome : undefined} />
             : <InlineMotion clip={clip} />}
@@ -472,6 +479,61 @@ export function AuthingWebsiteMotionBoard({ image, slot, clip }: {
       )}
     />
   )
+}
+
+/** Progressive source only for these two static areas. Their existing layout
+ * ratio, clipping and animation track remain independent of image arrival. */
+function ProgressiveAuthingSlice({ image, to, small, quality, reveal = false }: {
+  image: Pick<GalleryImage, 'height' | 'width' | 'src' | 'alt'>
+  to: number
+  small: string
+  quality: string
+  reveal?: boolean
+}) {
+  const host = useRef<HTMLDivElement>(null)
+  const near = useNearArtwork(host, true)
+  const [visible, setVisible] = useState(false)
+  const [painted, setPainted] = useState(false)
+  useEffect(() => {
+    const node = host.current
+    if (!node || !near) return
+    if (typeof IntersectionObserver === 'undefined') { setVisible(true); return }
+    const observer = new IntersectionObserver(([entry]) => setVisible(Boolean(entry?.isIntersecting)),
+      { root: node.closest<HTMLElement>('[data-gallery-scroll]') })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [near])
+  const media = useProgressiveArtwork(quality, small, visible && painted)
+  const target = media.failed ? image.src : media.src
+  const paintFrame = useRef(0)
+  useEffect(() => () => cancelAnimationFrame(paintFrame.current), [])
+  const img = {
+    className: 'project-gallery__image',
+    src: near ? target : undefined,
+    width: image.width,
+    height: image.height,
+    alt: image.alt,
+    loading: 'eager' as const,
+    decoding: 'async' as const,
+    onLoad: () => {
+      media.onLoad()
+      if (target !== small) return
+      cancelAnimationFrame(paintFrame.current)
+      paintFrame.current = requestAnimationFrame(() => {
+        paintFrame.current = requestAnimationFrame(() => setPainted(true))
+      })
+    },
+    onError: media.onError,
+  }
+  return (
+    <div ref={host} className="authing-website-motion__slice" style={{ aspectRatio: `1 / ${image.height / image.width * to}` }}>
+      {reveal ? <ContentReveal as="img" distance={0} {...img} /> : <img {...img} />}
+    </div>
+  )
+}
+
+export function AuthingWebsiteResultArtwork({ image }: { image: ProjectImage }) {
+  return <ProgressiveAuthingSlice image={image} to={1} small={authingWebsiteResultBrowse} quality={image.src} reveal />
 }
 
 function ArtworkSlice({ image, from, to }: { image: Pick<GalleryImage, 'height' | 'width' | 'src' | 'srcSet' | 'sizes' | 'alt'>; from: number; to: number }) {
@@ -500,7 +562,9 @@ export function AuthingWebsiteLivePreview({ image, zoom }: { image: GalleryImage
     <>
     <div ref={artwork} className="authing-website-motion-frame authing-website-motion-preview" data-gallery-artwork
       data-authing-motion-preview={clip.key} data-insert-start={split} data-insert-end={end} style={{ width: `${zoom}%` }}>
-      {split > 0 && <ArtworkSlice image={original} from={0} to={split} />}
+      {split > 0 && (clip.key === 'homepage'
+        ? <ProgressiveAuthingSlice image={original} to={split} small={homeTopBrowse} quality={artworkMedia + '/05-top-hd.webp'} />
+        : <ArtworkSlice image={original} from={0} to={split} />)}
       {clip.key === 'framework' ? <FrameworkMotion title={clip.title} preview />
         : clip.key === 'homepage' || clip.key === 'mobile' || clip.key === 'other' ? <PinnedMotionTrack clip={clip} preview />
         : <InlineMotion clip={clip} preview />}

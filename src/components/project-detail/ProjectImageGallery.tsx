@@ -29,6 +29,7 @@ export interface GalleryImage {
   srcSet?: string
   sizes?: string
   reserveInlineAspectRatio?: boolean
+  browseSrc?: string
   previewSrc?: string
   /** Start a turn immediately when this board has a lightweight display source. */
   immediatePreviewTurn?: boolean
@@ -195,9 +196,42 @@ export function ProjectGalleryFigure({
   // Flex’s authored child scenes contain many eager image layers that bypass the
   // static image fallback. Preserve their frame but don't mount distant media on old Safari.
   const deferFlexScene = !eager && Boolean(gallery?.deferFlexArtwork) && missingNativeImageLazy() && Boolean(children) && !renderArtwork
-  const shouldDefer = !eager && (preloadNearViewport || deferFlexScene || missingNativeImageLazy() && !renderArtwork && !children)
-  const loadArtwork = useNearArtwork(frame, shouldDefer, Boolean(gallery?.previewOpen && deferFlexScene))
   const entry = gallery?.entries.get(imageId)
+  const browseSrc = entry?.image.browseSrc
+  const originalSrc = entry?.image.src
+  const [inlineBrowseReady, setInlineBrowseReady] = useState<string>()
+  const [inlineOriginalReady, setInlineOriginalReady] = useState<string>()
+  const useInlineBrowse = Boolean(browseSrc && inlineOriginalReady !== browseSrc)
+
+  // Only a genuinely visible Flourish board may upgrade to the original.
+  // Leaving it, or opening the gallery, cancels the background upgrade.
+  useEffect(() => {
+    const host = frame.current
+    if (!host || !browseSrc || !originalSrc || inlineBrowseReady !== browseSrc
+      || !useInlineBrowse || gallery?.previewOpen || typeof IntersectionObserver === 'undefined') return
+    let timer = 0
+    let stop: (() => void) | undefined
+    const cancel = () => {
+      window.clearTimeout(timer)
+      stop?.()
+      stop = undefined
+    }
+    const view = new IntersectionObserver(([visible]) => {
+      cancel()
+      if (!visible?.isIntersecting || !visible.intersectionRatio) return
+      // Give the visible compact image time to paint before requesting the heavy one.
+      timer = window.setTimeout(() => {
+        stop = decodeImage(originalSrc, loaded => {
+          if (loaded) setInlineOriginalReady(browseSrc)
+        })
+      }, 500)
+    })
+    view.observe(host)
+    return () => { view.disconnect(); cancel() }
+  }, [browseSrc, gallery?.previewOpen, inlineBrowseReady, originalSrc, useInlineBrowse])
+
+  const shouldDefer = !eager && (preloadNearViewport || deferFlexScene || Boolean(browseSrc) || missingNativeImageLazy() && !renderArtwork && !children)
+  const loadArtwork = useNearArtwork(frame, shouldDefer, Boolean(gallery?.previewOpen && (deferFlexScene || browseSrc)))
   if (!gallery || !entry) return null
   const { image, index } = entry
   // The lightbox uses original image coordinates; inline anchors account for a video slot.
@@ -226,6 +260,30 @@ export function ProjectGalleryFigure({
     </button>
   )
 
+  const artwork = !renderArtwork && !children ? (
+    <ContentReveal as="img"
+      className="project-gallery__image"
+      disabled={!!coverSlug}
+      distance={0}
+      src={loadArtwork ? image.src : undefined}
+      srcSet={loadArtwork ? image.srcSet : undefined}
+      sizes={image.sizes}
+      style={image.srcSet || image.reserveInlineAspectRatio ? { aspectRatio: image.width + ' / ' + image.height } : undefined}
+      alt={image.alt}
+      width={image.width}
+      height={image.height}
+      loading={eager || preloadNearViewport || browseSrc ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : undefined}
+      decoding="async"
+      onLoad={browseSrc ? event => {
+        if (event.currentTarget.currentSrc === new URL(browseSrc, document.baseURI).href) setInlineBrowseReady(browseSrc)
+      } : undefined}
+      onError={useInlineBrowse && browseSrc ? event => {
+        if (event.currentTarget.currentSrc === new URL(browseSrc, document.baseURI).href) setInlineOriginalReady(browseSrc)
+      } : undefined}
+    />
+  ) : null
+
   return (
     <figure className={['project-gallery__figure', className].filter(Boolean).join(' ')}>
       <figcaption className={(renderArtwork && !useStandardCaption) || !showPageNumber ? 'project-gallery__caption-hidden' : 'project-gallery__number'}>{pageNumber}</figcaption>
@@ -247,23 +305,12 @@ export function ProjectGalleryFigure({
       >
         {deferFlexScene && !loadArtwork ? (
           <div className="project-gallery__image" aria-hidden="true" style={{ aspectRatio: image.width + " / " + image.height }} />
-        ) : renderArtwork ? renderArtwork({ pageNumber, zoom }) : children ?? (
-          <ContentReveal as="img"
-            className="project-gallery__image"
-            disabled={!!coverSlug}
-            distance={0}
-            src={loadArtwork ? image.src : undefined}
-            srcSet={loadArtwork ? image.srcSet : undefined}
-            sizes={image.sizes}
-            style={image.srcSet || image.reserveInlineAspectRatio ? { aspectRatio: image.width + ' / ' + image.height } : undefined}
-            alt={image.alt}
-            width={image.width}
-            height={image.height}
-            loading={eager || preloadNearViewport ? 'eager' : 'lazy'}
-            fetchPriority={eager ? 'high' : undefined}
-            decoding="async"
-          />
-        )}
+        ) : renderArtwork ? renderArtwork({ pageNumber, zoom }) : children ?? (browseSrc ? (
+          <picture style={{ display: 'block', aspectRatio: image.width + ' / ' + image.height }}>
+            <source media="(max-width: 767px), (hover: none) and (pointer: coarse)" srcSet={loadArtwork && useInlineBrowse ? browseSrc : undefined} />
+            {artwork}
+          </picture>
+        ) : artwork)}
         {image.longImageTargets?.map(target => (
           <span
             key={target.id}
@@ -316,16 +363,16 @@ function decodeImage(src: string, onReady: (decoded: boolean) => void) {
 }
 
 function PreviewBitmap({ image, animate, zoom }: { image: GalleryImage; animate: boolean; zoom?: number }) {
-  const [source, setSource] = useState(image.initialPreviewSrc ?? image.src)
+  const [source, setSource] = useState(image.initialPreviewSrc ?? image.browseSrc ?? image.src)
   const [failed, setFailed] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const upgradeComplete = useRef(false)
-  const original = image.previewSrc
-  const isLargeAuthingBoard = image.assetId?.startsWith('authing-website-board-')
-  const canLoadOriginal = !isLargeAuthingBoard || loaded || failed
+  const original = image.browseSrc ? image.src : image.previewSrc
+  const paintBeforeOriginal = Boolean(image.browseSrc || image.assetId?.startsWith('authing-website-board-'))
+  const canLoadOriginal = !paintBeforeOriginal || loaded || failed
 
   useEffect(() => {
-    if (!original || original === image.src || !canLoadOriginal || upgradeComplete.current) return
+    if (!original || original === (image.browseSrc ?? image.src) || original === source || !canLoadOriginal || upgradeComplete.current) return
     let cancelDecode: (() => void) | undefined
     const upgrade = () => {
       cancelDecode = decodeImage(original, decoded => {
@@ -336,14 +383,14 @@ function PreviewBitmap({ image, animate, zoom }: { image: GalleryImage; animate:
         }
       })
     }
-    // The Authing originals include long boards over 13 MB. Paint the
-    // already-authored browsing version first, then replace in-place once decoded.
+    // Paint the browsing version before fetching the original, then upgrade
+    // without moving the long-image viewport or anchors.
     let frame = 0
-    if (isLargeAuthingBoard && !failed) {
+    if (paintBeforeOriginal && !failed) {
       frame = requestAnimationFrame(() => { frame = requestAnimationFrame(upgrade) })
     } else upgrade()
     return () => { cancelAnimationFrame(frame); cancelDecode?.() }
-  }, [canLoadOriginal, failed, image.src, isLargeAuthingBoard, original])
+  }, [canLoadOriginal, failed, image.browseSrc, image.src, original, paintBeforeOriginal, source])
 
   if (failed) {
     return (
@@ -358,7 +405,10 @@ function PreviewBitmap({ image, animate, zoom }: { image: GalleryImage; animate:
     {!loaded && <GalleryArtworkLoading />}
     <motion.img
       className="project-gallery__preview-image"
-      style={zoom === undefined ? undefined : { width: `${zoom}%` }}
+      style={zoom === undefined && !image.browseSrc ? undefined : {
+        ...(zoom === undefined ? {} : { width: `${zoom}%` }),
+        ...(image.browseSrc ? { aspectRatio: `${image.width} / ${image.height}` } : {}),
+      }}
       src={source}
       alt={image.alt}
       width={image.width}
@@ -656,7 +706,7 @@ function GalleryPreview({
     // either a cold or a cached visit behind an extra bitmap decode before changing pages.
     // Live previews render their own artwork. Waiting for their static poster
     // before swapping can keep the user on the previous page for seconds.
-    const renderImmediately = Boolean(fastSource || next.LongPreview || next.immediatePreviewTurn)
+    const renderImmediately = Boolean(fastSource || next.LongPreview || next.immediatePreviewTurn || next.browseSrc)
     const cancelDecode = renderImmediately ? undefined : decodeImage(next.src, startTurn)
     if (renderImmediately) startTurn()
     return () => {
