@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, type CSSProperties } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useHref, useLocation } from 'react-router-dom'
 import { featuredEndYear, practiceProjects, type PracticeProject } from '../data/practice'
 import { usePracticeTransition } from '../motion/usePracticeTransition'
@@ -38,10 +38,12 @@ function PracticeCard({
   project,
   index,
   onDeckHover,
+  loadCovers,
 }: {
   project: PracticeProject
   index: number
   onDeckHover: (index: number | null) => void
+  loadCovers: boolean
 }) {
   const num = String(index + 1).padStart(2, '0')
   return (
@@ -69,10 +71,11 @@ function PracticeCard({
               {project.layers.map(([file, x, y, w, h], layer) => (
                 <img
                   key={layer}
-                  src={'/practice/' + file}
+                  src={loadCovers ? '/practice/' + file : undefined}
                   alt=""
                   draggable={false}
                   loading="eager"
+                  fetchPriority="low"
                   decoding="async"
                   style={{ left: x + '%', top: y + '%', width: w + '%', height: h + '%' }}
                 />
@@ -116,30 +119,42 @@ export function DesignPractice() {
   const cardsWrap = useRef<HTMLDivElement>(null)
   usePracticeTransition(region)
 
-  // Warm up and pre-decode the 4 WebP covers before scrolling enters Selected Projects (Item 10).
+  const [loadCovers, setLoadCovers] = useState(false);
+  // The deck is below the hero. Let the portrait take the first request slots,
+  // but hand priority back to the deck immediately on fast scroll/deep links.
   useEffect(() => {
-    const root = region.current
-    if (!root) return
-    let decoded = false
-    const warmDecode = () => {
-      if (decoded) return
-      decoded = true
-      root.querySelectorAll<HTMLImageElement>('.practice-cover img').forEach(img => {
-        img.decode?.().catch(() => {})
-      })
+    const deck = region.current?.querySelector('.practice-deck');
+    const portrait = document.querySelector<HTMLImageElement>('img.hero-portrait');
+    if (!deck || !portrait) { setLoadCovers(true); return; }
+    let frame = 0;
+    const start = () => setLoadCovers(true);
+    const afterPortrait = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(start);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) start();
+    }, { rootMargin: '450px 0px' });
+    observer.observe(deck);
+    if (portrait.complete && portrait.naturalWidth) afterPortrait();
+    else {
+      portrait.addEventListener('load', afterPortrait);
+      portrait.addEventListener('error', afterPortrait);
     }
-    const observer = new IntersectionObserver(
-      entries => {
-        if (entries.some(entry => entry.isIntersecting)) {
-          warmDecode()
-          observer.disconnect()
-        }
-      },
-      { rootMargin: '600px 0px' },
-    )
-    observer.observe(root)
-    return () => observer.disconnect()
-  }, [])
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      portrait.removeEventListener('load', afterPortrait);
+      portrait.removeEventListener('error', afterPortrait);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!loadCovers) return;
+    region.current?.querySelectorAll<HTMLImageElement>('.practice-cover img').forEach(img => {
+      img.decode?.().catch(() => {});
+    });
+  }, [loadCovers]);
 
   const handleDeckHover = (index: number | null) => {
     const el = cardsWrap.current
@@ -179,7 +194,7 @@ export function DesignPractice() {
         </div>
         <div ref={cardsWrap} className="practice-cards">
           {practiceProjects.map((project, index) => (
-            <PracticeCard key={project.slug} project={project} index={index} onDeckHover={handleDeckHover} />
+            <PracticeCard key={project.slug} project={project} index={index} onDeckHover={handleDeckHover} loadCovers={loadCovers} />
           ))}
         </div>
       </section>

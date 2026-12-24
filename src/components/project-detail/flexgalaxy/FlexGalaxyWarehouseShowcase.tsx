@@ -828,6 +828,7 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
   const [stageScale, setStageScale] = useState(0);
   const [firstFrame, setFirstFrame] = useState<"pending" | "stalled" | "ready" | "error">("pending");
   const [firstFrameAttempt, setFirstFrameAttempt] = useState(0);
+  const [showDecor, setShowDecor] = useState(false);
   const stageReady = stageScale > 0 && firstFrame === "ready";
   // Pick once per render instance. React's dynamic picture insertion can
   // transiently fetch the fallback on older WebKit before it applies source.
@@ -1076,9 +1077,51 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
     startWarehouseSwitch(activeWarehouse === "sanlitun" ? "shanghai" : "sanlitun");
   };
 
+  useEffect(() => {
+    if (!stageReady || showDecor || phase !== "idle") return;
+    // Don't occupy network slots with background decoration during an
+    // immediate warehouse switch. The backplate already supplies the frame.
+    const timer = window.setTimeout(() => setShowDecor(true), 1600);
+    return () => window.clearTimeout(timer);
+  }, [stageReady, showDecor, phase]);
+
   const currentData = WAREHOUSE_DATA[activeWarehouse];
   const oppositeWarehouse: WarehouseId =
     activeWarehouse === "sanlitun" ? "shanghai" : "sanlitun";
+
+  const warmTarget = useCallback(() => {
+    if (stageReady && phase === "idle") void prepareDashboard(oppositeWarehouse).catch(() => {});
+  }, [stageReady, phase, oppositeWarehouse]);
+
+  useEffect(() => {
+    const stage = stageShellRef.current;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (!stageReady || phase !== "idle" || activeView !== "orders" || !stage
+      || connection?.saveData || /^(?:slow-)?2g$/.test(connection?.effectiveType ?? "")
+      || typeof IntersectionObserver !== "function") return;
+    let timer = 0;
+    let idle = 0;
+    const cancel = () => {
+      window.clearTimeout(timer);
+      if (idle) window.cancelIdleCallback(idle);
+      idle = 0;
+    };
+    const viewport = new IntersectionObserver(([entry]) => {
+      cancel();
+      if (entry.intersectionRatio < .45) return;
+      timer = window.setTimeout(() => {
+        if (document.visibilityState === "hidden") return;
+        const warmVisibleFrame = () => {
+          const gallery = document.querySelector('.project-gallery__dialog[open]');
+          if (!gallery || gallery.contains(stage)) warmTarget();
+        };
+        if (window.requestIdleCallback) idle = window.requestIdleCallback(warmVisibleFrame, { timeout: 1200 });
+        else warmVisibleFrame();
+      }, 950);
+    }, { threshold: .45 });
+    viewport.observe(stage);
+    return () => { viewport.disconnect(); cancel(); };
+  }, [stageReady, phase, activeView, warmTarget]);
 
   const dropdownSrc =
     activeWarehouse === "sanlitun"
@@ -1100,6 +1143,7 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
         {!stageReady && <GalleryArtworkLoading poster={firstFramePoster} failed={firstFrame === "error"} />}
         {(firstFrame === "error" || firstFrame === "stalled") && <button type="button" className="fg-stage-retry" onClick={() => {
           setFirstFrame("pending");
+          setShowDecor(false);
           setFirstFrameAttempt(count => count + 1);
         }}>重试加载</button>}
         <div
@@ -1109,24 +1153,27 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
           style={{ transform: `scale(${stageScale})` }}
           onClick={triggerHotspotHint}
         >
-          {/* Static Background & Decorative Layers */}
-          <div className="fg-bg-pattern">
-            <img src="/images/flexgalaxy/bg-pattern-display.webp" alt="" className="fg-bg-pattern-img" data-fg-first-paint />
-            <div className="fg-bg-tint" />
-          </div>
-          <div className="fg-bg-glow-1" />
-          <div className="fg-bg-glow-2" />
-          <div className="fg-bg-glow-3" />
-          <div className="fg-bg-topright">
-            <img
-              src="/images/flexgalaxy/bg-topright-1.webp"
-              alt="" data-fg-first-paint
-              style={{ width: 859, height: 268, marginLeft: 6, objectFit: "cover" }}
-            />
-            <img src="/images/flexgalaxy/bg-topright-2.webp" alt="" className="fg-bg-topright-2" data-fg-first-paint />
-          </div>
+          {/* Keep the original visual layers beneath the backplate, but do
+              not request or wait for them until the interactive frame can paint. */}
+          {stageReady && showDecor && <>
+            <div className="fg-bg-pattern">
+              <img src="/images/flexgalaxy/bg-pattern-display.webp" alt="" className="fg-bg-pattern-img" fetchPriority="low" decoding="async" />
+              <div className="fg-bg-tint" />
+            </div>
+            <div className="fg-bg-glow-1" />
+            <div className="fg-bg-glow-2" />
+            <div className="fg-bg-glow-3" />
+            <div className="fg-bg-topright">
+              <img
+                src="/images/flexgalaxy/bg-topright-1.webp"
+                alt="" fetchPriority="low" decoding="async"
+                style={{ width: 859, height: 268, marginLeft: 6, objectFit: "cover" }}
+              />
+              <img src="/images/flexgalaxy/bg-topright-2.webp" alt="" className="fg-bg-topright-2" fetchPriority="low" decoding="async" />
+            </div>
+          </>}
           {/* One continuous 2× Keynote base; the live warehouse remains independent. */}
-          <img className="fg-p08-backplate" data-fg-first-paint src={backplateSrc} width={1920} height={1080} alt="" draggable={false} />
+          <img className="fg-p08-backplate" data-fg-first-paint fetchPriority="high" src={backplateSrc} width={1920} height={1080} alt="" draggable={false} />
           <header className="fg-slide-header" style={srOnlyStyle}>
             <div className="fg-chapter-nav">
               <span>设计思考</span>
@@ -1366,7 +1413,7 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
                         transition={{ duration: 0.16, ease: CARD_EASE }}
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <img src={dropdownSrc} alt="" className="fg-dd-img-layer" data-fg-first-paint />
+                        <img src={dropdownSrc} alt="" className="fg-dd-img-layer" data-fg-first-paint fetchPriority="high" />
 
                         {/* Search Bar Hit Zone (Non-switchable -> flashes hotspot) */}
                         <button
@@ -1410,6 +1457,8 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
                         <button
                           type="button"
                           className="fg-dd-hit-zone fg-dd-hit-target"
+                          onPointerEnter={event => { if (event.pointerType === "mouse") warmTarget(); }}
+                          onFocus={warmTarget}
                           role="option"
                           aria-selected="false"
                           aria-label={WAREHOUSE_DATA[oppositeWarehouse].name}

@@ -137,11 +137,15 @@ export default defineConfig({
         const legacy = JSON.parse(readFileSync(resolve(sourceRoot,'src/data/projects.json'), 'utf8'))
         const other = Array.isArray(legacy) ? legacy.map(entry => entry.slug).filter(slug => /^[a-z0-9-]+$/.test(slug)) : []
         const routes = new Set(['portfolio', 'work', 'contact', 'about', ...[...slugs, ...other].map(slug => 'work/' + slug)])
+        const siteShell = readFileSync(outputDir + '/index.html', 'utf8')
+        // Direct detail/list requests share the app shell, not the homepage image.
+        const innerShell = siteShell.replace(/<link\b[^>]*\bdata-site-home-portrait\b[^>]*>/, '')
+        if (innerShell === siteShell) throw new Error('Expected the homepage portrait preload')
         for (const route of routes) {
           mkdirSync(outputDir + '/' + route, { recursive: true })
-          copyFileSync(outputDir + '/index.html', outputDir + '/' + route + '/index.html')
+          writeFileSync(outputDir + '/' + route + '/index.html', innerShell)
         }
-        copyFileSync(outputDir + '/index.html', outputDir + '/404.html')
+        writeFileSync(outputDir + '/404.html', innerShell)
       },
     },
   ],
