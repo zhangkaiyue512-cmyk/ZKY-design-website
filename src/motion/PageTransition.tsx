@@ -48,7 +48,10 @@ function RouteLoadingOverlay({ exiting }: { exiting: boolean }) {
   )
 }
 
-export function PageTransition({ children }: { children: (route: RouteFrame) => ReactNode }) {
+export function PageTransition({ children, initialAlreadyPainted = false }: {
+  children: (route: RouteFrame) => ReactNode
+  initialAlreadyPainted?: boolean
+}) {
   const location = useLocation()
   const navigationType = useNavigationType()
   const reduced = useSyncExternalStore(subscribeToReducedMotion, prefersReducedMotion, () => false)
@@ -57,7 +60,7 @@ export function PageTransition({ children }: { children: (route: RouteFrame) => 
   const clickedCover = useRef<{ pathname: string; element: HTMLElement } | null>(null)
   const focusPath = useRef<string | null>(null)
   const [current, setCurrent] = useState<RouteFrame>(destination.current)
-  const [phase, setPhase] = useState<Phase>(reduced ? 'idle' : 'initial-load')
+  const [phase, setPhase] = useState<Phase>(reduced || initialAlreadyPainted ? 'idle' : 'initial-load')
   const startup = phase === 'initial-load' || phase === 'initial-enter'
   const waiting = phase === 'prepare' || phase === 'loading'
   const masked = phase === 'loading' && !reduced

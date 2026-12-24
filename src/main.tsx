@@ -7,8 +7,11 @@ import { installCompatibleNavigation } from './motion/compatibleNavigation'
 
 installCompatibleNavigation()
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!
+const initialHomePainted = !!root.querySelector('[data-home-first-paint]')
+
+createRoot(root).render(
   <BrowserRouter basename={import.meta.env.BASE_URL}>
-    <App />
+    <App initialHomePainted={initialHomePainted} />
   </BrowserRouter>,
 )

@@ -2,6 +2,9 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { HomeHeroFrame } from './src/components/HomeHeroFrame'
 
 function publicAssetBase(): Plugin {
   let base = '/'
@@ -120,6 +123,7 @@ function keepPreviousPagesAssets(): Plugin {
 
 let outputDir = ''
 let sourceRoot = ''
+let pagesBase = '/'
 export default defineConfig({
   plugins: [
     publicAssetBase(),
@@ -127,7 +131,7 @@ export default defineConfig({
     react(),
     {
       name: 'pages-direct-links',
-      configResolved(config) { sourceRoot = config.root; outputDir = resolve(config.root, config.build.outDir) },
+      configResolved(config) { sourceRoot = config.root; outputDir = resolve(config.root, config.build.outDir); pagesBase = config.base },
       apply: 'build',
       closeBundle() {
         const registered = readFileSync(resolve(sourceRoot,'src/data/project-details/routes.ts'), 'utf8')
@@ -146,6 +150,15 @@ export default defineConfig({
           writeFileSync(outputDir + '/' + route + '/index.html', innerShell)
         }
         writeFileSync(outputDir + '/404.html', innerShell)
+        const empty = '<div id="root"></div>'
+        if (!siteShell.includes(empty)) throw new Error('Expected an empty homepage root')
+        const firstPaint = renderToStaticMarkup(createElement('main', { id: 'content', tabIndex: -1 },
+          createElement(HomeHeroFrame, { staticPreview: true })), { identifierPrefix: 'home-first-paint-' })
+          // The document already preloads the chosen portrait; don't let the
+          // server renderer add a second set of image preloads to the shell.
+          .replace(/<link\b[^>]*\brel="preload"[^>]*>/g, '')
+          .replace(/(^|[\s"'=])\/hero\//g, (_, prefix) => prefix + pagesBase + 'hero/')
+        writeFileSync(outputDir + '/index.html', siteShell.replace(empty, '<div id="root">' + firstPaint + '</div>'))
       },
     },
   ],

@@ -101,7 +101,7 @@ function NotFound() {
   return <div className="not-found"><p className="eyebrow">404</p><h1>页面未找到</h1><Link className="pill pill--red" to="/">返回首页</Link></div>
 }
 
-function SiteRoutes(route: RouteFrame) {
+function SiteRoutes(route: RouteFrame & { heroAlreadyPainted?: boolean }) {
   const { location } = route
   const isPortfolio = /^\/portfolio\/?$/.test(location.pathname)
   const isDetail = /^\/work\/nci-app\/?$/.test(location.pathname) || projectDetailSlug(location.pathname) !== undefined
@@ -113,7 +113,7 @@ function SiteRoutes(route: RouteFrame) {
       <HomeNavigation portfolio={isPortfolio} linkToHome={location.pathname !== '/'} />
       <main id="content" ref={top.main} tabIndex={-1}>
         <Routes location={location}>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Home alreadyPainted={route.heroAlreadyPainted} />} />
           <Route path="/portfolio" element={<Portfolio />} />
           <Route path="/work/:slug" element={<ProjectRoute />} />
           <Route path="*" element={<NotFound />} />
@@ -126,18 +126,25 @@ function SiteRoutes(route: RouteFrame) {
   )
 }
 
-function SitePageMotion() {
+function SitePageMotion({ initialHomePainted }: { initialHomePainted: boolean }) {
   const location = useLocation()
   const navigationType = useNavigationType()
-  if (needsCompatibleNavigation) return <SiteRoutes location={location} navigationType={navigationType} />
-  return <PageTransition>{route => <SiteRoutes {...route} />}</PageTransition>
+  const hasInitialPaint = useRef(initialHomePainted)
+  useLayoutEffect(() => {
+    if (location.pathname !== '/') hasInitialPaint.current = false
+  }, [location.pathname])
+  if (needsCompatibleNavigation) return <SiteRoutes location={location} navigationType={navigationType}
+    heroAlreadyPainted={hasInitialPaint.current} />
+  return <PageTransition initialAlreadyPainted={initialHomePainted}>
+    {route => <SiteRoutes {...route} heroAlreadyPainted={hasInitialPaint.current} />}
+  </PageTransition>
 }
 
-export function App() {
+export function App({ initialHomePainted = false }: { initialHomePainted?: boolean }) {
   return (
     <MotionConfig reducedMotion="user">
       <ToastProvider>
-        <LegacyRedirect><SitePageMotion /></LegacyRedirect>
+        <LegacyRedirect><SitePageMotion initialHomePainted={initialHomePainted} /></LegacyRedirect>
       </ToastProvider>
     </MotionConfig>
   )
