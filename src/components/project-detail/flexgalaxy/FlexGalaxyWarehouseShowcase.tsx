@@ -291,12 +291,12 @@ const OrderDataFallbackView: React.FC<{ data: WarehouseDashboardData }> = ({
               <span className="fg-order-tools">
                 <span className="fg-order-tools-options">
                   {["list", "grid", "spacing"].map(icon => <span key={icon} data-active={icon === "list" || undefined}>
-                    <img src={orderIcons + icon + ".svg"} alt="" data-fg-first-paint />
+                    <img src={orderIcons + icon + ".svg"} alt="" fetchPriority="low" decoding="async" />
                   </span>)}
                 </span>
-                <img src={orderIcons + "divider.svg"} alt="" data-fg-first-paint />
-                <img src={orderIcons + "refresh.svg"} alt="" data-fg-first-paint />
-                <img src={orderIcons + "settings.svg"} alt="" data-fg-first-paint />
+                <img src={orderIcons + "divider.svg"} alt="" fetchPriority="low" decoding="async" />
+                <img src={orderIcons + "refresh.svg"} alt="" fetchPriority="low" decoding="async" />
+                <img src={orderIcons + "settings.svg"} alt="" fetchPriority="low" decoding="async" />
               </span>
             </div>
             <table className="fg-order-table">
@@ -330,7 +330,7 @@ const OrderDataFallbackView: React.FC<{ data: WarehouseDashboardData }> = ({
                       <span>{row.progress}%</span>
                     </span></td>
                     <td><span className="fg-order-actions">
-                      <span>详情</span><img src={orderIcons + "divider.svg"} alt="" data-fg-first-paint /><span data-disabled={index >= 5 || undefined}>补发</span>
+                      <span>详情</span><img src={orderIcons + "divider.svg"} alt="" fetchPriority="low" decoding="async" /><span data-disabled={index >= 5 || undefined}>补发</span>
                     </span></td>
                   </tr>
                 ))}
@@ -340,12 +340,12 @@ const OrderDataFallbackView: React.FC<{ data: WarehouseDashboardData }> = ({
               <span>共计 500 条</span>
               <span className="fg-order-pagebar-controls" aria-hidden="true">
                 <span className="fg-order-page-buttons">
-                  <span className="fg-order-page-button"><img src={orderIcons + "previous-disabled.svg"} alt="" data-fg-first-paint /></span>
+                  <span className="fg-order-page-button"><img src={orderIcons + "previous-disabled.svg"} alt="" fetchPriority="low" decoding="async" /></span>
                   {["1", "•••", "4", "5", "6", "7", "•••", "50"].map((page, index) => <span key={index}
                     className="fg-order-page-button" data-active={page === "1" || undefined} data-dots={page === "•••" || undefined}>{page}</span>)}
-                  <span className="fg-order-page-button"><img src={orderIcons + "previous-active.svg"} alt="" data-fg-first-paint className="fg-order-page-next" /></span>
+                  <span className="fg-order-page-button"><img src={orderIcons + "previous-active.svg"} alt="" fetchPriority="low" decoding="async" className="fg-order-page-next" /></span>
                 </span>
-                <span className="fg-order-page-size">10条/页<img src={orderIcons + "page-size.svg"} alt="" data-fg-first-paint /></span>
+                <span className="fg-order-page-size">10条/页<img src={orderIcons + "page-size.svg"} alt="" fetchPriority="low" decoding="async" /></span>
                 <span className="fg-order-page-jump">前往<span /></span>
               </span>
             </div>

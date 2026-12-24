@@ -319,17 +319,31 @@ function PreviewBitmap({ image, animate, zoom }: { image: GalleryImage; animate:
   const [source, setSource] = useState(image.initialPreviewSrc ?? image.src)
   const [failed, setFailed] = useState(false)
   const [loaded, setLoaded] = useState(false)
+  const upgradeComplete = useRef(false)
+  const original = image.previewSrc
+  const isLargeAuthingBoard = image.assetId?.startsWith('authing-website-board-')
+  const canLoadOriginal = !isLargeAuthingBoard || loaded || failed
 
   useEffect(() => {
-    if (!image.previewSrc || image.previewSrc === image.src) return
-    const original = image.previewSrc
-    return decodeImage(original, decoded => {
-      if (decoded) {
-        setSource(original)
-        setFailed(false)
-      }
-    })
-  }, [image.previewSrc, image.src])
+    if (!original || original === image.src || !canLoadOriginal || upgradeComplete.current) return
+    let cancelDecode: (() => void) | undefined
+    const upgrade = () => {
+      cancelDecode = decodeImage(original, decoded => {
+        upgradeComplete.current = true
+        if (decoded) {
+          setSource(original)
+          setFailed(false)
+        }
+      })
+    }
+    // The Authing originals include long boards over 13 MB. Paint the
+    // already-authored browsing version first, then replace in-place once decoded.
+    let frame = 0
+    if (isLargeAuthingBoard && !failed) {
+      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(upgrade) })
+    } else upgrade()
+    return () => { cancelAnimationFrame(frame); cancelDecode?.() }
+  }, [canLoadOriginal, failed, image.src, isLargeAuthingBoard, original])
 
   if (failed) {
     return (

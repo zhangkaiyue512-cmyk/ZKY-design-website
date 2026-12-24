@@ -74,6 +74,7 @@ export const FlexGalaxyBatchEntryShowcase: React.FC<FlexGalaxyBatchEntryShowcase
   posterSrc: _posterSrc,
 }) => {
   const stageRef = useRef<HTMLDivElement | null>(null)
+  const desktopVideo = useRef<HTMLVideoElement | null>(null)
   const timersRef = useRef<number[]>([])
   const hotspotTimerRef = useRef<number | null>(null)
   const preloadedRef = useRef(false)
@@ -175,6 +176,30 @@ export const FlexGalaxyBatchEntryShowcase: React.FC<FlexGalaxyBatchEntryShowcase
     observer.observe(node)
     return () => observer.disconnect()
   }, [])
+
+  // Keep the original poster mounted. A below-fold or background demo
+  // cannot start downloading/playing the video until a visitor can see it.
+  useEffect(() => {
+    const video = desktopVideo.current
+    if (!video) return
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const sync = () => {
+      if (!isVisible || document.hidden || motion.matches) {
+        video.pause()
+        return
+      }
+      if (!video.hasAttribute('src')) video.src = batchEntryAsset('pc-figma-original-4096-web.mp4')
+      if (!video.ended) void video.play()?.catch(() => {})
+    }
+    sync()
+    document.addEventListener('visibilitychange', sync)
+    motion.addEventListener('change', sync)
+    return () => {
+      document.removeEventListener('visibilitychange', sync)
+      motion.removeEventListener('change', sync)
+      video.pause()
+    }
+  }, [isVisible])
 
   // Step timeline state machine: default Step 0 stays static, no auto-looping
   useEffect(() => {
@@ -339,13 +364,12 @@ export const FlexGalaxyBatchEntryShowcase: React.FC<FlexGalaxyBatchEntryShowcase
         />
 
         <video
+          ref={desktopVideo}
           className="fg-be-pc-original"
-          src={batchEntryAsset('pc-figma-original-4096-web.mp4')}
           poster={batchEntryAsset('pc-figma-original-4096-poster.webp')}
-          autoPlay
           muted
           playsInline
-          preload="metadata"
+          preload="none"
           aria-hidden="true"
         />
 
