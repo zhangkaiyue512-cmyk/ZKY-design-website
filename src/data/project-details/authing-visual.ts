@@ -3,7 +3,9 @@ import type { ProjectDetail, ProjectImage } from './types'
 const slug = 'authing-visual'
 const board = (id: string, alt: string, sourceNode: string): ProjectImage => ({
   type: 'image',
-  src: '/project-details/authing-visual/' + id + '.png',
+  src: '/project-details/authing-visual/' + id + '-1440.webp',
+  previewSrc: '/project-details/authing-visual/' + id + '.png',
+  immediatePreviewTurn: true,
   alt,
   sourceNode,
   assetId: slug + '-' + id,

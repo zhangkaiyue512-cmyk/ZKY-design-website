@@ -11,6 +11,8 @@ export interface ProjectImage extends MediaSize {
   sizes?: string
   /** Optional larger image loaded only in the gallery preview. */
   previewSrc?: string
+  /** Start a turn immediately when this board has a lightweight display source. */
+  immediatePreviewTurn?: boolean
   sourceNode?: string
   /** Stable asset ID for body images that can be targeted by long-image anchors. */
   assetId?: string

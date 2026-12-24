@@ -826,9 +826,13 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
   const stageShellRef = useRef<HTMLDivElement | null>(null);
   const warehouseTriggerRef = useRef<HTMLButtonElement>(null);
   const [stageScale, setStageScale] = useState(0);
-  const [firstFrame, setFirstFrame] = useState<"pending" | "ready" | "error">("pending");
+  const [firstFrame, setFirstFrame] = useState<"pending" | "stalled" | "ready" | "error">("pending");
   const [firstFrameAttempt, setFirstFrameAttempt] = useState(0);
   const stageReady = stageScale > 0 && firstFrame === "ready";
+  // Pick once per render instance. React's dynamic picture insertion can
+  // transiently fetch the fallback on older WebKit before it applies source.
+  const [backplateSrc] = useState(() => `${siteContextArtwork}/${window.matchMedia("(max-width: 960px)").matches
+    ? "backplate-keynote-1920.webp" : "backplate-keynote-hd.webp"}`);
 
   const [screenMode, setScreenMode] = useState<ScreenMode>("screen1");
   const [activeView, setActiveView] = useState<ActiveProductView>("orders");
@@ -908,9 +912,9 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
     let frame = 0;
     const removeListeners: Array<() => void> = [];
     const readinessTimeout = window.setTimeout(() => {
-      if (!cancelled) setFirstFrame("error");
-      cancelled = true;
-      for (const unlisten of removeListeners) unlisten();
+      // A slow download is not a failed image. Allow manual retry but keep
+      // the live load/decode observers so the initial attempt can recover.
+      if (!cancelled) setFirstFrame("stalled");
     }, 15000);
 
     const readiness = sources.map(image => new Promise<void>((resolve, reject) => {
@@ -1078,8 +1082,8 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
 
   const dropdownSrc =
     activeWarehouse === "sanlitun"
-      ? "/images/flexgalaxy/dropdown-sanlitun.png"
-      : "/images/flexgalaxy/dropdown-shanghai.png";
+      ? "/images/flexgalaxy/dropdown-sanlitun.webp"
+      : "/images/flexgalaxy/dropdown-shanghai.webp";
 
   const guide = <FlexGalaxyInteractionGuide variant="site-context" pending={!stageReady}
     activeStep={phase === "loading" ? 1 : dropdownOpen ? 0 : activeView === "workbench" ? 2 : undefined}
@@ -1092,9 +1096,9 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
       aria-label="FlexGalaxy.AI 统一选仓交互展示"
     >
       <div ref={stageShellRef} className="fg-stage-shell"
-        data-fg-stage-ready={stageReady ? "true" : undefined} aria-busy={firstFrame === "pending"}>
+        data-fg-stage-ready={stageReady ? "true" : undefined} aria-busy={firstFrame === "pending" || firstFrame === "stalled"}>
         {!stageReady && <GalleryArtworkLoading poster={firstFramePoster} failed={firstFrame === "error"} />}
-        {firstFrame === "error" && <button type="button" className="fg-stage-retry" onClick={() => {
+        {(firstFrame === "error" || firstFrame === "stalled") && <button type="button" className="fg-stage-retry" onClick={() => {
           setFirstFrame("pending");
           setFirstFrameAttempt(count => count + 1);
         }}>重试加载</button>}
@@ -1115,14 +1119,14 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
           <div className="fg-bg-glow-3" />
           <div className="fg-bg-topright">
             <img
-              src="/images/flexgalaxy/bg-topright-1.png"
+              src="/images/flexgalaxy/bg-topright-1.webp"
               alt="" data-fg-first-paint
               style={{ width: 859, height: 268, marginLeft: 6, objectFit: "cover" }}
             />
-            <img src="/images/flexgalaxy/bg-topright-2.png" alt="" className="fg-bg-topright-2" data-fg-first-paint />
+            <img src="/images/flexgalaxy/bg-topright-2.webp" alt="" className="fg-bg-topright-2" data-fg-first-paint />
           </div>
           {/* One continuous 2× Keynote base; the live warehouse remains independent. */}
-          <img className="fg-p08-backplate" data-fg-first-paint src={`${siteContextArtwork}/backplate-keynote-hd.webp`} width={1920} height={1080} alt="" draggable={false} />
+          <img className="fg-p08-backplate" data-fg-first-paint src={backplateSrc} width={1920} height={1080} alt="" draggable={false} />
           <header className="fg-slide-header" style={srOnlyStyle}>
             <div className="fg-chapter-nav">
               <span>设计思考</span>
@@ -1140,11 +1144,10 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
             <div className="fg-process-sub">PROCESS ONE</div>
           </header>
 
-          {/* Static Left Narrative & Before/After Architecture */}
+          {/* The original artwork paints this narrative. Retain its accessible labels without requesting hidden bitmap duplicates. */}
           <div className="fg-left-col" style={srOnlyStyle}>
             <div className="fg-context-block">
               <div className="fg-context-title-row">
-                <img src="/images/flexgalaxy/icon-context.png" alt="" className="fg-context-icon" />
                 <h2 className="fg-section-h2">开头背景说明</h2>
               </div>
               <p className="fg-body-copy">
@@ -1164,8 +1167,8 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
 
               <div className="fg-before-thumbs-row">
                 <div className="fg-thumb-pair">
-                  <img src="/images/flexgalaxy/before-shot-1.png" alt="旧版订单页面" className="fg-thumb-img" />
-                  <img src="/images/flexgalaxy/before-shot-2.png" alt="旧版设备页面" className="fg-thumb-img" />
+                  <span role="img" aria-label="旧版订单页面" />
+                  <span role="img" aria-label="旧版设备页面" />
                   <svg className="fg-thumb-flow-svg" viewBox="0 0 303 82" fill="none">
                     <path d="M13 10L128 32L180 22" stroke="#ff7d00" strokeWidth="1.5" strokeDasharray="3 2" />
                     <circle cx="13" cy="10" r="4.5" fill="#ff7d00" />
@@ -1178,8 +1181,8 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
                 </div>
 
                 <div className="fg-thumb-pair">
-                  <img src="/images/flexgalaxy/before-shot-3.png" alt="旧版地图页面" className="fg-thumb-img" />
-                  <img src="/images/flexgalaxy/before-shot-4.png" alt="旧版充电页面" className="fg-thumb-img" />
+                  <span role="img" aria-label="旧版地图页面" />
+                  <span role="img" aria-label="旧版充电页面" />
                   <svg className="fg-thumb-flow-svg" viewBox="0 0 303 82" fill="none">
                     <path d="M13 24L128 30L180 20" stroke="#ff7d00" strokeWidth="1.5" strokeDasharray="3 2" />
                     <circle cx="13" cy="24" r="4.5" fill="#ff7d00" />
@@ -1216,10 +1219,6 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
                               <div className="fg-arch-row-left">{mod}</div>
                               {hasSite && (
                                 <>
-                                  <div className="fg-arch-row-chevrons">
-                                    <img src="/images/flexgalaxy/chevron-left.svg" alt="" />
-                                    <img src="/images/flexgalaxy/chevron-right.svg" alt="" />
-                                  </div>
                                   <div className="fg-arch-row-right">场地</div>
                                 </>
                               )}
@@ -1230,8 +1229,6 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
                     </div>
                   </div>
                 </div>
-
-                <img src="/images/flexgalaxy/arch-arrow.svg" alt="" className="fg-arch-center-arrow" />
 
                 <div className="fg-arch-col-after">
                   <div className="fg-arch-label-after">AFTER / 新版框架结构</div>

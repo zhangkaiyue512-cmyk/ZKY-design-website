@@ -29,6 +29,8 @@ export interface GalleryImage {
   srcSet?: string
   sizes?: string
   previewSrc?: string
+  /** Start a turn immediately when this board has a lightweight display source. */
+  immediatePreviewTurn?: boolean
   initialPreviewSrc?: string
   LongPreview?: ComponentType<{ image: GalleryImage; zoom: number }>
   pageLabel?: string
@@ -630,7 +632,7 @@ function GalleryPreview({
     // either a cold or a cached visit behind an extra bitmap decode before changing pages.
     // Live previews render their own artwork. Waiting for their static poster
     // before swapping can keep the user on the previous page for seconds.
-    const renderImmediately = Boolean(fastSource || next.LongPreview)
+    const renderImmediately = Boolean(fastSource || next.LongPreview || next.immediatePreviewTurn)
     const cancelDecode = renderImmediately ? undefined : decodeImage(next.src, startTurn)
     if (renderImmediately) startTurn()
     return () => {
