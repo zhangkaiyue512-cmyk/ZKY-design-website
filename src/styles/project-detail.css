@@ -172,3 +172,10 @@
   .detail-story__text { font-size: 15px }
   .detail-story__artwork { border-radius: 12px }
 }
+
+/* Same source and geometry before and after the full detail bundle mounts. */
+.flex-detail-cover-picture, .flex-detail-cover-picture img { display: block; width: 100%; height: auto }
+[data-flex-detail-first-paint] .detail-cover { aspect-ratio: 16 / 9 }
+
+/* Show the fonts already on the device before the full detail module is available. */
+[data-flex-detail-first-paint] { --detail-font: 'PingFang SC', sans-serif }

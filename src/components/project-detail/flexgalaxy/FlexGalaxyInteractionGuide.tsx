@@ -1,4 +1,5 @@
 import { openGalleryDialog, closeGalleryDialog } from '../galleryDialog'
+import { useNearArtwork } from '../useNearArtwork'
 import { createContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { GalleryPreviewControls, mobilePreviewQuery, useGalleryPreviewControlsDock } from '../ProjectImageGallery'
 import { BATCH_ENTRY_STEPS } from './batchEntryData'
@@ -77,6 +78,17 @@ function getGuideConfig(variant: FlexGalaxyGuideVariant): { steps: readonly Guid
     default:
       return { steps: SITE_CONTEXT_STEPS, label: '统一选仓操作步骤' }
   }
+}
+
+function GuideThumbnail({ src, crop, index }: { src?: string; crop?: string; index: number }) {
+  const node = useRef<HTMLDivElement>(null)
+  const ready = useNearArtwork(node, !!src?.includes('/flexgalaxy-ai/'))
+  return <div ref={node} className={`fg-interaction-guide__thumbnail${src ? '' : ' fg-interaction-guide__thumbnail--number'}`} aria-hidden="true">
+    {src && <div className="fg-interaction-guide__crop" data-crop={crop}>
+      {ready && <img src={src} alt="" loading="lazy" decoding="async" />}
+    </div>}
+    <span className="fg-interaction-guide__number">{index + 1}</span>
+  </div>
 }
 
 function ReplayCard({ title, description, run }: Pick<GuideStepItem, 'title' | 'description'> & { run: () => void }) {
@@ -181,12 +193,7 @@ export function FlexGalaxyInteractionGuide({
           const isActive = (isInteractive || variant === 'dispatch') && activeStep === index
           const inner = (
             <>
-              <div className={`fg-interaction-guide__thumbnail${src ? '' : ' fg-interaction-guide__thumbnail--number'}`} aria-hidden="true">
-                {src && <div className="fg-interaction-guide__crop" data-crop={key === 'replay' ? 'full-board' : crop}>
-                  <img src={src} alt="" loading="lazy" decoding="async" />
-                </div>}
-                <span className="fg-interaction-guide__number">{index + 1}</span>
-              </div>
+              <GuideThumbnail src={src} crop={key === 'replay' ? 'full-board' : crop} index={index} />
               <div className="fg-interaction-guide__copy">
                 <p className="fg-interaction-guide__title">{title}</p>
                 <p className="fg-interaction-guide__description">{description}</p>

@@ -33,11 +33,12 @@ interface ProjectCardBodyProps {
   actionLabel?: string
   onActivate?: () => void
   fullCardAction?: boolean
+  deferCover?: boolean
 }
 
 export function ProjectCardBody({
   project, number, titleAs: Title = 'h2', markers, eager = false, coverSrc = project.cover,
-  to, returnTo, actionLabel, onActivate, fullCardAction = false,
+  to, returnTo, actionLabel, onActivate, fullCardAction = false, deferCover = false,
 }: ProjectCardBodyProps) {
   const { showToast } = useToast()
 
@@ -51,13 +52,14 @@ export function ProjectCardBody({
       <div className="portfolio-card__artwork">
         <div className="portfolio-card__cover" data-project-cover={project.slug}>
           <img
-            src={coverSrc}
+            src={deferCover ? undefined : coverSrc}
             alt=""
             className={project.crop ? 'portfolio-card__image--cropped' : undefined}
             style={project.crop}
             loading={eager ? 'eager' : 'lazy'}
             decoding="async"
             draggable={false}
+            aria-hidden="true"
           />
           <CircularArrowButton
             as={to ? 'span' : 'button'}

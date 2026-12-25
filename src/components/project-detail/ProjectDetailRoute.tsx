@@ -3,6 +3,7 @@ import { markRouteAssetError } from '../../motion/RouteAssetBoundary'
 import { ZkyLoadingMark } from '../../motion/ZkyLoadingMark'
 import { projectDetailSlug } from '../../data/project-details/routes'
 import { sitePathname } from '../../motion/sitePathname'
+import { FlexDetailFirstPaint } from './FlexDetailFirstPaint'
 
 type DetailModule = typeof import('../../pages/ProjectDetail')
 
@@ -79,12 +80,12 @@ function LoadedProject({ slug }: { slug: string }) {
 
 export function ProjectDetailRoute({ slug }: { slug: string }) {
   return (
-    <Suspense fallback={
+    <Suspense fallback={slug === 'flexgalaxy-ai' ? <FlexDetailFirstPaint /> : (
       <div className="project-route-loading" role="status" style={{ minHeight: '100vh' }}>
         <ZkyLoadingMark className="site-route-loading__mark project-route-loading__mark" />
         <span className="project-route-loading__label">正在加载项目</span>
       </div>
-    }>
+    )}>
       <LoadedProject key={slug} slug={slug} />
     </Suspense>
   )

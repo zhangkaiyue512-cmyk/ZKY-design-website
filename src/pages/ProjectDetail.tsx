@@ -24,11 +24,11 @@ import { SyriusGeneralQA, SyriusGeneralQAGuide, SyriusGeneralQAPreview, syriusGe
 import { SyriusWorkflow, SyriusWorkflowGuide, SyriusWorkflowPreview, syriusWorkflowNode } from '../components/project-detail/syrius/SyriusWorkflow'
 import { SyriusInputNarratives, SyriusInputNarrativesGuide, SyriusInputNarrativesPreview, syriusInputNarrativesNode } from '../components/project-detail/syrius/SyriusInputNarratives'
 import { InteractiveArtwork } from '../components/project-detail/InteractiveArtwork'
-import { PortfolioReturn } from '../components/project-detail/PortfolioReturn'
+import { ProjectIntro } from '../components/project-detail/ProjectIntro'
+import { FlexCoverPicture } from '../components/project-detail/FlexCoverPicture'
 import { ProjectGalleryFigure, ProjectImageGallery, type GalleryImage } from '../components/project-detail/ProjectImageGallery'
 import { ProjectRecommendations } from '../components/project-detail/ProjectRecommendations'
 import { formatDetailText } from '../components/project-detail/detailText'
-import { BrandCrosshair } from '../components/ui/BrandCrosshair'
 import { authingDetail, authingPageLabel, authingSlug } from '../data/project-details/authing'
 import { authingWebsiteDetail, authingWebsitePageLabel, authingWebsiteSlug } from '../data/project-details/authing-website'
 import { flexGalaxy } from '../data/project-details/flexgalaxy'
@@ -155,100 +155,6 @@ function ProjectBlock({ block }: { block: Exclude<ContentBlock, ProjectImage> })
   }
 }
 
-function useFittedText<T extends HTMLElement>(text: string) {
-  const ref = useRef<T>(null)
-
-  useLayoutEffect(() => {
-    const element = ref.current
-    if (!element) return
-    const range = document.createRange()
-    range.selectNodeContents(element)
-    let previousWidth = 0
-    const fit = (force = false) => {
-      const width = element.clientWidth
-      if (!width || (!force && width === previousWidth)) return
-      previousWidth = width
-      const { style } = element
-      style.removeProperty('--detail-fitted-size')
-      style.whiteSpace = 'nowrap'
-      const fontSize = Number.parseFloat(getComputedStyle(element).fontSize)
-      const naturalWidth = range.getBoundingClientRect().width
-      style.removeProperty('white-space')
-      if (naturalWidth > width) {
-        style.setProperty('--detail-fitted-size', `${Math.floor(fontSize * width / naturalWidth * 10) / 10}px`)
-      }
-    }
-    fit()
-    const observer = new ResizeObserver(() => fit())
-    observer.observe(element)
-    const fitAfterFonts = () => fit(true)
-    document.fonts.addEventListener('loadingdone', fitAfterFonts)
-    return () => {
-      observer.disconnect()
-      document.fonts.removeEventListener('loadingdone', fitAfterFonts)
-    }
-  }, [text])
-
-  return ref
-}
-
-function useResponsiveProjectTitle(text: string) {
-  const ref = useRef<HTMLHeadingElement>(null)
-  const [fontSize, setFontSize] = useState<number>()
-  useLayoutEffect(() => {
-    const title = ref.current
-    if (!title) return
-    // Measure intrinsic width outside the normal layout. Keep the rendered size in React state
-    // so content-reveal style updates cannot clear the fitted heading size.
-    const probe = document.createElement('span')
-    probe.textContent = text
-    probe.setAttribute('aria-hidden', 'true')
-    Object.assign(probe.style, {
-      position: 'absolute', inset: '0 auto auto 0', width: 'max-content', display: 'inline-block',
-      visibility: 'hidden', whiteSpace: 'pre', margin: '0', padding: '0',
-      fontSize: 'var(--detail-title-base)', letterSpacing: '-.02em',
-    })
-    let frame = 0
-    let stopped = false
-    const fit = () => {
-      if (stopped || !title.isConnected || !title.clientWidth) return
-      const width = title.getBoundingClientRect().width
-      const limit = width - Math.max(4, width * 0.02)
-      probe.style.fontSize = 'var(--detail-title-base)'
-      title.append(probe)
-      let size: number | undefined
-      try {
-        const metrics = getComputedStyle(probe)
-        const base = Number.parseFloat(metrics.fontSize)
-        const floor = Number.parseFloat(metrics.getPropertyValue('--detail-title-min')) || 34
-        const naturalWidth = probe.getBoundingClientRect().width
-        if (naturalWidth > limit) {
-          size = Math.max(floor, Math.floor(base * limit / naturalWidth * 10) / 10)
-        }
-      } finally {
-        probe.remove()
-      }
-      setFontSize(current => current === size ? current : size)
-    }
-    const schedule = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(fit)
-    }
-    fit()
-    const observer = new ResizeObserver(schedule)
-    observer.observe(title)
-    document.fonts.addEventListener('loadingdone', schedule)
-    void document.fonts.ready.then(() => { if (!stopped) schedule() }, () => {})
-    return () => {
-      stopped = true
-      cancelAnimationFrame(frame)
-      observer.disconnect()
-      document.fonts.removeEventListener('loadingdone', schedule)
-    }
-  }, [text])
-  return { ref, fontSize }
-}
-
 function FlexGalaxyNavigationGuided({ slot, block }: { slot: string; block: ProjectImage }) {
   const playbackRef = useRef<HTMLVideoElement>(null)
   const replay = () => {
@@ -290,45 +196,6 @@ function FlexGalaxyFlowConfigPreview({ image }: { image: GalleryImage }) {
   return <FlexGalaxyFlowConfigGuided block={{ ...image, type: 'image' }} />
 }
 
-function ProjectIntro({ project }: { project: ProjectDetail }) {
-  const title = formatDetailText(project.title)
-  const mixedTitle = title.match(/^([A-Za-z][A-Za-z0-9. -]*?)\s+(\p{Script=Han}.*)$/u)
-  const titleLang = /\p{Script=Han}/u.test(title) ? 'zh-CN' : 'en'
-  const subtitle = formatDetailText(project.subtitle)
-  const { ref: titleRef, fontSize: titleSize } = useResponsiveProjectTitle(title)
-  const subtitleRef = useFittedText<HTMLParagraphElement>(subtitle)
-
-  return (
-    <header className="detail-intro">
-      <PortfolioReturn className="detail-intro__back ui-button-trigger" />
-      <ContentReveal as="p" className="detail-intro__category" distance={0}>{formatDetailText(project.category)}</ContentReveal>
-      <div className="detail-intro__layout">
-        <ContentReveal
-          as="h1"
-          ref={titleRef}
-          style={titleSize === undefined ? undefined : { fontSize: titleSize }}
-          id="project-detail-title"
-          data-title-fit={project.slug === 'authing-visual' ? 'compact' : undefined}
-          lang={titleLang}
-          tabIndex={-1}
-        >
-          {mixedTitle ? <><span className="detail-intro__title-part" lang="en">{mixedTitle[1]}</span>{' '}<span className="detail-intro__title-part">{mixedTitle[2]}</span></> : title}
-        </ContentReveal>
-        <BrandCrosshair className="detail-intro__marker" />
-        <div className="detail-intro__copy">
-          <ContentReveal as="p" ref={subtitleRef} className="detail-intro__subtitle" delayMs={45}>{subtitle}</ContentReveal>
-          <ContentReveal as="p" className="detail-intro__description" distance={0} delayMs={90}>{formatDetailText(project.introduction)}</ContentReveal>
-        </div>
-      </div>
-      <ContentReveal as="dl" className="detail-intro__attributes" distance={0}>
-        {project.attributes.map(({ label, value }) => (
-          <div key={label}><dt>{formatDetailText(label)}</dt><dd>{formatDetailText(value)}</dd></div>
-        ))}
-      </ContentReveal>
-    </header>
-  )
-}
-
 function DetailTemplate({ project }: { project: ProjectDetail }) {
   const longImageNavigation = useMemo(() => resolveLongImageNavigation(project), [project])
   const bodyRef = useRef<HTMLDivElement>(null)
@@ -368,7 +235,7 @@ function DetailTemplate({ project }: { project: ProjectDetail }) {
     <ProjectImageGallery images={images} deferFlexArtwork={project.slug === flexGalaxy.slug}>
       <article className="project-detail" data-project={project.slug}>
         <div className="detail-inset">
-          <ProjectIntro project={project} />
+          <ProjectIntro project={project} alreadyVisible={project.slug === flexGalaxy.slug} />
           {project.slug === syrius.slug ? (
             <ProjectMotionGuide id="syrius-cover" label="Syrius 封面" kind="replay" thumbnails={{ replay: project.cover.src }}>
               <ProjectGalleryFigure imageId="cover" frameClassName="detail-cover" coverSlug={project.slug} eager>
@@ -389,6 +256,10 @@ function DetailTemplate({ project }: { project: ProjectDetail }) {
                 <a href="https://commons.wikimedia.org/wiki/File:Shanghai_ICBC_Building_(6057389581).jpg" target="_blank" rel="noreferrer">上海外滩（Can Pac Swire，CC BY-SA 2.0）</a>。照片经缩放，卡片内按比例裁切。</p>
               </details>
             </>
+          ) : project.slug === flexGalaxy.slug ? (
+            <ProjectGalleryFigure imageId="cover" frameClassName="detail-cover" coverSlug={project.slug} eager>
+              <FlexCoverPicture />
+            </ProjectGalleryFigure>
           ) : <ProjectGalleryFigure imageId="cover" frameClassName="detail-cover" coverSlug={project.slug} eager />}
           <div className="detail-body" ref={bodyRef}>
             <aside className="detail-rail">

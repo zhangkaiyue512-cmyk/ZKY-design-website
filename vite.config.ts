@@ -4,6 +4,8 @@ import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { FlexStaticDetail } from './src/components/project-detail/FlexStaticDetail'
+import { flexEarlyCover, flexCompactCoverMedia, flexMobileCoverMedia } from './src/components/project-detail/FlexCoverPicture'
 import { HomeHeroFrame } from './src/components/HomeHeroFrame'
 
 function publicAssetBase(): Plugin {
@@ -145,12 +147,28 @@ export default defineConfig({
         // Direct detail/list requests share the app shell, not the homepage image.
         const innerShell = siteShell.replace(/<link\b[^>]*\bdata-site-home-portrait\b[^>]*>/, '')
         if (innerShell === siteShell) throw new Error('Expected the homepage portrait preload')
+        const empty = '<div id="root"></div>'
+        const flexRoute = 'work/flexgalaxy-ai'
         for (const route of routes) {
           mkdirSync(outputDir + '/' + route, { recursive: true })
-          writeFileSync(outputDir + '/' + route + '/index.html', innerShell)
+          if (route !== flexRoute) {
+            writeFileSync(outputDir + '/' + route + '/index.html', innerShell)
+            continue
+          }
+          const flexPaint = renderToStaticMarkup(
+            createElement('main', { id: 'content', tabIndex: -1 }, createElement(FlexStaticDetail, { base: pagesBase })))
+            // Picture selection owns the wide variant; do not also fetch compact there.
+            .replace(/<link\b[^>]*\brel="preload"[^>]*>/g, '')
+          const covers = flexEarlyCover(pagesBase)
+          const coverPreload = [[covers.mobile, flexMobileCoverMedia], [covers.compact, flexCompactCoverMedia]]
+            .map(([href, media]) => '<link rel="preload" as="image" type="image/webp" href="' +
+              href + '" media="' + media + '" fetchpriority="high">').join('')
+          // Let the app entry start alongside the first-pass image instead of after it.
+          const flexShell = innerShell.replace(/(<script type="module"[^>]*><\/script>)/, '$1' + coverPreload)
+            .replace(empty, '<div id="root">' + flexPaint + '</div>')
+          writeFileSync(outputDir + '/' + route + '/index.html', flexShell)
         }
         writeFileSync(outputDir + '/404.html', innerShell)
-        const empty = '<div id="root"></div>'
         if (!siteShell.includes(empty)) throw new Error('Expected an empty homepage root')
         const firstPaint = renderToStaticMarkup(createElement('main', { id: 'content', tabIndex: -1 },
           createElement(HomeHeroFrame, { staticPreview: true })), { identifierPrefix: 'home-first-paint-' })

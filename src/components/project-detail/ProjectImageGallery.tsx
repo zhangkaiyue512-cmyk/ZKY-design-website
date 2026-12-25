@@ -260,14 +260,14 @@ export function ProjectGalleryFigure({
     </button>
   )
 
-  const artwork = !renderArtwork && !children ? (
+  const artwork = loadArtwork && !renderArtwork && !children ? (
     <ContentReveal as="img"
       className="project-gallery__image"
       disabled={!!coverSlug}
       distance={0}
-      src={loadArtwork ? image.src : undefined}
-      srcSet={loadArtwork ? image.srcSet : undefined}
       sizes={image.sizes}
+      srcSet={image.srcSet}
+      src={image.srcSet && gallery.deferFlexArtwork ? undefined : image.src}
       style={image.srcSet || image.reserveInlineAspectRatio ? { aspectRatio: image.width + ' / ' + image.height } : undefined}
       alt={image.alt}
       width={image.width}
@@ -282,6 +282,8 @@ export function ProjectGalleryFigure({
         if (event.currentTarget.currentSrc === new URL(browseSrc, document.baseURI).href) setInlineOriginalReady(browseSrc)
       } : undefined}
     />
+  ) : !renderArtwork && !children ? (
+    <span aria-hidden="true" style={{ display: "block", width: "100%", aspectRatio: image.width + " / " + image.height }} />
   ) : null
 
   return (
