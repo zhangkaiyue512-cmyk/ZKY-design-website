@@ -27,7 +27,16 @@ export function useReturnToTop(enabled: boolean, routeKey: string, dockToFooter 
     if (!enabled || !footer) return
     if (phoneFixed) {
       footer.setAttribute('data-phone-fixed', '')
-      const update = () => setFloatingVisible(window.scrollY > window.innerHeight)
+      const update = () => {
+        const beyond = window.scrollY > window.innerHeight
+        const board = beyond && window.innerWidth > window.innerHeight
+          ? document.querySelector('[data-avoid-floating-controls] .project-gallery__frame')?.getBoundingClientRect()
+          : undefined
+        const button = board && floating.current?.getBoundingClientRect()
+        const overlaps = board && button && board.top < button.bottom && board.bottom > button.top
+          && board.left < button.right && board.right > button.left
+        setFloatingVisible(beyond && !overlaps)
+      }
       update()
       window.addEventListener('scroll', update, { passive: true })
       window.addEventListener('resize', update)

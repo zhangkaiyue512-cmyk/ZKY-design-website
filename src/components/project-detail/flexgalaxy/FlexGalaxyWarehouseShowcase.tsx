@@ -19,6 +19,7 @@ import {
   type WarehouseId,
 } from "./flexgalaxyData";
 import { createPortal } from "react-dom";
+import { warehouseFirstFrame } from "../galleryFirstFrames";
 import { GalleryArtworkLoading } from "../GalleryArtworkLoading";
 import { FlexGalaxyInteractionGuide, SiteContextInlineDock } from "./FlexGalaxyInteractionGuide";
 import "./flexgalaxy-hotspot.css";
@@ -58,7 +59,13 @@ const FRAME_PULLBACK_MS = 460; // Keep in sync with .fg-device-frame.
 const mediaRoot = `${import.meta.env.BASE_URL}images/flexgalaxy/`;
 const ordersSlice = mediaRoot + "kf1-orders-no-chevron.webp";
 const orderIcons = mediaRoot + "orders/";
-const firstFramePoster = `${import.meta.env.BASE_URL}project-details/flexgalaxy-ai/retina/8072-388927-960.webp`;
+// Assign after attachment. Older WebKit can request a detached React image again on insertion.
+function attachPlate(image: HTMLImageElement | null) {
+  const src = image?.dataset.plate;
+  if (image && src && image.getAttribute("src") !== src) image.src = src;
+}
+const compactPlate = `${siteContextArtwork}/backplate-keynote-1920.webp`;
+const hdPlate = `${siteContextArtwork}/backplate-keynote-hd.webp`;
 const durationColors = { gray: "#86909c", blue: "#165dff", green: "#00b42a" };
 
 const dashboardMedia = {
@@ -830,10 +837,9 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
   const [firstFrameAttempt, setFirstFrameAttempt] = useState(0);
   const [showDecor, setShowDecor] = useState(false);
   const stageReady = stageScale > 0 && firstFrame === "ready";
-  // Pick once per render instance. React's dynamic picture insertion can
-  // transiently fetch the fallback on older WebKit before it applies source.
-  const [backplateSrc] = useState(() => `${siteContextArtwork}/${window.matchMedia("(max-width: 960px)").matches
-    ? "backplate-keynote-1920.webp" : "backplate-keynote-hd.webp"}`);
+  // Keep the interactive 1920 canvas usable even if the 2x preview fails.
+  const [useHd] = useState(() => withGuide || window.matchMedia("(min-width: 1200px)").matches);
+  const [hdReady, setHdReady] = useState(false);
 
   const [screenMode, setScreenMode] = useState<ScreenMode>("screen1");
   const [activeView, setActiveView] = useState<ActiveProductView>("orders");
@@ -1140,7 +1146,7 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
     >
       <div ref={stageShellRef} className="fg-stage-shell"
         data-fg-stage-ready={stageReady ? "true" : undefined} aria-busy={firstFrame === "pending" || firstFrame === "stalled"}>
-        {!stageReady && <GalleryArtworkLoading poster={firstFramePoster} failed={firstFrame === "error"} />}
+        {!stageReady && <GalleryArtworkLoading poster={warehouseFirstFrame} failed={firstFrame === "error"} />}
         {(firstFrame === "error" || firstFrame === "stalled") && <button type="button" className="fg-stage-retry" onClick={() => {
           setFirstFrame("pending");
           setShowDecor(false);
@@ -1172,8 +1178,19 @@ export const FlexGalaxyWarehouseShowcase = forwardRef<
               <img src="/images/flexgalaxy/bg-topright-2.webp" alt="" className="fg-bg-topright-2" fetchPriority="low" decoding="async" />
             </div>
           </>}
-          {/* One continuous 2× Keynote base; the live warehouse remains independent. */}
-          <img className="fg-p08-backplate" data-fg-first-paint fetchPriority="high" src={backplateSrc} width={1920} height={1080} alt="" draggable={false} />
+          {/* Reveal the decoded element itself. Reassigning its URL can fetch 2 MB twice on Safari. */}
+          <img className="fg-p08-backplate" data-fg-first-paint fetchPriority="high" ref={attachPlate} data-plate={compactPlate}
+            style={{ visibility: hdReady ? "hidden" : "visible" }}
+            width={1920} height={1080} alt="" draggable={false} />
+          {stageReady && useHd && (
+            <img className="fg-p08-backplate" ref={attachPlate} data-plate={hdPlate} width={1920} height={1080} alt="" draggable={false}
+              style={{ visibility: hdReady ? "visible" : "hidden" }}
+              onLoad={({ currentTarget: image }) => {
+                void image.decode().then(() => {
+                  if (image.isConnected && image.naturalWidth) setHdReady(true);
+                }, () => { /* Keep the compact plate visible. */ });
+              }} />
+          )}
           <header className="fg-slide-header" style={srOnlyStyle}>
             <div className="fg-chapter-nav">
               <span>设计思考</span>

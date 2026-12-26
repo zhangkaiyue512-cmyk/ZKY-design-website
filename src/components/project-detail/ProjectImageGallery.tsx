@@ -199,6 +199,8 @@ export function ProjectGalleryFigure({
   const entry = gallery?.entries.get(imageId)
   const browseSrc = entry?.image.browseSrc
   const originalSrc = entry?.image.src
+  const [loadedStatic, setLoadedStatic] = useState<string>()
+  const [failedStatic, setFailedStatic] = useState<string>()
   const [inlineBrowseReady, setInlineBrowseReady] = useState<string>()
   const [inlineOriginalReady, setInlineOriginalReady] = useState<string>()
   const useInlineBrowse = Boolean(browseSrc && inlineOriginalReady !== browseSrc)
@@ -260,14 +262,18 @@ export function ProjectGalleryFigure({
     </button>
   )
 
+  // Older iPad Safari selects the 2560 candidate even for an 816px inline board.
+  // Keep full-resolution gallery sources intact and limit only the inline raster.
+  const compactStatic = gallery.deferFlexArtwork && !coverSlug && !eager && !children && !renderArtwork
+    && !!image.srcSet && missingNativeImageLazy() && window.matchMedia('(max-width: 1199px)').matches
   const artwork = loadArtwork && !renderArtwork && !children ? (
     <ContentReveal as="img"
       className="project-gallery__image"
       disabled={!!coverSlug}
       distance={0}
-      sizes={image.sizes}
-      srcSet={image.srcSet}
-      src={image.srcSet && gallery.deferFlexArtwork ? undefined : image.src}
+      sizes={compactStatic ? undefined : image.sizes}
+      srcSet={compactStatic ? undefined : image.srcSet}
+      src={!compactStatic && image.srcSet && gallery.deferFlexArtwork ? undefined : image.src}
       style={image.srcSet || image.reserveInlineAspectRatio ? { aspectRatio: image.width + ' / ' + image.height } : undefined}
       alt={image.alt}
       width={image.width}
@@ -275,10 +281,10 @@ export function ProjectGalleryFigure({
       loading={eager || preloadNearViewport || browseSrc ? 'eager' : 'lazy'}
       fetchPriority={eager ? 'high' : undefined}
       decoding="async"
-      onLoad={browseSrc ? event => {
+      onLoad={compactStatic ? () => setLoadedStatic(image.src) : browseSrc ? event => {
         if (event.currentTarget.currentSrc === new URL(browseSrc, document.baseURI).href) setInlineBrowseReady(browseSrc)
       } : undefined}
-      onError={useInlineBrowse && browseSrc ? event => {
+      onError={compactStatic ? () => setFailedStatic(image.src) : useInlineBrowse && browseSrc ? event => {
         if (event.currentTarget.currentSrc === new URL(browseSrc, document.baseURI).href) setInlineOriginalReady(browseSrc)
       } : undefined}
     />
@@ -313,6 +319,9 @@ export function ProjectGalleryFigure({
             {artwork}
           </picture>
         ) : artwork)}
+        {compactStatic && loadArtwork && image.src !== loadedStatic && (
+          <GalleryArtworkLoading failed={image.src === failedStatic} />
+        )}
         {image.longImageTargets?.map(target => (
           <span
             key={target.id}

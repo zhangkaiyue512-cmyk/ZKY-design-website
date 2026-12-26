@@ -11,7 +11,7 @@ export const SiteContextInlineDock = createContext<HTMLDivElement | null>(null)
 export function SiteContextInlineGuide({ children }: { children: ReactNode }) {
   const [dock, setDock] = useState<HTMLDivElement | null>(null)
   return <SiteContextInlineDock.Provider value={dock}>
-    <div className="detail-story__guided-artwork">{children}<div ref={setDock} /></div>
+    <div className="detail-story__guided-artwork" data-avoid-floating-controls>{children}<div ref={setDock} /></div>
   </SiteContextInlineDock.Provider>
 }
 

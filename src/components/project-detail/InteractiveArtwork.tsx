@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { GalleryArtworkLoading } from './GalleryArtworkLoading'
-import { flexVisualReuseFirstFrame } from './galleryFirstFrames'
+import { flexVisualReuseFirstFrame, warehouseFirstFrame } from './galleryFirstFrames'
 import type { RefObject } from 'react'
 import type { ProjectImage } from '../../data/project-details/types'
 import { flexGalaxyResponsiveMedia } from '../../data/project-details/flexgalaxy-media'
@@ -95,10 +95,11 @@ export function InteractiveArtwork({
   const responsive = flexGalaxyResponsiveMedia(image)
   // The native 2× board keeps dispatch's static annotations readable in both canvases.
   const dispatchPoster = image.interactive === 'flexgalaxy-dispatch' ? responsive.previewSrc : undefined
-  const useLiveFirstFrame = galleryPreview && image.interactive === 'flexgalaxy-visual-reuse'
-  const fallback = useLiveFirstFrame ? (
+  const firstFrame = image.interactive === 'flexgalaxy-site-context' ? warehouseFirstFrame
+    : galleryPreview && image.interactive === 'flexgalaxy-visual-reuse' ? flexVisualReuseFirstFrame : undefined
+  const fallback = firstFrame ? (
     <div style={{ position: 'relative', aspectRatio: `${image.width} / ${image.height}` }}>
-      <GalleryArtworkLoading poster={flexVisualReuseFirstFrame} />
+      <GalleryArtworkLoading poster={firstFrame} />
     </div>
   ) : (
     <img
